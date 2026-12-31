@@ -1445,15 +1445,23 @@ public partial class MainWindow : Window
     {
         if (!silent) TxtUpdateStatus.Text = "Verificando as Releases do GitHub…";
         var result = await Core.UpdateChecker.CheckAsync().ConfigureAwait(true);
-        _latestReleaseUrl = result.HasUpdate ? result.ReleaseUrl : null;
+        _latestReleaseUrl = result.HasUpdate ? (result.DownloadUrl ?? result.ReleaseUrl) : null;
         BtnCheckUpdate.Content = result.HasUpdate ? "Baixar nova versão" : "Verificar atualizações";
         if (result.HasUpdate)
             TxtUpdateStatus.Text = $"🎉 Nova versão {result.LatestVersion} (atual {result.LocalVersion}) — clique em “Baixar nova versão”";
-        else if (silent)
-            TxtUpdateStatus.Text = result.LocalVersion.Length > 0
-                ? $"✔ Já está na versão mais recente ({result.LocalVersion})" : "Ainda não verificou atualizações.";
+        else if (result.Status == Core.UpdateChecker.CheckStatus.Failed)
+            TxtUpdateStatus.Text = silent
+                ? "Ainda não verificou atualizações."
+                : "Não foi possível verificar agora (sem internet ou ainda sem Release publicada).";
         else
             TxtUpdateStatus.Text = $"✔ Já está na versão mais recente ({result.LocalVersion})";
+        if (silent && result.HasUpdate && _latestReleaseUrl != null)
+        {
+            var answer = MessageBox.Show(
+                $"Nova versão {result.LatestVersion} disponível (atual {result.LocalVersion}).\n\nAbrir a página de download agora?",
+                "WoWTranslateControl — atualização", MessageBoxButton.YesNo, MessageBoxImage.Information);
+            if (answer == MessageBoxResult.Yes) OpenUrl(_latestReleaseUrl);
+        }
     }
 
     private async void BtnCheckUpdate_Click(object sender, RoutedEventArgs e)
