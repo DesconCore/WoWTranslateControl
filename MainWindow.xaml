@@ -200,15 +200,15 @@
                             <CheckBox x:Name="ChkChanEnabled" Content="Ativar filtro por canal"
                                       Checked="Channel_Changed" Unchecked="Channel_Changed" />
                             <UniformGrid Columns="3" Margin="0,2,0,0">
-                                <CheckBox x:Name="ChkChanSay" Content="Local" ToolTip="Fala normal (/s)" />
-                                <CheckBox x:Name="ChkChanYell" Content="Gritar" />
-                                <CheckBox x:Name="ChkChanWhisper" Content="Sussurro" />
-                                <CheckBox x:Name="ChkChanParty" Content="Grupo" />
-                                <CheckBox x:Name="ChkChanGuild" Content="Guilda" />
-                                <CheckBox x:Name="ChkChanRaid" Content="Raide" />
-                                <CheckBox x:Name="ChkChanBg" Content="Campo de batalha" />
-                                <CheckBox x:Name="ChkChanWorld" Content="Outros personalizados" />
-                                <CheckBox x:Name="ChkChanUntagged" Content="Sem tag" />
+                                <CheckBox x:Name="ChkChanSay" Content="Local" ToolTip="Fala normal (/s)" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox x:Name="ChkChanYell" Content="Gritar" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox x:Name="ChkChanWhisper" Content="Sussurro" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox x:Name="ChkChanParty" Content="Grupo" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox x:Name="ChkChanGuild" Content="Guilda" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox x:Name="ChkChanRaid" Content="Raide" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox x:Name="ChkChanBg" Content="Campo de batalha" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox x:Name="ChkChanWorld" Content="Outros personalizados" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox x:Name="ChkChanUntagged" Content="Sem tag" Checked="Channel_Changed" Unchecked="Channel_Changed" />
                             </UniformGrid>
                             <CheckBox x:Name="ChkChanSynth" Content="Números do canal geral (inclui mundo) — marcado = traduzir esse número:"
                                       Checked="Channel_Changed" Unchecked="Channel_Changed"
