@@ -382,19 +382,32 @@
                             </Grid>
                             <TextBlock x:Name="TxtGameDirStatus" Style="{StaticResource Dim}"
                                        Margin="0,4,0,0" TextWrapping="Wrap" Text="Aguardando verificação…" />
-                            <TextBlock x:Name="TxtDllStatus" Style="{StaticResource Dim}"
-                                       Margin="0,6,0,6" TextWrapping="Wrap" Text="Detectando…" />
-                            <WrapPanel Margin="0,6,0,0">
-                                <Button x:Name="BtnRefreshDll" Content="Atualizar status" Padding="14,4"
-                                        Click="BtnRefreshDll_Click" />
-
-                                <Button x:Name="BtnTrackDirect" Content="Reimplantar Direct DLL"
-                                        Margin="8,0,0,0" Padding="14,4" Click="BtnTrackDirect_Click" />
-                                <Button x:Name="BtnUninstallDirect" Content="Desinstalar Direct DLL"
+                            <Border Margin="0,8,0,0" Padding="10,8" CornerRadius="6"
+                                    Background="#1AFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="Status da Direct DLL" FontWeight="SemiBold"
+                                               Margin="0,0,0,4" />
+                                    <TextBlock x:Name="TxtDllStatus" Style="{StaticResource Dim}"
+                                               TextWrapping="Wrap" LineHeight="18" Text="Detectando…" />
+                                </StackPanel>
+                            </Border>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" x:Name="BtnRefreshDll" Content="Atualizar status"
+                                        MinHeight="32" Padding="8,4" Click="BtnRefreshDll_Click" />
+                                <Button Grid.Column="2" x:Name="BtnTrackDirect" Content="Reimplantar Direct DLL"
+                                        MinHeight="32" Padding="8,4" Click="BtnTrackDirect_Click" />
+                                <Button Grid.Column="4" x:Name="BtnUninstallDirect" Content="Desinstalar Direct DLL"
                                         Style="{StaticResource DangerBtn}"
-                                        Margin="8,0,0,0" Padding="14,4"
+                                        MinHeight="32" Padding="8,4"
                                         Click="BtnUninstallDirect_Click" />
-                            </WrapPanel>
+                            </Grid>
                         </StackPanel>
                     </Border>
 <!-- 推理参数 -->

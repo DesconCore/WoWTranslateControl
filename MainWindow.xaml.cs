@@ -1144,7 +1144,7 @@ public partial class MainWindow : Window
         {
             var status = Core.DllSwitcher.Probe(gameDir, assets);
             _lastDllStatus = status;
-            TxtDllStatus.Text = $"Atual: {status.CurrentText}\n" + string.Join("\n", status.Details);
+            TxtDllStatus.Text = $"Estado atual: {status.CurrentText}\n" + string.Join("\n", status.Details);
 
             UpdateDirectConfigHint();
         }

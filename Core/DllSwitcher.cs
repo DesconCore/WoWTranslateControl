@@ -93,10 +93,10 @@ public sealed class DllSwitcher
         var details = new List<string>();
 
         var arch = DetectClientArch(gameDir);
-        var archText = arch == "x64" ? "64 位（x64）"
-                     : arch == "x86" ? "32 位（x86）"
-                     : "未知（按 x86 处理）";
-        details.Add($"客户端架构：{archText}");
+        var archText = arch == "x64" ? "64 bits (x64)"
+                     : arch == "x86" ? "32 bits (x86)"
+                     : "desconhecida (tratada como x86)";
+        details.Add($"Arquitetura do cliente: {archText}");
 
         var hasDinput = File.Exists(Path.Combine(gameDir, "dinput8.dll"));
         var hasDirect = File.Exists(Path.Combine(gameDir, "WoWTranslateDirect.dll"));
@@ -105,23 +105,23 @@ public sealed class DllSwitcher
         var isX64Asset = arch == "x64";
         string assetLabel;
         if (assetDir.StartsWith(directAssetsDir, StringComparison.OrdinalIgnoreCase))
-            assetLabel = "控制台 assets\\direct-dll" + (isX64Asset ? "-x64" : "");
+            assetLabel = "assets\\direct-dll do console" + (isX64Asset ? "-x64" : "");
         else
-            assetLabel = "游戏目录 wtc_direct_dll" + (isX64Asset ? "_x64" : "");
+            assetLabel = "wtc_direct_dll na pasta do jogo" + (isX64Asset ? "_x64" : "");
         if (ready)
-            details.Add($"Direct 资产就绪：{assetLabel}");
+            details.Add($"Arquivos Direct prontos: {assetLabel}");
         else
-            details.Add($"Direct 资产未就绪（需在 {assetLabel} 放置 dinput8.dll + WoWTranslateDirect.dll）");
+            details.Add($"Arquivos Direct não prontos (coloque dinput8.dll + WoWTranslateDirect.dll em {assetLabel})");
 
         string cur, text;
-        if (hasDinput && hasDirect) { cur = TrackDirect; text = "Direct DLL — 自治引擎（已部署）"; }
-        else if (!hasDinput) { cur = "disabled"; text = "未启用（游戏根目录无 dinput8.dll）"; }
-        else { cur = "unknown"; text = "未知状态（dinput8.dll 存在但未发现 WoWTranslateDirect.dll）"; }
+        if (hasDinput && hasDirect) { cur = TrackDirect; text = "Direct DLL — motor autônomo (implantada)"; }
+        else if (!hasDinput) { cur = "disabled"; text = "não ativada (sem dinput8.dll na raiz do jogo)"; }
+        else { cur = "unknown"; text = "estado desconhecido (dinput8.dll existe, mas WoWTranslateDirect.dll não foi encontrada)"; }
 
         if (Directory.Exists(BackupDir(gameDir)))
-            details.Add("Direct 备份存在：wtc_backup/direct");
+            details.Add("Backup Direct existe: wtc_backup/direct");
         foreach (var f in TrackFiles.Where(f => File.Exists(Path.Combine(gameDir, f))))
-            details.Add($"根目录文件：{f}");
+            details.Add($"Arquivo na raiz do jogo: {f}");
 
         return new SwitchStatus(cur, text, ready, assetDir, details);
     }
@@ -230,8 +230,8 @@ public sealed class DllSwitcher
     // 关键字 → (服务器名, 说明, 是否封号风险)。大小写不敏感。
     private static readonly (string Keyword, string Server, string Reason, bool BanRisk)[] Blacklist =
     {
-        ("grimfall", "Grimfall", "使用该工具会导致账号被封", true),
-        ("arden", "Arden", "该服务器不受支持", false),
+        ("grimfall", "Grimfall", "usar esta ferramenta causa banimento da conta", true),
+        ("arden", "Arden", "este servidor não é suportado", false),
     };
 
     /// <summary>
@@ -260,8 +260,8 @@ public sealed class DllSwitcher
     /// <summary>把黑名单命中格式化为部署日志行。</summary>
     private static string BlacklistMessage(BlacklistHit hit) =>
         hit.BanRisk
-            ? $"❌ 检测到不支持的客户端：{hit.Server}。{hit.Reason}——请立即停止，本工具在该服务器会导致账号被封！"
-            : $"❌ 检测到不支持的客户端：{hit.Server}。{hit.Reason}，拒绝部署。";
+            ? $"❌ Cliente não suportado detectado: {hit.Server}. {hit.Reason} — pare agora, esta ferramenta causa banimento nesse servidor!"
+            : $"❌ Cliente não suportado detectado: {hit.Server}. {hit.Reason}; implantação recusada.";
 
     // ==================== 部署 ====================
 
@@ -281,7 +281,7 @@ public sealed class DllSwitcher
         {
             if (!Directory.Exists(gameDir))
             {
-                lines.Add($"❌ 游戏目录不存在：{gameDir}");
+                lines.Add($"❌ Pasta do jogo não existe: {gameDir}");
                 return lines;
             }
 
@@ -289,11 +289,11 @@ public sealed class DllSwitcher
             if (hit != null) { lines.Add(BlacklistMessage(hit)); return lines; }
 
             var status = Probe(gameDir, directAssetsDir);
-            lines.Add($"当前状态：{status.CurrentText}");
+            lines.Add($"Estado atual: {status.CurrentText}");
 
             if (!status.DirectAssetsReady)
             {
-                lines.Add($"❌ Direct 资产未就绪：{status.DirectAssetsDir} 中缺少 dinput8.dll / WoWTranslateDirect.dll。");
+                lines.Add($"❌ Arquivos Direct não prontos: faltam dinput8.dll / WoWTranslateDirect.dll em {status.DirectAssetsDir}.");
                 return lines;
             }
             var arch = DetectClientArch(gameDir);
@@ -308,7 +308,7 @@ public sealed class DllSwitcher
                 if (File.Exists(src) && !File.Exists(dst))
                 {
                     File.Copy(src, dst, overwrite: false);
-                    lines.Add($"  已备份 {f} → wtc_backup/direct/{f}");
+                    lines.Add($"  Backup de {f} → wtc_backup/direct/{f}");
                 }
             }
 
@@ -327,23 +327,23 @@ public sealed class DllSwitcher
                 "WoWTranslateDirect.dll" + Environment.NewLine);
             var cfgPath = WriteDirectConfig(gameDir, listenPort, displayMode, displayPrefix,
                 outgoingMode, dllLog, outFilter, outOff);
-            lines.Add($"✔ 已部署 Direct DLL（{arch} 客户端，资产来自 {srcDir}）");
-            lines.Add($"✔ 已写入 {Path.GetFileName(cfgPath)}（endpoint 127.0.0.1:{listenPort}，displayMode={displayMode}，outgoing={outgoingMode}）");
+            lines.Add($"✔ Direct DLL implantada (cliente {arch}, arquivos de {srcDir})");
+            lines.Add($"✔ {Path.GetFileName(cfgPath)} gravado (endpoint 127.0.0.1:{listenPort}, displayMode={displayMode}, outgoing={outgoingMode})");
 
             // ---- 4. 写后自检 ----
             var after = Probe(gameDir, directAssetsDir);
             if (after.Current != TrackDirect)
             {
-                lines.Add($"❌ 部署后自检失败（实际 {after.Current}），请人工检查 {gameDir}");
+                lines.Add($"❌ Autoverificação após implantar falhou (estado real {after.Current}); confira manualmente {gameDir}");
                 return lines;
             }
 
-            lines.Add("✅ 部署完成。请完全重启游戏客户端生效。");
+            lines.Add("✅ Implantação concluída. Reinicie o cliente do jogo por completo para valer.");
             return lines;
         }
         catch (Exception ex)
         {
-            lines.Add($"❌ 部署失败：{ex.Message}");
+            lines.Add($"❌ Falha na implantação: {ex.Message}");
             return lines;
         }
     }
@@ -365,10 +365,10 @@ public sealed class DllSwitcher
         var lines = new List<string>();
         if (!Directory.Exists(gameDir))
         {
-            lines.Add("ℹ 游戏目录不存在，自动部署跳过。");
+            lines.Add("ℹ Pasta do jogo não existe; implantação automática pulada.");
             return lines;
         }
-        lines.Add("ℹ 未检测到 Direct DLL，正在自动部署…");
+        lines.Add("ℹ Direct DLL não detectada; implantando automaticamente…");
         lines.AddRange(DeployDirect(gameDir, directAssetsDir,
             listenPort, displayMode, displayPrefix, outgoingMode, dllLog, outFilter, outOff, customColor));
         return lines;
@@ -411,16 +411,16 @@ public sealed class DllSwitcher
                 if (!File.Exists(bakFile))
                 {
                     File.Copy(Path.Combine(gameDir, f), bakFile);
-                    lines.Add($"  已备份 {f} → wtc_backup/direct/（首次）");
+                    lines.Add($"  Backup de {f} → wtc_backup/direct/ (primeira vez)");
                 }
                 File.Copy(Path.Combine(status.DirectAssetsDir, f), Path.Combine(gameDir, f), overwrite: true);
             }
-            lines.Add($"✔ 游戏目录 DLL 与本地资产版本不一致（{string.Join("、", drifted)}），已自动重新部署。" +
-                      "下次启动游戏生效。");
+            lines.Add($"✔ DLL da pasta do jogo difere da versão local ({string.Join(", ", drifted)}); reimplantada automaticamente." +
+                      " Vale na próxima abertura do jogo.");
         }
         catch (Exception ex)
         {
-            lines.Add($"⚠ DLL 版本校验失败：{ex.Message}");
+            lines.Add($"⚠ Falha ao conferir versão da DLL: {ex.Message}");
         }
         return lines;
     }
@@ -473,7 +473,7 @@ public sealed class DllSwitcher
         {
             if (!Directory.Exists(gameDir))
             {
-                lines.Add($"❌ 游戏目录不存在：{gameDir}");
+                lines.Add($"❌ Pasta do jogo não existe: {gameDir}");
                 return lines;
             }
 
@@ -481,10 +481,10 @@ public sealed class DllSwitcher
             if (hit != null) { lines.Add(BlacklistMessage(hit)); return lines; }
 
             var status = Probe(gameDir, directAssetsDir);
-            lines.Add($"当前状态：{status.CurrentText}");
+            lines.Add($"Estado atual: {status.CurrentText}");
             if (status.Current != TrackDirect)
             {
-                lines.Add("ℹ 未检测到已部署的 Direct DLL，无需卸载。");
+                lines.Add("ℹ Nenhuma Direct DLL implantada detectada; nada para desinstalar.");
                 return lines;
             }
 
@@ -492,10 +492,10 @@ public sealed class DllSwitcher
             foreach (var f in TrackFiles)
             {
                 var p = Path.Combine(gameDir, f);
-                if (File.Exists(p)) { File.Delete(p); lines.Add($"  已删除 {f}"); }
+                if (File.Exists(p)) { File.Delete(p); lines.Add($"  Apagado {f}"); }
             }
             var cfg = Path.Combine(gameDir, "WoWTranslateDirect.json");
-            if (File.Exists(cfg)) { File.Delete(cfg); lines.Add("  已删除 WoWTranslateDirect.json"); }
+            if (File.Exists(cfg)) { File.Delete(cfg); lines.Add("  Apagado WoWTranslateDirect.json"); }
 
             // ---- 2. 备份还原：只还原归属不是 WTC 的文件 ----
             var bakDir = BackupDir(gameDir);
@@ -509,34 +509,34 @@ public sealed class DllSwitcher
                     if (name == "dlls.txt")
                     {
                         if (File.ReadAllText(bakFile).Trim() != "WoWTranslateDirect.dll")
-                            restoreReason = "内容非 WTC 写入格式";
+                            restoreReason = "conteúdo fora do formato gravado pelo WTC";
                     }
                     else if (File.Exists(dst))
                     {
-                        lines.Add($"  跳过 {name}（游戏根目录已存在同名文件，不覆盖）");
+                        lines.Add($"  Pulado {name} (já existe arquivo com esse nome na raiz do jogo; não sobrescreve)");
                     }
                     else
                     {
                         var asset = Path.Combine(directAssetsDir, name);
                         var isWtcOwn = (File.Exists(asset) && SameHash(bakFile, asset)) ||
                                        ContainsWtcMark(bakFile);
-                        if (!isWtcOwn) restoreReason = "用户原有文件";
+                        if (!isWtcOwn) restoreReason = "arquivo original do usuário";
                     }
                     if (restoreReason != null)
                     {
                         File.Copy(bakFile, dst, overwrite: false);
-                        lines.Add($"  已还原 {name} ← wtc_backup/direct（{restoreReason}）");
+                        lines.Add($"  Restaurado {name} ← wtc_backup/direct ({restoreReason})");
                     }
                 }
-                lines.Add("ℹ 备份目录 wtc_backup/direct 保留未动。");
+                lines.Add("ℹ Pasta de backup wtc_backup/direct mantida sem alterações.");
             }
 
-            lines.Add("✅ 卸载完成。下次启动游戏不再加载翻译引擎；点「重新部署 Direct DLL」可随时恢复。");
+            lines.Add("✅ Desinstalação concluída. Na próxima abertura o jogo não carrega o motor de tradução; clique em “Reimplantar Direct DLL” para restaurar quando quiser.");
             return lines;
         }
         catch (Exception ex)
         {
-            lines.Add($"❌ 卸载失败：{ex.Message}");
+            lines.Add($"❌ Falha na desinstalação: {ex.Message}");
             return lines;
         }
     }
