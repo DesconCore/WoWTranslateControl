@@ -344,6 +344,19 @@ public sealed class ProxyServer : IDisposable
         // 落盘留证：DLL 实际发来的请求文本 + 原始报文前 120 字节 hex（诊断编码损坏用）
         if (App.DebugMode) WriteTrafficLog(channel, cleanText, body);
 
+        // Palavra/frase curta de saída ("oi", "bora", "valeu"): tradução
+        // direta, sem modelo/cache/qualidade. O modelo devolve a palavra
+        // igual e a qualidade rejeita, saindo o original sem traduzir.
+        if (ctx.Outgoing &&
+            ShortPhraseTranslator.TryTranslate(cleanText, out var direct))
+        {
+            Emit(TrafficKind.CacheHit, "D1", "palavra curta (direto)",
+                direct, sw, ctx.Channel);
+            await SendAsync(stream, 200, BuildOpenAiResponse(direct),
+                keepAlive, ct).ConfigureAwait(false);
+            return;
+        }
+
         // ---- Filter → Glossary → Cache ----
         foreach (var stage in _stages)
         {
