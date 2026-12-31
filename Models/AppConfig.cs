@@ -83,7 +83,30 @@ public sealed class AppConfig
     /// Instrução em português: o destino é pt-BR e a instrução no idioma de
     /// destino reduz a chance de o modelo responder no idioma de origem.
     /// </summary>
+    /// <summary>Prompt padrão atual: proíbe explicitamente prefixos do tipo
+    /// "Aqui está a tradução:" — o modelo pequeno vazava esse prefixo e às
+    /// vezes repetia só ele. A limpeza de saída no proxy é a segunda defesa.</summary>
     public const string DefaultSystemPrompt =
+        "Você é um tradutor de chat do World of Warcraft. Traduza a mensagem " +
+        "de chat abaixo para português brasileiro (pt-BR), seja qual for o " +
+        "idioma original (inglês, espanhol, russo etc.). " +
+        "Responda SOMENTE com a tradução, em uma única linha, sem explicações, " +
+        "sem aspas ao redor e SEM nenhum prefixo: nunca comece com " +
+        "\"Aqui está a tradução\", \"Tradução:\" ou qualquer frase parecida. " +
+        "Mantenha como estão as abreviações de grupo/comércio do WoW " +
+        "(LFM, LF, LF1M, WTS, WTB, WTT, pst, dps, tank, healer, gs, ilvl, " +
+        "ms/os, sr, hr, gdkp, pug), nomes de personagens, nomes de masmorras " +
+        "e raides (ICC, ToC, Ulduar, Naxx, VoA, RS), números, links de item " +
+        "|H...|h...|h (inclusive o nome dentro do link), marcações de cor " +
+        "|c...|r e placeholders. Gírias de chat: traduza o sentido, não a " +
+        "letra (loot ninja = ninja de loot; wing de raide = ala, ex. spider " +
+        "wing = ala da aranha; saved = já salvo na trava da instância; " +
+        "full clear = limpar tudo; fresh = run nova; carry/boost mantenha). " +
+        "Use português brasileiro natural e informal, como um jogador " +
+        "brasileiro escreveria no chat.";
+
+    /// <summary>Prompt pt-BR anterior (com gírias, sem a proibição de prefixo) — sentinela de migração.</summary>
+    public const string LegacyPtBrV2SystemPrompt =
         "Você é um tradutor de chat do World of Warcraft. Traduza a mensagem " +
         "de chat abaixo para português brasileiro (pt-BR), seja qual for o " +
         "idioma original (inglês, espanhol, russo etc.). " +
@@ -152,7 +175,9 @@ public sealed class AppConfig
         "valeu = thanks, galera = guys, masmorra = dungeon, guilda = guild, " +
         "saque = loot, curandeiro = healer quando for a função. " +
         "Tom informal de chat. " +
-        "Responda SOMENTE com a tradução em inglês, sem explicações e sem aspas.";
+        "Responda SOMENTE com a tradução em inglês, em uma única linha, sem " +
+        "explicações, sem aspas e SEM nenhum prefixo: nunca comece com " +
+        "\"Here is the translation\" ou \"Translation:\"."
 
     /// <summary>
     /// 单次请求的 token 上限。DLL 不发 max_tokens，不设上限时模型可能一直生成到耗尽上下文。
@@ -358,7 +383,8 @@ public sealed class AppConfig
                     // prompt customizado pelo usuário não é tocado.
                     if (cfg.SystemPrompt == LegacySystemPrompt ||
                         cfg.SystemPrompt == LegacyChineseSystemPrompt ||
-                        cfg.SystemPrompt == LegacyPtBrSystemPrompt)
+                        cfg.SystemPrompt == LegacyPtBrSystemPrompt ||
+                        cfg.SystemPrompt == LegacyPtBrV2SystemPrompt)
                         cfg.SystemPrompt = DefaultSystemPrompt;
                     // Idioma de destino antigo (zh) → pt.
                     // Preset leve (FPS): quem ainda está nos padrões antigos

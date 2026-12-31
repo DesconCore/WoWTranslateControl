@@ -21,7 +21,7 @@ public sealed record ProviderReply(bool Ok, string RawBody, string Translated, s
 ///   - 术语替换发生时，追加 ⟦Gn⟧ 占位符保留说明；
 ///   - 超时/失败向上返回 Ok=false，由代理决定回显原文（不吞聊天）。
 ///
-/// S3 将在此接口下扩展 OpenAiCompat / CustomHttp 等实现。
+/// S3 将在此接口下扩展 OpenAiCompat / GoogleCloud / CustomHttp 等实现。
 /// </summary>
 public sealed class LlamaCppUpstreamProvider : ITranslationProvider
 {
@@ -111,7 +111,7 @@ public sealed class LlamaCppUpstreamProvider : ITranslationProvider
                         }
                         w.WriteEndArray();
                     }
-                    else if (prop.Name is "max_tokens" or "max_completion_tokens")
+                    else if (prop.Name is "max_tokens" or "max_completion_tokens" or "repeat_penalty")
                     {
                         // 统一在末尾写入钳制值
                     }
@@ -123,6 +123,9 @@ public sealed class LlamaCppUpstreamProvider : ITranslationProvider
                 }
                 if (!wroteModel) w.WriteString("model", "HY-MT2-1.8B");
                 w.WriteNumber("max_tokens", _cfg.MaxTokensCeil);
+                // Penalidade de repetição: sem ela o modelo pequeno entra em
+                // loop repetindo a mesma frase ("Aqui está a tradução." x20).
+                w.WriteNumber("repeat_penalty", 1.18);
                 w.WriteBoolean("stream", false);
                 w.WriteEndObject();
             }

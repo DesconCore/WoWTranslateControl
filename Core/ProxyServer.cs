@@ -363,12 +363,21 @@ public sealed class ProxyServer : IDisposable
             if (result.Kind == TrafficKind.CacheHit) Interlocked.Increment(ref CacheHitCount);
             else Interlocked.Increment(ref FilteredCount);
 
-            Emit(result.Kind, result.RuleId, result.RuleName, result.Content, sw, ctx.Channel);
+            // Cache antigo pode ter prefixo vazado gravado: limpa também na
+            // leitura. Se sobrar só o prefixo, mostra o original (erro).
+            var cleanContent = TranslationOutputCleaner.Clean(result.Content);
+            if (result.Kind == TrafficKind.CacheHit && cleanContent.Length == 0)
+            {
+                Emit(TrafficKind.Filtered, "Q3", "cache só com prefixo", ctx.OriginalText, sw, ctx.Channel);
+                await SendAsync(stream, 200, "{\"error\":\"prefix-only-cache\"}", keepAlive, ct).ConfigureAwait(false);
+                return;
+            }
+            Emit(result.Kind, result.RuleId, result.RuleName, cleanContent, sw, ctx.Channel);
             // 被过滤（频道关闭/质检拦截）→ error 体应答：驱动据此纯原文回显。
             // 原文当译文返回会让 replace 模式显示 [译] 原文，看起来"还在被翻译"。
             var resp = result.Kind == TrafficKind.Filtered
                 ? "{\"error\":\"channel-filtered\"}"
-                : BuildOpenAiResponse(result.Content);
+                : BuildOpenAiResponse(cleanContent);
             await SendAsync(stream, 200, resp, keepAlive, ct).ConfigureAwait(false);
             return;
         }
@@ -398,15 +407,18 @@ public sealed class ProxyServer : IDisposable
         {
             // 术语占位符还原（缓存里存还原后的最终译文）
             var (restored, _) = GlossaryApplier.Restore(reply.Translated, ctx.GlossaryMap);
-            finalText = string.IsNullOrEmpty(restored) ? ctx.OriginalText : restored;
+            // Remove prefixo vazado ("Aqui está a tradução:") e colapsa
+            // linhas repetidas do loop do modelo antes de exibir/cachear.
+            finalText = TranslationOutputCleaner.Clean(restored);
             // Qualidade da saída pt→en: se o modelo devolveu texto ainda em
             // português (ou CJK/vazio), não envia como "tradução" nem grava
             // no cache — envia o original, como numa falha do provedor.
             // Inglês normal com apóstrofos (don't/can't) é aceito.
-            if (ctx.Outgoing &&
-                !MessageFilter.IsAcceptableOutgoingEnglish(finalText, out var qReason))
+            if (finalText.Length == 0 ||
+                (ctx.Outgoing &&
+                !MessageFilter.IsAcceptableOutgoingEnglish(finalText, out var qReason)))
             {
-                OnLog?.Invoke($"Tradução de saída reprovada na qualidade ({qReason}), enviando o original: {ctx.OriginalText}");
+                OnLog?.Invoke($"Tradução reprovada na qualidade (vazia/só prefixo ou saída ainda em português), enviando o original: {ctx.OriginalText}");
                 finalText = ctx.OriginalText;
                 kind = TrafficKind.UpstreamError;
                 ruleId = "Q1";
