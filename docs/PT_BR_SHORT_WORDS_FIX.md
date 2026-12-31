@@ -26,3 +26,14 @@ configuracoes, reimplantar a DLL, /reload. Falar "oi", "bora",
 "valeu", "obrigado", "espera", "vem", "ajuda", "cura" no /s, /p e /w:
 deve sair em ingles com [TR]. Ingles curto ("hi", "lets go", "thanks")
 continua saindo como esta, sem traduzir de volta.
+
+## Extensao: combate/morte (quase morro)
+Frases curtas de combate como "quase morro" nao traduziam: "quase" e
+"morro" nao estavam em nenhuma lista. Adicionadas as duas listas
+(driver 335/x64 e MessageFilter): quase, morro/morri/morrendo/morre/
+morrem/morra/morrer, morte, morto/morta(s), vida, vivo/viva,
+revive/reviver/revivam, ressuscita/ressuscitar/ressuscitem,
+ressurreicao, levanta/levantem, caido/caida/caiu, apanhando,
+fugindo/foge/fogem, curar/curando/curado, dano, machucado, ferido,
+sangrando. Teste: "quase morro", "morri", "me revive" (revive forte),
+"estou morrendo" (morrendo forte) devem sair em ingles.
