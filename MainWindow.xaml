@@ -48,6 +48,28 @@
             <Setter Property="Margin" Value="0,2,0,0" />
         </Style>
 
+        <!-- Texto longo de caixinha quebra em vez de cortar na borda do cartão -->
+        <Style x:Key="WrapCheck" TargetType="CheckBox">
+            <Setter Property="Margin" Value="0,3,8,3" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+
         <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Dim}">
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,0,6,0" />
@@ -107,89 +129,101 @@
         <!-- ========== 中部主体 ========== -->
         <Grid Grid.Row="1" Margin="0,10,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="370" />
+                <ColumnDefinition Width="408" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- 左：控制面板 -->
-            <ScrollViewer Grid.Column="0" x:Name="LeftScroll" VerticalScrollBarVisibility="Auto" Margin="0,0,10,0">
+            <ScrollViewer Grid.Column="0" x:Name="LeftScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,10,0">
                 <StackPanel>
 
                     <!-- 服务控制 -->
-                    <Border Background="{StaticResource PanelBrush}" CornerRadius="6"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                            Padding="12" Margin="0,0,0,10">
+                    <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Controle de serviços" Style="{StaticResource CardTitle}" />
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="Serviço de tradução:" VerticalAlignment="Center" />
-                                <ComboBox x:Name="CmbActiveProvider" Width="168"
+                            <Grid Margin="0,4,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="122" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Serviço de tradução:" Style="{StaticResource FieldLabel}" />
+                                <ComboBox Grid.Column="1" x:Name="CmbActiveProvider" MinWidth="150"
                                           VerticalAlignment="Center"
                                           SelectionChanged="CmbActiveProvider_SelectionChanged" />
-                                <Button x:Name="BtnManageProviders" Content="Gerenciar…" Margin="6,0,0,0"
-                                        Padding="8,3" Click="BtnManageProviders_Click"
+                                <Button Grid.Column="2" x:Name="BtnManageProviders" Content="Gerenciar…" Margin="8,0,0,0"
+                                        Padding="10,4" Click="BtnManageProviders_Click"
                                         ToolTip="Adicionar/editar/excluir seu serviço de tradução compatível com OpenAI" />
-                            </StackPanel>
-                            <StackPanel x:Name="LlamaModelRow" Orientation="Horizontal" Margin="0,0,0,4">
-                                <TextBlock Text="Modelo llama:" VerticalAlignment="Center" />
-                                <ComboBox x:Name="CmbLlamaModel" Width="222"
+                            </Grid>
+                            <Grid x:Name="LlamaModelRow" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="122" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Modelo llama:" Style="{StaticResource FieldLabel}" />
+                                <ComboBox Grid.Column="1" x:Name="CmbLlamaModel"
                                           VerticalAlignment="Center"
                                           SelectionChanged="CmbLlamaModel_SelectionChanged"
                                           ToolTip="Modelos .gguf na pasta llama; com o llama-server em execução, ele reinicia sozinho para aplicar" />
-                            </StackPanel>
+                            </Grid>
                             <UniformGrid x:Name="LlamaStartStopRow" Columns="2">
                                 <Button x:Name="BtnStartLlama" Content="Iniciar llama-server"
-                                        Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0"
+                                        Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0" MinHeight="30" Padding="8,5"
                                         Click="BtnStartLlama_Click" />
                                 <Button x:Name="BtnStopLlama" Content="Parar llama-server"
-                                        Style="{StaticResource DangerBtn}" Margin="4,0,0,0"
+                                        Style="{StaticResource DangerBtn}" Margin="4,0,0,0" MinHeight="30" Padding="8,5"
                                         Click="BtnStopLlama_Click" IsEnabled="False" />
                             </UniformGrid>
-                            <UniformGrid x:Name="LlamaRestartMemRow" Columns="2" Margin="0,6,0,0">
-                                <Button x:Name="BtnRestartLlama" Content="Reiniciar llama-server"
-                                        Margin="0,0,4,0" Click="BtnRestartLlama_Click"
+                            <Grid x:Name="LlamaRestartMemRow" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="64" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" x:Name="BtnRestartLlama" Content="Reiniciar llama-server"
+                                        Margin="0,0,10,0" Click="BtnRestartLlama_Click"
                                         IsEnabled="False" />
-                                <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
-                                    <TextBlock Text="Limite de memória" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                    <TextBox x:Name="TxtLlamaMemLimit" Width="56" Text="4096"
-                                             LostFocus="TxtLlamaMemLimit_LostFocus" />
-                                    <TextBlock Text="MB" VerticalAlignment="Center" Margin="4,0,0,0" />
-                                </StackPanel>
-                            </UniformGrid>
-                            <CheckBox x:Name="ChkLlamaAutoRestart"
+                                <TextBlock Grid.Column="1" Text="Limite de memória" Style="{StaticResource FieldLabel}" />
+                                <TextBox Grid.Column="2" x:Name="TxtLlamaMemLimit" Text="4096"
+                                         VerticalContentAlignment="Center"
+                                         LostFocus="TxtLlamaMemLimit_LostFocus" />
+                                <TextBlock Grid.Column="3" Text="MB" VerticalAlignment="Center" Margin="6,0,0,0" />
+                            </Grid>
+                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkLlamaAutoRestart"
                                       Content="Reiniciar llama-server se passar do limite de memória ou travar"
                                       Margin="0,8,0,0"
                                       Checked="ChkLlamaAutoRestart_Changed"
                                       Unchecked="ChkLlamaAutoRestart_Changed" />
                             <UniformGrid Columns="2" Margin="0,6,0,0">
                                 <Button x:Name="BtnStartProxy" Content="Iniciar proxy de filtro"
-                                        Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0"
+                                        Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0" MinHeight="30" Padding="8,5"
                                         Click="BtnStartProxy_Click" />
                                 <Button x:Name="BtnStopProxy" Content="Parar proxy de filtro"
-                                        Style="{StaticResource DangerBtn}" Margin="4,0,0,0"
+                                        Style="{StaticResource DangerBtn}" Margin="4,0,0,0" MinHeight="30" Padding="8,5"
                                         Click="BtnStopProxy_Click" IsEnabled="False" />
                             </UniformGrid>
-                            <Button x:Name="BtnStartAll" Content="Iniciar tudo (serviço + proxy)"
-                                    Margin="0,8,0,0" Click="BtnStartAll_Click" />
-                            <Button x:Name="BtnWizard" Content="Assistente de ambiente e download (llama / modelo recomendado)"
-                                    Margin="0,6,0,0" Click="BtnWizard_Click" />
-                            <CheckBox x:Name="ChkAutoStart" Content="Iniciar todos os serviços ao abrir o programa"
+                            <Button x:Name="BtnStartAll" Content="Iniciar tudo (serviço + proxy)" MinHeight="32" Padding="10,6"
+                                    Margin="0,10,0,0" Click="BtnStartAll_Click" />
+                            <Button x:Name="BtnWizard" Margin="0,8,0,0" MinHeight="32" Padding="10,6" Click="BtnWizard_Click">
+                                <TextBlock Text="Assistente de ambiente e download (llama / modelo recomendado)"
+                                           TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkAutoStart" Content="Iniciar todos os serviços ao abrir o programa"
                                       Margin="0,8,0,0" Checked="ChkAutoStart_Changed"
                                       Unchecked="ChkAutoStart_Changed" />
-                            <CheckBox x:Name="ChkTray" Content="Minimizar/fechar para a bandeja (clique duplo restaura)"
+                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkTray" Content="Minimizar/fechar para a bandeja (clique duplo restaura)"
                                       Margin="0,6,0,0" Checked="Tray_Changed"
                                       Unchecked="Tray_Changed" />
-                            <CheckBox x:Name="ChkFileLog" Content="Log em arquivo proxy_traffic.log (controlado pelo parâmetro -Debug)"
+                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkFileLog" Content="Log em arquivo proxy_traffic.log (controlado pelo parâmetro -Debug)"
                                       ToolTip="Ativado pelo parâmetro -Debug; não dá para marcar aqui" />
-                            <CheckBox x:Name="ChkDllLog" Content="Log da DLL WoWTranslateDirect.log (controlado pelo parâmetro -Debug)"
+                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkDllLog" Content="Log da DLL WoWTranslateDirect.log (controlado pelo parâmetro -Debug)"
                                       ToolTip="Ativado pelo parâmetro -Debug; não dá para marcar aqui" />
                         </StackPanel>
                     </Border>
 
                     <!-- 按频道过滤（C0-C8） -->
-<Border Background="{StaticResource PanelBrush}" CornerRadius="6"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                            Padding="12" Margin="0,0,0,10">
+<Border Style="{StaticResource Card}">
                         <StackPanel>
 <!-- 频道过滤 C0-C8（设计参照插件内建面板：综合/喊话/密语/队伍/公会/团队/战场/世界本地） -->
                             <TextBlock Text="Filtro por canal (C0-C8)"
@@ -197,36 +231,36 @@
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
                                        Text="Canais desmarcados mostram o texto original, sem passar pelo modelo. A tag do canal vem do Lua com o prefixo \1canal\1 (confira a origem de cada mensagem na coluna “Canal” do tráfego em tempo real)." />
-                            <CheckBox x:Name="ChkChanEnabled" Content="Ativar filtro por canal"
+                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanEnabled" Content="Ativar filtro por canal"
                                       Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                            <UniformGrid Columns="3" Margin="0,2,0,0">
-                                <CheckBox x:Name="ChkChanSay" Content="Local" ToolTip="Fala normal (/s)" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanYell" Content="Gritar" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanWhisper" Content="Sussurro" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanParty" Content="Grupo" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanGuild" Content="Guilda" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanRaid" Content="Raide" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanBg" Content="Campo de batalha" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanWorld" Content="Outros personalizados" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanUntagged" Content="Sem tag" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                            <UniformGrid Columns="2" Margin="0,4,0,6">
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSay" Content="Local" ToolTip="Fala normal (/s)" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanYell" Content="Gritar" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanWhisper" Content="Sussurro" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanParty" Content="Grupo" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanGuild" Content="Guilda" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanRaid" Content="Raide" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanBg" Content="Campo de batalha" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanWorld" Content="Outros personalizados" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanUntagged" Content="Sem tag" Checked="Channel_Changed" Unchecked="Channel_Changed" />
                             </UniformGrid>
-                            <CheckBox x:Name="ChkChanSynth" Content="Números do canal geral (inclui mundo) — marcado = traduzir esse número:"
+                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth" Content="Números do canal geral (inclui mundo) — marcado = traduzir esse número:"
                                       Checked="Channel_Changed" Unchecked="Channel_Changed"
                                       ToolTip="Marque os números de canal personalizado que são “geral” no seu servidor; cada servidor define os números de um jeito" />
                             <UniformGrid Columns="5" Margin="4,2,0,0">
-                                <CheckBox x:Name="ChkChanSynth1" Content="1" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanSynth2" Content="2" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanSynth3" Content="3" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanSynth4" Content="4" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanSynth5" Content="5" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanSynth6" Content="6" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanSynth7" Content="7" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanSynth8" Content="8" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanSynth9" Content="9" Checked="Channel_Changed" Unchecked="Channel_Changed" />
-                                <CheckBox x:Name="ChkChanSynth10" Content="10" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth1" Content="1" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth2" Content="2" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth3" Content="3" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth4" Content="4" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth5" Content="5" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth6" Content="6" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth7" Content="7" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth8" Content="8" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth9" Content="9" Checked="Channel_Changed" Unchecked="Channel_Changed" />
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanSynth10" Content="10" Checked="Channel_Changed" Unchecked="Channel_Changed" />
                             </UniformGrid>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <WrapPanel Margin="0,8,0,0">
                                 <Button x:Name="BtnChanColor" Content="Cor da tradução do geral…" Padding="8,3"
                                         Click="BtnChanColor_Click"
                                         ToolTip="Cor da tradução dos canais numerados (geral/mundo etc.); sem definir, a cor é automática por número" />
@@ -237,14 +271,14 @@
                                         ToolTip="Mostrar na cor original do canal (amarelo clássico)" />
                                 <Button x:Name="BtnChanColorReset" Content="Cor por número" Margin="6,0,0,0"
                                         Padding="8,3" Click="BtnChanColorReset_Click" />
-                            </StackPanel>
+                            </WrapPanel>
 
                             <TextBlock Style="{StaticResource Dim}" Margin="0,4,0,0"
                                        TextWrapping="Wrap"
                                        Text="As mudanças valem na hora." />
 
                             <Separator Margin="0,4,0,8" Background="{StaticResource BorderBrush}" />
-                            <CheckBox x:Name="ChkCache" Content="Ativar cache de respostas (absorve pedidos repetidos)"
+                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkCache" Content="Ativar cache de respostas (absorve pedidos repetidos)"
                                       Checked="Cache_Changed" Unchecked="Cache_Changed" />
                             <Button x:Name="BtnClearCache" Content="Limpar cache" Margin="0,6,0,0"
                                     Click="BtnClearCache_Click" />
@@ -256,61 +290,65 @@
                     </Border>
 
                     <!-- Direct DLL 翻译选项（自动部署） -->
-                    <Border Background="{StaticResource PanelBrush}" CornerRadius="6"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                            Padding="12" Margin="0,0,0,10">
+                    <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock Text="Opções de tradução Direct DLL (implantação automática)" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Opções de tradução Direct DLL (implantação automática)" Style="{StaticResource CardTitle}" TextWrapping="Wrap" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
                                        Text="Os ajustes abaixo mudam a exibição e o envio; valem após /reload no jogo ou reiniciar o cliente." />
-                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                <TextBlock Text="Exibição da tradução (Track B):" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <ComboBox x:Name="CmbDirectDisplay" Width="200"
+                            <TextBlock Text="Exibição da tradução (Track B):" Margin="0,8,0,4" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="80" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0" x:Name="CmbDirectDisplay"
                                           SelectionChanged="CmbDirectDisplay_SelectionChanged">
                                     <ComboBoxItem Content="Tradução substitui o original" Tag="replace" />
                                     <ComboBoxItem Content="Original + tradução (com prefixo)" Tag="both" />
                                 </ComboBox>
-                                <TextBlock Text="Prefixo" VerticalAlignment="Center" Margin="10,0,4,0" />
-                                <TextBox x:Name="TxtDirectPrefix" Width="90" Text="[PT]"
+                                <TextBlock Grid.Column="1" Text="Prefixo" VerticalAlignment="Center" Margin="10,0,6,0" />
+                                <TextBox Grid.Column="2" x:Name="TxtDirectPrefix" Text="[PT]"
+                                         VerticalContentAlignment="Center"
                                          LostFocus="TxtDirectPrefix_LostFocus" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                <TextBlock Text="Tradução de envio (pt-BR → inglês):" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <ComboBox x:Name="CmbDirectOutgoing" Width="200"
+                            </Grid>
+                            <TextBlock Text="Tradução de envio (pt-BR → inglês):" Margin="0,12,0,4" />
+                            <Grid>
+                                <ComboBox x:Name="CmbDirectOutgoing"
                                           SelectionChanged="CmbDirectOutgoing_SelectionChanged">
                                     <ComboBoxItem Content="Desligado" Tag="off" />
                                     <ComboBoxItem Content="Enviar só em inglês (se falhar, envia o original)" Tag="replace" />
                                     <ComboBoxItem Content="Enviar original + inglês" Tag="both" />
                                 </ComboBox>
-                            </StackPanel>
+                            </Grid>
                             <!-- v41 发送消息过滤器：外发频道开关（勾选 = 该频道发言参与翻译） -->
-                            <TextBlock Text="Canais de envio (marcado = traduzir o que você falar nesse canal):" Margin="0,10,0,0" />
-                            <UniformGrid Columns="5" Margin="0,2,0,0">
-                                <CheckBox x:Name="ChkOutSay" Content="Dizer" Tag="SAY"
+                            <TextBlock Text="Canais de envio (marcado = traduzir o que você falar nesse canal):" Margin="0,12,0,0" TextWrapping="Wrap" />
+                            <UniformGrid Columns="3" Margin="0,4,0,6">
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutSay" Content="Dizer" Tag="SAY"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutYell" Content="Gritar" Tag="YELL"
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutYell" Content="Gritar" Tag="YELL"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutWhisper" Content="Sussurro" Tag="WHISPER"
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutWhisper" Content="Sussurro" Tag="WHISPER"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutParty" Content="Grupo" Tag="PARTY"
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutParty" Content="Grupo" Tag="PARTY"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutGuild" Content="Guilda" Tag="GUILD"
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutGuild" Content="Guilda" Tag="GUILD"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutOfficer" Content="Oficiais" Tag="OFFICER"
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutOfficer" Content="Oficiais" Tag="OFFICER"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutRaid" Content="Raide" Tag="RAID"
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutRaid" Content="Raide" Tag="RAID"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutRaidWarn" Content="Aviso de raide" Tag="RAID_WARNING"
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutRaidWarn" Content="Aviso de raide" Tag="RAID_WARNING"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutBg" Content="Campo de batalha" Tag="BATTLEGROUND"
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutBg" Content="Campo de batalha" Tag="BATTLEGROUND"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutChannel" Content="Mundo" Tag="CHANNEL"
+                                <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkOutChannel" Content="Mundo" Tag="CHANNEL"
                                           IsChecked="True" Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
                             </UniformGrid>
                             <!-- v41 免翻译前缀规则列表 -->
                             <TextBlock Text="Prefixos sem tradução no envio (um por linha; mensagem que começa com ele vai como está; . e 。 já valem sempre):"
-                                       Margin="0,10,0,0" />
+                                       Margin="0,12,0,4" TextWrapping="Wrap" />
                             <TextBox x:Name="TxtOutgoingFilter" Height="60" AcceptsReturn="True"
                                      VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"
                                      LostFocus="TxtOutgoingFilter_LostFocus" />
@@ -322,9 +360,7 @@
 
 
             <!-- 游戏目录与部署（自动 Track B） -->
-                    <Border Background="{StaticResource PanelBrush}" CornerRadius="6"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                            Padding="12" Margin="0,0,0,10">
+                    <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Pasta do jogo e implantação" Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
@@ -348,7 +384,7 @@
                                        Margin="0,4,0,0" TextWrapping="Wrap" Text="Aguardando verificação…" />
                             <TextBlock x:Name="TxtDllStatus" Style="{StaticResource Dim}"
                                        Margin="0,6,0,6" TextWrapping="Wrap" Text="Detectando…" />
-                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <WrapPanel Margin="0,6,0,0">
                                 <Button x:Name="BtnRefreshDll" Content="Atualizar status" Padding="14,4"
                                         Click="BtnRefreshDll_Click" />
 
@@ -358,18 +394,16 @@
                                         Style="{StaticResource DangerBtn}"
                                         Margin="8,0,0,0" Padding="14,4"
                                         Click="BtnUninstallDirect_Click" />
-                            </StackPanel>
+                            </WrapPanel>
                         </StackPanel>
                     </Border>
 <!-- 推理参数 -->
-                    <Border x:Name="InferenceParamsCard" Background="{StaticResource PanelBrush}" CornerRadius="6"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                            Padding="12" Margin="0,0,0,10">
+                    <Border x:Name="InferenceParamsCard" Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Parâmetros de inferência" Style="{StaticResource CardTitle}" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="168" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
@@ -432,9 +466,7 @@
                     </Border>
 
                     <!-- 翻译服务（需求 5：第三方翻译/推理 API） -->
-                    <Border Background="{StaticResource PanelBrush}" CornerRadius="6"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                            Padding="12" Margin="0,0,0,10">
+                    <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Serviço de tradução (Provider)" Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
@@ -442,7 +474,7 @@
                                        Text="O jogo só enxerga o endpoint local; trocar o serviço é transparente para ele. Escolha o serviço atual no topo de “Controle de serviços”; Clique em “Gerenciar…” para adicionar/editar seu serviço compatível com OpenAI. O cache é compartilhado entre serviços e não limpa ao trocar." />
 
                             <TextBlock Text="Prompt do sistema (instrução de tradução enviada ao modelo; salvo localmente no settings.json)"
-                                       Style="{StaticResource Dim}" Margin="0,10,0,2" />
+                                       Style="{StaticResource Dim}" Margin="0,10,0,4" TextWrapping="Wrap" />
                             <TextBox x:Name="TxtSystemPrompt" AcceptsReturn="True"
                                      TextWrapping="Wrap" Height="88"
                                      VerticalScrollBarVisibility="Auto"
@@ -458,9 +490,7 @@
                     </Border>
 
                     <!-- 更新与项目（底部） -->
-                    <Border Background="{StaticResource PanelBrush}" CornerRadius="6"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                            Padding="12" Margin="0,0,0,10">
+                    <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Atualizações e projeto" Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
@@ -472,7 +502,7 @@
                                        Text="Ainda não verificou atualizações." />
                             <UniformGrid Columns="2">
                                 <Button x:Name="BtnCheckUpdate" Content="Verificar atualizações"
-                                        Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0"
+                                        Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0" MinHeight="30" Padding="8,5"
                                         Click="BtnCheckUpdate_Click"
                                         ToolTip="Vale a versão mais recente das Releases do GitHub" />
                                 <Button x:Name="BtnStar" Content="⭐ Dar Star no GitHub"
