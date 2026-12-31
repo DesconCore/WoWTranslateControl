@@ -403,6 +403,7 @@ public sealed class ProxyServer : IDisposable
         if (shed)
         {
             Interlocked.Increment(ref FilteredCount);
+            OnLog?.Invoke($"Mensagem sem tradução (fila cheia, canal {channel ?? "-"}): {ctx.OriginalText}");
             Emit(TrafficKind.Filtered, "Q2", "fila cheia (World)",
                 ctx.OriginalText, sw, channel);
             await SendAsync(stream, 200, "{\"error\":\"queue-shed\"}",
@@ -588,6 +589,13 @@ public sealed class ProxyServer : IDisposable
             {
                 var reply = await _providers.TranslateAsync(ctx, ct)
                     .ConfigureAwait(false);
+                if (!reply.Ok && !ctx.Outgoing)
+                {
+                    OnLog?.Invoke($"Falha do modelo, tentando de novo: {ctx.OriginalText} ({reply.Error})");
+                    await Task.Delay(500, ct).ConfigureAwait(false);
+                    reply = await _providers.TranslateAsync(ctx, ct)
+                        .ConfigureAwait(false);
+                }
                 return (reply, false);
             }
             finally

@@ -1,0 +1,2 @@
+# Mensagens sem tradução
+World é baixa prioridade: com fila cheia, excesso mostra original (Q2) para não atrasar/FPS. Fila 6->16, retry 1x em falha do modelo, log com motivo/canal/texto. Raid/grupo/sussurro nunca são descartados pela fila; "?23" é trivial/corrompido (R7/R9). Trivial (LFM ICC 25), já português (R8) e canal desligado também mostram original de propósito. Conferir tráfego Q2/R7/R8/R9 no console.

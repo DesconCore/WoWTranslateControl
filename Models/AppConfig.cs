@@ -206,7 +206,7 @@ public sealed class AppConfig
     /// a mensagem nova é mostrada no original em vez de enfileirar atrás de
     /// um flood do World e chegar atrasada. Sussurro/grupo/guilda/raide e a
     /// tradução de saída nunca são descartados por esta regra.</summary>
-    public int MaxQueuedLowPriority { get; set; } = 6;
+    public int MaxQueuedLowPriority { get; set; } = 16;
 
     /// <summary>R9: pular mensagens triviais (gg, lol, ty, só abreviações
     /// tipo "LFM ICC 25", só link de item, só números) sem gastar o modelo;
@@ -400,8 +400,8 @@ public sealed class AppConfig
                     }
                     // FPS v2: fila do World mais curta (12 era o padrão da
                     // rodada anterior; customizado diferente é preservado).
-                    if (cfg.MaxQueuedLowPriority == 12)
-                        cfg.MaxQueuedLowPriority = 6;
+                    if (cfg.MaxQueuedLowPriority == 12 || cfg.MaxQueuedLowPriority == 6)
+                        cfg.MaxQueuedLowPriority = 16;
                     if ((cfg.InTargetLang ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase))
                         cfg.InTargetLang = "pt";
                     return cfg;
