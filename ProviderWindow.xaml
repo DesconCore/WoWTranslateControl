@@ -21,7 +21,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
-                <TextBlock Text="Google grátis e API grátis da Bilibili já inclusos; adicione aqui seu serviço compatível com OpenAI:"
+                <TextBlock Text="Adicione aqui seu serviço de tradução compatível com OpenAI (o llama local já vem incluso):"
                            VerticalAlignment="Center" />
                 <Button x:Name="BtnAdd" Content="Adicionar serviço compatível com OpenAI…" Margin="10,0,0,0"
                         Padding="8,3" Click="BtnAdd_Click" />
@@ -88,14 +88,6 @@
                             <TextBlock Text="Nome do modelo:" Style="{StaticResource Dim}" />
                             <TextBox x:Name="TxtModel" Width="240" Margin="0,2" HorizontalAlignment="Left" />
                         </StackPanel>
-                    </StackPanel>
-                </StackPanel>
-                <StackPanel x:Name="PnlGoogle" Margin="0,8,0,0" Visibility="Collapsed">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Par de idiomas:" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtGoogleSl" Width="110" Text="auto" />
-                        <TextBlock Text=" → " VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtGoogleTl" Width="110" Text="pt-BR" />
                     </StackPanel>
                 </StackPanel>
                 <Button x:Name="BtnSaveEntry" Content="Salvar alterações" Style="{StaticResource PrimaryBtn}"

@@ -254,7 +254,7 @@ public sealed class AppConfig
 
     // ---------- 游戏目录与部署 ----------
     /// <summary>游戏客户端根目录（含 Wow.exe / Interface / WTF）。</summary>
-    public string GameDir { get; set; } = @"D:\Games\TriumvirateWoW";
+    public string GameDir { get; set; } = "";
 
     /// <summary>频道说明目录（供界面展示）。</summary>
     [JsonIgnore]
@@ -353,15 +353,14 @@ public sealed class AppConfig
                 if (cfg != null)
                 {
                     cfg.MigrateLegacyProviders(json);
-                    cfg.EnsureDefaultProviders();
+                    cfg.RemoveDeadProviders();
                     // Prompt padrão antigo (destino chinês) → padrão pt-BR;
                     // prompt customizado pelo usuário não é tocado.
                     if (cfg.SystemPrompt == LegacySystemPrompt ||
                         cfg.SystemPrompt == LegacyChineseSystemPrompt ||
                         cfg.SystemPrompt == LegacyPtBrSystemPrompt)
                         cfg.SystemPrompt = DefaultSystemPrompt;
-                    // Idioma de destino antigo (zh) → pt, na config e no
-                    // provedor Google já salvo em settings.json.
+                    // Idioma de destino antigo (zh) → pt.
                     // Preset leve (FPS): quem ainda está nos padrões antigos
                     // exatos (threads = metade dos núcleos, contexto 2048,
                     // tokens 256) cai pro preset novo; valor customizado
@@ -379,9 +378,6 @@ public sealed class AppConfig
                         cfg.MaxQueuedLowPriority = 6;
                     if ((cfg.InTargetLang ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase))
                         cfg.InTargetLang = "pt";
-                    foreach (var p in cfg.Providers.Where(p => p.Type == "google" &&
-                                 (p.GoogleTl ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase)))
-                        p.GoogleTl = "pt";
                     return cfg;
                 }
             }
@@ -391,44 +387,34 @@ public sealed class AppConfig
             // 配置损坏时回落到默认值，不能让程序起不来
         }
         var fresh = new AppConfig();
-        fresh.EnsureDefaultProviders();
+        fresh.RemoveDeadProviders();
         return fresh;
     }
 
     /// <summary>
-    /// 免费服务出厂内置（用户要求：谷歌免费直接添加好，用户只需添加自己的
-    /// OpenAI 兼容服务）。缺失即补回，误删重启自动恢复；免费 API 条目若被
-    /// 改坏（如类型被误存成 google）自动修复为预设值。
+    /// Limpeza pt-BR: provedores mortos removidos (Google Tradutor grátis e
+    /// preset API grátis Bilibili). Entradas antigas somem da lista; se o
+    /// serviço ativo era um deles, volta pro llama local. Serviços
+    /// OpenAI-compatíveis do usuário ficam intactos.
     /// </summary>
-    private void EnsureDefaultProviders()
+    private void RemoveDeadProviders()
     {
-        // 名称迁移：旧版本保存的「Index-Translate 免费 API（B站官方）」改为「API grátis Bilibili」。
-        // 按 endpoint 识别而非仅按旧名，避免用户改过名字的条目漏迁；保留 Id 不影响 ActiveProviderId。
-        foreach (var p in Providers.Where(p =>
-                     string.Equals(p.Name, ProviderEntry.FreeApiLegacyName, StringComparison.Ordinal) ||
-                     string.Equals(p.Endpoint, ProviderEntry.FreeApiEndpoint, StringComparison.OrdinalIgnoreCase)))
-            p.Name = ProviderEntry.FreeApiName;
-
-        // 修复：名字是免费 API 预设但类型/字段被改坏的条目 → 还原预设（保留 Id）
-        foreach (var p in Providers.Where(p => p.Name == ProviderEntry.FreeApiName &&
-                                               (p.Type != "openai" ||
-                                                !string.Equals(p.Endpoint, ProviderEntry.FreeApiEndpoint, StringComparison.OrdinalIgnoreCase))))
-        {
-            var preset = ProviderEntry.CreateFreeApi();
-            p.Type = preset.Type;
-            p.Endpoint = preset.Endpoint;
-            p.ApiKey = preset.ApiKey;
-            p.Model = preset.Model;
-        }
-        if (!Providers.Any(p => p.Type == "google"))
-            Providers.Add(new ProviderEntry { Name = "Google Tradutor (grátis)", Type = "google" });
-        if (!Providers.Any(p => string.Equals(p.Endpoint, ProviderEntry.FreeApiEndpoint,
-                StringComparison.OrdinalIgnoreCase)))
-            Providers.Add(ProviderEntry.CreateFreeApi());
+        var removedIds = Providers
+            .Where(p => p.Type == "google" ||
+                        string.Equals(p.Endpoint, "https://index-translate.bilibili.com/v1/chat/completions",
+                            StringComparison.OrdinalIgnoreCase) ||
+                        p.Name == "API grátis Bilibili" ||
+                        p.Name == "Index-Translate 免费 API（B站官方）")
+            .Select(p => p.Id)
+            .ToHashSet();
+        if (removedIds.Count == 0) return;
+        Providers.RemoveAll(p => removedIds.Contains(p.Id));
+        if (removedIds.Contains(ActiveProviderId))
+            ActiveProviderId = "local";
     }
 
     /// <summary>
-    /// 3.1.x 及以前的单服务字段（ProviderMode / OpenAi* / Google*）迁移为 Providers 列表。
+    /// Migração de campos antigos de serviço único para a lista Providers (Google/Bilibili removidos).
     /// 仅在列表为空时执行一次；旧 JSON 键由 System.Text.Json 自动忽略，迁移后落盘即消失。
     /// </summary>
     private void MigrateLegacyProviders(string legacyJson)
@@ -452,28 +438,13 @@ public sealed class AppConfig
                     ApiKey = Get("OpenAiApiKey"),
                     Model = Get("OpenAiModel"),
                 };
-                if (ep.Endpoint.Contains("index-translate.bilibili.com", StringComparison.OrdinalIgnoreCase))
-                    ep.Name = ProviderEntry.FreeApiName;
-                Providers.Add(ep);
+                var dead = ep.Endpoint.Contains("index-translate.bilibili.com", StringComparison.OrdinalIgnoreCase);
+                if (!dead)
+                    Providers.Add(ep);
                 // auto（故障转移链）已随 v50 移除：链头是 llama，落回本地；条目保留供手动切换
-                if (mode == "openai") ActiveProviderId = ep.Id;
+                if (mode == "openai" && !dead) ActiveProviderId = ep.Id;
             }
-            else if (mode == "google")
-            {
-                var googleTl = Get("GoogleTl");
-                if (googleTl.Length == 0 ||
-                    googleTl.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
-                    googleTl = "pt";
-                var g = new ProviderEntry
-                {
-                    Name = "Google Tradutor (grátis)",
-                    Type = "google",
-                    GoogleSl = Get("GoogleSl"),
-                    GoogleTl = googleTl,
-                };
-                Providers.Add(g);
-                ActiveProviderId = g.Id;
-            }
+            // mode == "google": provedor removido; fica no llama local.
         }
         catch
         {

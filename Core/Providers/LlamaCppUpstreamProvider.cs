@@ -21,7 +21,7 @@ public sealed record ProviderReply(bool Ok, string RawBody, string Translated, s
 ///   - 术语替换发生时，追加 ⟦Gn⟧ 占位符保留说明；
 ///   - 超时/失败向上返回 Ok=false，由代理决定回显原文（不吞聊天）。
 ///
-/// S3 将在此接口下扩展 OpenAiCompat / GoogleCloud / CustomHttp 等实现。
+/// S3 将在此接口下扩展 OpenAiCompat / CustomHttp 等实现。
 /// </summary>
 public sealed class LlamaCppUpstreamProvider : ITranslationProvider
 {

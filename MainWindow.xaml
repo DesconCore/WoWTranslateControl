@@ -128,7 +128,7 @@
                                           SelectionChanged="CmbActiveProvider_SelectionChanged" />
                                 <Button x:Name="BtnManageProviders" Content="Gerenciar…" Margin="6,0,0,0"
                                         Padding="8,3" Click="BtnManageProviders_Click"
-                                        ToolTip="Adicionar/editar/excluir seu serviço de tradução compatível com OpenAI (Google grátis e API grátis da Bilibili já inclusos)" />
+                                        ToolTip="Adicionar/editar/excluir seu serviço de tradução compatível com OpenAI" />
                             </StackPanel>
                             <StackPanel x:Name="LlamaModelRow" Orientation="Horizontal" Margin="0,0,0,4">
                                 <TextBlock Text="Modelo llama:" VerticalAlignment="Center" />
@@ -439,7 +439,7 @@
                             <TextBlock Text="Serviço de tradução (Provider)" Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
-                                       Text="O jogo só enxerga o endpoint local; trocar o serviço é transparente para ele. Escolha o serviço atual no topo de “Controle de serviços”; Google grátis e API grátis da Bilibili já vêm inclusos — clique em “Gerenciar…” para adicionar/editar seu serviço compatível com OpenAI. O cache é compartilhado entre serviços e não limpa ao trocar." />
+                                       Text="O jogo só enxerga o endpoint local; trocar o serviço é transparente para ele. Escolha o serviço atual no topo de “Controle de serviços”; Clique em “Gerenciar…” para adicionar/editar seu serviço compatível com OpenAI. O cache é compartilhado entre serviços e não limpa ao trocar." />
 
                             <TextBlock Text="Prompt do sistema (instrução de tradução enviada ao modelo; salvo localmente no settings.json)"
                                        Style="{StaticResource Dim}" Margin="0,10,0,2" />

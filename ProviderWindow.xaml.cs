@@ -51,23 +51,17 @@ public partial class ProviderWindow : Window
         TxtEndpoint.Text = p.Endpoint;
         TxtApiKey.Text = p.ApiKey;
         TxtModel.Text = p.Model;
-        TxtGoogleSl.Text = p.GoogleSl;
-        TxtGoogleTl.Text = p.GoogleTl;
         UpdateFormVisibility();
     }
 
     private void UpdateFormVisibility()
     {
-        // 类型由条目决定（谷歌免费/免费 API 为内置预设，自定义添加恒为 OpenAI 兼容），不可改
-        var google = Selected?.Type == "google";
-        TxtType.Text = google ? "Google Tradutor (grátis)" : "Compatível com OpenAI";
-        PnlOpenAi.Visibility = google ? Visibility.Collapsed : Visibility.Visible;
-        PnlGoogle.Visibility = google ? Visibility.Visible : Visibility.Collapsed;
+        TxtType.Text = "Compatível com OpenAI";
+        PnlOpenAi.Visibility = Visibility.Visible;
     }
 
     private void BtnAdd_Click(object sender, RoutedEventArgs e)
     {
-        // 自定义添加恒为 OpenAI 兼容；谷歌免费/免费 API 是内置预设，不提供手工创建
         var entry = new ProviderEntry { Name = "Novo serviço compatível com OpenAI", Type = "openai" };
         _cfg.Providers.Add(entry);
         Saved = true;
@@ -76,18 +70,6 @@ public partial class ProviderWindow : Window
         TxtName.SelectAll();
         TxtName.Focus();
         TxtHint.Text = "Adicionado; preencha o formulário e clique em “Salvar alterações”";
-    }
-
-    private void BtnAddFreeApi_Click(object sender, RoutedEventArgs e)
-    {
-        var existing = _cfg.Providers.FirstOrDefault(p =>
-            string.Equals(p.Endpoint, ProviderEntry.FreeApiEndpoint, StringComparison.OrdinalIgnoreCase));
-        if (existing != null)
-        {
-            LstProviders.SelectedItem = existing;
-            TxtHint.Text = "A API grátis já está na lista (tipo compatível com OpenAI, não é o Google Tradutor)";
-            return;
-        }
     }
 
     private void BtnDelete_Click(object sender, RoutedEventArgs e)
@@ -129,8 +111,6 @@ public partial class ProviderWindow : Window
         p.Endpoint = TxtEndpoint.Text.Trim();
         p.ApiKey = TxtApiKey.Text.Trim();
         p.Model = TxtModel.Text.Trim();
-        p.GoogleSl = string.IsNullOrWhiteSpace(TxtGoogleSl.Text) ? "auto" : TxtGoogleSl.Text.Trim();
-        p.GoogleTl = string.IsNullOrWhiteSpace(TxtGoogleTl.Text) ? "pt-BR" : TxtGoogleTl.Text.Trim();
         Saved = true;
         ReloadList();
         LstProviders.SelectedItem = p;

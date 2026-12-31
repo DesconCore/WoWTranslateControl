@@ -22,7 +22,6 @@ public sealed class ProviderManager
     private readonly AppConfig _cfg;
     private readonly LlamaCppUpstreamProvider _llama;
     private readonly Dictionary<string, OpenAiCompatProvider> _openai = new();
-    private readonly Dictionary<string, GoogleFreeProvider> _google = new();
 
     public event Action<string>? OnLog;
 
@@ -52,7 +51,6 @@ public sealed class ProviderManager
     /// <summary>当前服务的 Provider 类型 Id（诊断/测试输出用）。</summary>
     public string PrimaryId =>
         NeedsLlama ? LlamaCppUpstreamProvider.ProviderId
-        : ActiveEntry!.Type == "google" ? GoogleFreeProvider.ProviderId
         : OpenAiCompatProvider.ProviderId;
 
     public async Task<ProviderReply> TranslateAsync(TranslationContext ctx, CancellationToken ct)
@@ -65,19 +63,8 @@ public sealed class ProviderManager
             return await _llama.TranslateAsync(ctx, ct).ConfigureAwait(false);
         }
 
-        ITranslationProvider provider;
-        if (entry.Type == "google")
-        {
-            if (!_google.TryGetValue(entry.Id, out var g))
-                _google[entry.Id] = g = new GoogleFreeProvider(_cfg, entry);
-            provider = g;
-        }
-        else
-        {
-            if (!_openai.TryGetValue(entry.Id, out var o))
-                _openai[entry.Id] = o = new OpenAiCompatProvider(_cfg, entry);
-            provider = o;
-        }
+        if (!_openai.TryGetValue(entry.Id, out var provider))
+            _openai[entry.Id] = provider = new OpenAiCompatProvider(_cfg, entry);
 
         var reply = await provider.TranslateAsync(ctx, ct).ConfigureAwait(false);
         if (!reply.Ok)
