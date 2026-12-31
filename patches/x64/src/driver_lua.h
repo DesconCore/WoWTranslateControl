@@ -127,7 +127,7 @@ end
 -- strong PT word alone, or >=minWords distinct PT words, or 1 PT word
 -- plus a strong accent (ã/õ/ç). Works without accents via word list,
 -- so outgoing "preciso de ajuda" triggers PT->EN.
-local PT_WORDS = { ["você"]=true, ["voce"]=true, ["obrigado"]=true, ["obrigada"]=true, ["não"]=true, ["nao"]=true, ["então"]=true, ["entao"]=true, ["alguém"]=true, ["alguem"]=true, ["amanhã"]=true, ["amanha"]=true, ["missão"]=true, ["missao"]=true, ["guilda"]=true, ["preciso"]=true, ["precisa"]=true, ["precisamos"]=true, ["procurando"]=true, ["procuro"]=true, ["quero"]=true, ["quer"]=true, ["quem"]=true, ["onde"]=true, ["quando"]=true, ["também"]=true, ["tambem"]=true, ["sim"]=true, ["já"]=true, ["isso"]=true, ["esse"]=true, ["essa"]=true, ["esses"]=true, ["essas"]=true, ["agora"]=true, ["hoje"]=true, ["ontem"]=true, ["qualquer"]=true, ["quanto"]=true, ["quantos"]=true, ["muito"]=true, ["pouco"]=true, ["mais"]=true, ["depois"]=true, ["comigo"]=true, ["com"]=true, ["sem"]=true, ["uma"]=true, ["uns"]=true, ["umas"]=true, ["pelo"]=true, ["pela"]=true, ["pelos"]=true, ["pelas"]=true, ["das"]=true, ["mas"]=true, ["vem"]=true, ["vou"]=true, ["vai"]=true, ["tem"]=true, ["têm"]=true, ["foi"]=true, ["fazer"]=true, ["jogar"]=true, ["jogando"]=true, ["curandeiro"]=true, ["masmorra"]=true, ["saque"]=true, ["consegue"]=true, ["posso"]=true, ["pode"]=true, ["valeu"]=true, ["beleza"]=true, ["galera"]=true, ["pessoal"]=true, ["ninguém"]=true, ["ninguem"]=true, ["tudo"]=true, ["bem"]=true, ["bom"]=true, ["boa"]=true, ["noite"]=true, ["estou"]=true, ["estão"]=true, ["estao"]=true, ["são"]=true, ["sao"]=true, ["ter"]=true, ["chegar"]=true, ["sair"]=true, ["ficar"]=true, ["falar"]=true, ["dizer"]=true, ["achar"]=true, ["coisa"]=true, ["vezes"]=true, ["mesmo"]=true, ["mesma"]=true, ["outro"]=true, ["outra"]=true, ["algum"]=true, ["alguma"]=true, ["nenhum"]=true, ["nenhuma"]=true, ["até"]=true, ["ate"]=true, ["perto"]=true, ["longe"]=true, ["fora"]=true, ["cima"]=true, ["baixo"]=true, ["atrás"]=true, ["atras"]=true, ["sozinho"]=true, ["sozinha"]=true, ["pronto"]=true, ["pronta"]=true, ["certo"]=true, ["errado"]=true, ["forte"]=true, ["fraco"]=true, ["pequeno"]=true, ["novo"]=true, ["nova"]=true, ["velho"]=true, ["primeiro"]=true, ["melhor"]=true, ["pior"]=true, ["maior"]=true, ["cheio"]=true, ["vazio"]=true, ["livre"]=true, ["ajuda"]=true, ["grupo"]=true, ["favor"]=true, ["gente"]=true, ["vamos"]=true, ["tanque"]=true, ["hora"]=true }
+local PT_WORDS = { ["você"]=true, ["voce"]=true, ["obrigado"]=true, ["obrigada"]=true, ["não"]=true, ["nao"]=true, ["então"]=true, ["entao"]=true, ["alguém"]=true, ["alguem"]=true, ["amanhã"]=true, ["amanha"]=true, ["missão"]=true, ["missao"]=true, ["guilda"]=true, ["preciso"]=true, ["precisa"]=true, ["precisamos"]=true, ["procurando"]=true, ["procuro"]=true, ["quero"]=true, ["quer"]=true, ["quem"]=true, ["onde"]=true, ["quando"]=true, ["também"]=true, ["tambem"]=true, ["sim"]=true, ["já"]=true, ["isso"]=true, ["esse"]=true, ["essa"]=true, ["esses"]=true, ["essas"]=true, ["agora"]=true, ["hoje"]=true, ["ontem"]=true, ["qualquer"]=true, ["quanto"]=true, ["quantos"]=true, ["muito"]=true, ["pouco"]=true, ["mais"]=true, ["depois"]=true, ["comigo"]=true, ["com"]=true, ["sem"]=true, ["uma"]=true, ["uns"]=true, ["umas"]=true, ["pelo"]=true, ["pela"]=true, ["pelos"]=true, ["pelas"]=true, ["das"]=true, ["mas"]=true, ["vem"]=true, ["vou"]=true, ["vai"]=true, ["tem"]=true, ["têm"]=true, ["foi"]=true, ["fazer"]=true, ["jogar"]=true, ["jogando"]=true, ["curandeiro"]=true, ["masmorra"]=true, ["saque"]=true, ["consegue"]=true, ["posso"]=true, ["pode"]=true, ["valeu"]=true, ["beleza"]=true, ["galera"]=true, ["pessoal"]=true, ["ninguém"]=true, ["ninguem"]=true, ["tudo"]=true, ["bem"]=true, ["bom"]=true, ["boa"]=true, ["noite"]=true, ["estou"]=true, ["estão"]=true, ["estao"]=true, ["são"]=true, ["sao"]=true, ["ter"]=true, ["chegar"]=true, ["sair"]=true, ["ficar"]=true, ["falar"]=true, ["dizer"]=true, ["achar"]=true, ["coisa"]=true, ["vezes"]=true, ["mesmo"]=true, ["mesma"]=true, ["outro"]=true, ["outra"]=true, ["algum"]=true, ["alguma"]=true, ["nenhum"]=true, ["nenhuma"]=true, ["até"]=true, ["ate"]=true, ["perto"]=true, ["longe"]=true, ["fora"]=true, ["cima"]=true, ["baixo"]=true, ["atrás"]=true, ["atras"]=true, ["sozinho"]=true, ["sozinha"]=true, ["pronto"]=true, ["pronta"]=true, ["certo"]=true, ["errado"]=true, ["forte"]=true, ["fraco"]=true, ["pequeno"]=true, ["novo"]=true, ["nova"]=true, ["velho"]=true, ["primeiro"]=true, ["melhor"]=true, ["pior"]=true, ["maior"]=true, ["cheio"]=true, ["vazio"]=true, ["livre"]=true, ["ajuda"]=true, ["grupo"]=true, ["favor"]=true, ["gente"]=true, ["vamos"]=true, ["tanque"]=true, ["hora"]=true, ["bora"]=true, ["espera"]=true, ["esperem"]=true, ["puxa"]=true, ["puxem"]=true, ["cura"]=true, ["mata"]=true, ["matem"]=true, ["vem"]=true, ["venham"]=true, ["eu"]=true, ["ele"]=true, ["ela"]=true, ["para"]=true, ["pra"]=true, ["que"]=true, ["desculpa"]=true, ["aqui"]=true, ["ali"]=true, ["dentro"]=true, ["esquerda"]=true, ["direita"]=true, ["frente"]=true, ["juntos"]=true, ["junto"]=true, ["todos"]=true, ["todo"]=true, ["toda"]=true, ["assim"]=true, ["porque"]=true, ["ainda"]=true, ["sempre"]=true, ["nunca"]=true, ["talvez"]=true, ["verdade"]=true, ["calma"]=true, ["rapido"]=true, ["rápido"]=true, ["devagar"]=true, ["cuidado"]=true, ["perigo"]=true, ["morto"]=true, ["morta"]=true, ["vivo"]=true, ["vida"]=true, ["grande"]=true, ["ultimo"]=true, ["último"]=true, ["proximo"]=true, ["próximo"]=true, ["antes"]=true, ["durante"]=true, ["enquanto"]=true, ["como"]=true, ["oi"]=true, ["ola"]=true, ["olá"]=true, ["tchau"]=true, ["fala"]=true, ["falem"]=true, ["olha"]=true, ["veja"]=true, ["segue"]=true, ["sigam"]=true, ["volta"]=true, ["voltem"]=true, ["fica"]=true, ["fiquem"]=true, ["sai"]=true, ["entra"]=true, ["entrem"]=true, ["corre"]=true, ["corram"]=true, ["para"]=true, ["parem"]=true, ["ajudem"]=true, ["socorro"]=true, ["ajudar"]=true, ["convida"]=true, ["convidar"]=true, ["convite"]=true, ["chama"]=true, ["chamar"]=true, ["posso"]=true, ["consegue"]=true, ["queria"]=true, ["gostaria"]=true, ["sabe"]=true, ["entendi"]=true, ["entendeu"]=true, ["esperando"]=true, ["chegando"]=true, ["indo"]=true, ["volto"]=true, ["minuto"]=true, ["minutos"]=true, ["pergunta"]=true, ["duvida"]=true, ["dúvida"]=true, ["precisamos"]=true, }
 local PT_STRONG = { ["você"]=true, ["voce"]=true, ["obrigado"]=true, ["obrigada"]=true, ["não"]=true, ["nao"]=true, ["então"]=true, ["entao"]=true, ["alguém"]=true, ["alguem"]=true, ["amanhã"]=true, ["amanha"]=true, ["missão"]=true, ["missao"]=true, ["guilda"]=true, ["ninguém"]=true, ["ninguem"]=true, ["masmorra"]=true, ["curandeiro"]=true, ["preciso"]=true, ["procurando"]=true }
 local function LooksPortuguese(t, minWords)
   if not t or t == "" then return false end
@@ -143,7 +143,11 @@ local function LooksPortuguese(t, minWords)
   if strong then return true end
   if count >= (minWords or 2) then return true end
   if count >= 1 and (string.find(lower, "ã", 1, true) or string.find(lower, "õ", 1, true)
-      or string.find(lower, "ç", 1, true)) then return true end
+      or string.find(lower, "ç", 1, true) or string.find(lower, "á", 1, true)
+      or string.find(lower, "é", 1, true) or string.find(lower, "í", 1, true)
+      or string.find(lower, "ó", 1, true) or string.find(lower, "ú", 1, true)
+      or string.find(lower, "â", 1, true) or string.find(lower, "ê", 1, true)
+      or string.find(lower, "ô", 1, true) or string.find(lower, "à", 1, true)) then return true end
   return false
 end
 
@@ -568,12 +572,46 @@ local function ShouldSkipOutgoing(msg)
   end
   return nil
 end
+local outSkipDiag = 0
+local function OutSkip(why, chatType, msg)
+  outSkipDiag = outSkipDiag + 1
+  if outSkipDiag <= 8 then
+    WoWTranslate_Diag("WTC_OUTSKIP why=" .. why .. " type=" .. tostring(chatType) ..
+      " mode=" .. outgoingMode .. " msg=" .. string.sub(tostring(msg), 1, 50))
+  end
+end
 SendChatMessage = function(msg, chatType, language, channel)
-  if outgoingMode == "off" or not msg or msg == "" or not LooksPortuguese(msg, 1)
-    or not chatType or not OUT_TYPES[chatType] then
+  -- Whisper: 4th arg is the target player name; preserve it through the
+  -- async translation. Some whisper paths (reply/context menu) may pass
+  -- it empty, so fall back to the editbox tell target / last tell target.
+  if chatType then chatType = string.upper(tostring(chatType)) end
+  if chatType == "WHISPER" and (not channel or channel == "") then
+    local eb = _G and _G.ChatFrameEditBox
+    if eb and eb.GetAttribute then
+      local okT, tt = pcall(function() return eb:GetAttribute("tellTarget") end)
+      if okT and tt and tt ~= "" then channel = tt end
+    end
+    if (not channel or channel == "") and _G and _G.LAST_TELL_TARGET then
+      channel = _G.LAST_TELL_TARGET
+    end
+  end
+  if not msg or msg == "" then
+    return origSend(msg, chatType, language, channel)
+  end
+  if outgoingMode == "off" then
+    OutSkip("mode-off", chatType, msg)
+    return origSend(msg, chatType, language, channel)
+  end
+  if not chatType or not OUT_TYPES[chatType] then
+    OutSkip("channel-type", chatType, msg)
     return origSend(msg, chatType, language, channel)
   end
   if OUT_OFF[chatType] then
+    OutSkip("channel-off", chatType, msg)
+    return origSend(msg, chatType, language, channel)
+  end
+  if not LooksPortuguese(msg, 1) then
+    OutSkip("not-portuguese", chatType, msg)
     return origSend(msg, chatType, language, channel)
   end
   local skipWhy = ShouldSkipOutgoing(msg)

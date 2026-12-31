@@ -154,8 +154,10 @@ public partial class MainWindow : Window
         if (ValidateGameDir(true)) AutoDeployTrackB();
         // -Debug 时把 log=true 同步进游戏目录 json（已部署也会被启动同步跳过 json 更新），
         // 否则 DLL 日志永远开不了，排错无门
-        if (App.DebugMode)
-            Dispatcher.BeginInvoke(new Action(SyncDirectConfigToGameDir), DispatcherPriority.Background);
+        // Sempre sincroniza o WoWTranslateDirect.json na abertura: sem isso, um
+        // outgoingMode/outOff antigo na pasta do jogo (ex.: PARTY desligado)
+        // continua valendo mesmo com a interface mostrando ligado.
+        Dispatcher.BeginInvoke(new Action(SyncDirectConfigToGameDir), DispatcherPriority.Background);
 
         if (_cfg.AutoStartLlama || _cfg.ProxyAutoStart)
             Dispatcher.BeginInvoke(new Action(() =>
@@ -217,7 +219,13 @@ public partial class MainWindow : Window
 
     // ==================== 配置读写 ====================
 
+    private bool _loadingUi;
     private void LoadConfigToUi()
+    {
+        _loadingUi = true;
+        try { LoadConfigToUiInner(); } finally { _loadingUi = false; }
+    }
+    private void LoadConfigToUiInner()
     {
         TxtLlamaDir.Text = _cfg.LlamaDir;
         TxtModel.Text = _cfg.ModelFile;
@@ -1412,7 +1420,7 @@ public partial class MainWindow : Window
 
     private void OutChannel_Changed(object sender, RoutedEventArgs e)
     {
-        if (!IsLoaded) return;
+        if (!IsLoaded || _loadingUi) return;
         _cfg.DirectOutgoingOffChannels = BuildOutgoingOffChannels();
         _cfg.Save();
         SyncDirectConfigToGameDir();
