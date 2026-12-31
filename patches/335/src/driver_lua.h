@@ -130,6 +130,268 @@ end
 -- so outgoing "preciso de ajuda" triggers PT->EN.
 local PT_WORDS = { ["você"]=true, ["voce"]=true, ["obrigado"]=true, ["obrigada"]=true, ["não"]=true, ["nao"]=true, ["então"]=true, ["entao"]=true, ["alguém"]=true, ["alguem"]=true, ["amanhã"]=true, ["amanha"]=true, ["missão"]=true, ["missao"]=true, ["guilda"]=true, ["preciso"]=true, ["precisa"]=true, ["precisamos"]=true, ["procurando"]=true, ["procuro"]=true, ["quero"]=true, ["quer"]=true, ["quem"]=true, ["onde"]=true, ["quando"]=true, ["também"]=true, ["tambem"]=true, ["sim"]=true, ["já"]=true, ["isso"]=true, ["esse"]=true, ["essa"]=true, ["esses"]=true, ["essas"]=true, ["agora"]=true, ["hoje"]=true, ["ontem"]=true, ["qualquer"]=true, ["quanto"]=true, ["quantos"]=true, ["muito"]=true, ["pouco"]=true, ["mais"]=true, ["depois"]=true, ["comigo"]=true, ["com"]=true, ["sem"]=true, ["uma"]=true, ["uns"]=true, ["umas"]=true, ["pelo"]=true, ["pela"]=true, ["pelos"]=true, ["pelas"]=true, ["das"]=true, ["mas"]=true, ["vem"]=true, ["vou"]=true, ["vai"]=true, ["tem"]=true, ["têm"]=true, ["foi"]=true, ["fazer"]=true, ["jogar"]=true, ["jogando"]=true, ["curandeiro"]=true, ["masmorra"]=true, ["saque"]=true, ["consegue"]=true, ["posso"]=true, ["pode"]=true, ["valeu"]=true, ["beleza"]=true, ["galera"]=true, ["pessoal"]=true, ["ninguém"]=true, ["ninguem"]=true, ["tudo"]=true, ["bem"]=true, ["bom"]=true, ["boa"]=true, ["noite"]=true, ["estou"]=true, ["estão"]=true, ["estao"]=true, ["são"]=true, ["sao"]=true, ["ter"]=true, ["chegar"]=true, ["sair"]=true, ["ficar"]=true, ["falar"]=true, ["dizer"]=true, ["achar"]=true, ["coisa"]=true, ["vezes"]=true, ["mesmo"]=true, ["mesma"]=true, ["outro"]=true, ["outra"]=true, ["algum"]=true, ["alguma"]=true, ["nenhum"]=true, ["nenhuma"]=true, ["até"]=true, ["ate"]=true, ["perto"]=true, ["longe"]=true, ["fora"]=true, ["cima"]=true, ["baixo"]=true, ["atrás"]=true, ["atras"]=true, ["sozinho"]=true, ["sozinha"]=true, ["pronto"]=true, ["pronta"]=true, ["certo"]=true, ["errado"]=true, ["forte"]=true, ["fraco"]=true, ["pequeno"]=true, ["novo"]=true, ["nova"]=true, ["velho"]=true, ["primeiro"]=true, ["melhor"]=true, ["pior"]=true, ["maior"]=true, ["cheio"]=true, ["vazio"]=true, ["livre"]=true, ["ajuda"]=true, ["grupo"]=true, ["favor"]=true, ["gente"]=true, ["vamos"]=true, ["tanque"]=true, ["hora"]=true, ["bora"]=true, ["espera"]=true, ["esperem"]=true, ["puxa"]=true, ["puxem"]=true, ["cura"]=true, ["mata"]=true, ["matem"]=true, ["vem"]=true, ["venham"]=true, ["eu"]=true, ["ele"]=true, ["ela"]=true, ["para"]=true, ["pra"]=true, ["que"]=true, ["desculpa"]=true, ["aqui"]=true, ["ali"]=true, ["dentro"]=true, ["esquerda"]=true, ["direita"]=true, ["frente"]=true, ["juntos"]=true, ["junto"]=true, ["todos"]=true, ["todo"]=true, ["toda"]=true, ["assim"]=true, ["porque"]=true, ["ainda"]=true, ["sempre"]=true, ["nunca"]=true, ["talvez"]=true, ["verdade"]=true, ["calma"]=true, ["rapido"]=true, ["rápido"]=true, ["devagar"]=true, ["cuidado"]=true, ["perigo"]=true, ["morto"]=true, ["morta"]=true, ["vivo"]=true, ["vida"]=true, ["grande"]=true, ["ultimo"]=true, ["último"]=true, ["proximo"]=true, ["próximo"]=true, ["antes"]=true, ["durante"]=true, ["enquanto"]=true, ["como"]=true, ["oi"]=true, ["ola"]=true, ["olá"]=true, ["tchau"]=true, ["fala"]=true, ["falem"]=true, ["olha"]=true, ["veja"]=true, ["segue"]=true, ["sigam"]=true, ["volta"]=true, ["voltem"]=true, ["fica"]=true, ["fiquem"]=true, ["sai"]=true, ["entra"]=true, ["entrem"]=true, ["corre"]=true, ["corram"]=true, ["para"]=true, ["parem"]=true, ["ajudem"]=true, ["socorro"]=true, ["ajudar"]=true, ["convida"]=true, ["convidar"]=true, ["convite"]=true, ["chama"]=true, ["chamar"]=true, ["posso"]=true, ["consegue"]=true, ["queria"]=true, ["gostaria"]=true, ["sabe"]=true, ["entendi"]=true, ["entendeu"]=true, ["esperando"]=true, ["chegando"]=true, ["indo"]=true, ["volto"]=true, ["minuto"]=true, ["minutos"]=true, ["pergunta"]=true, ["duvida"]=true, ["dúvida"]=true, ["precisamos"]=true, ["dia"]=true, ["tarde"]=true, ["desculpe"]=true, ["licenca"]=true, ["parabens"]=true, ["feliz"]=true, ["eai"]=true, ["eae"]=true, ["opa"]=true, ["salve"]=true, ["falae"]=true, ["blz"]=true, ["vlw"]=true, ["obg"]=true, ["pfv"]=true, ["pq"]=true, ["tbm"]=true, ["hj"]=true, ["agr"]=true, ["dps"]=true, ["qnd"]=true, ["mt"]=true, ["mto"]=true, ["brigado"]=true, ["brigada"]=true, ["valeuu"]=true, ["boraa"]=true, ["oii"]=true, ["oiii"]=true, ["simm"]=true, ["naoo"]=true, ["ajudaa"]=true, ["esperaa"]=true, ["vemmm"]=true, ["obrigadoo"]=true, ["tchauu"]=true, ["flw"]=true, ["falou"]=true, ["tmj"]=true, ["show"]=true, ["top"]=true, ["massa"]=true, ["legal"]=true, ["tranquilo"]=true, ["suave"]=true, ["demorou"]=true, ["fechou"]=true, ["combinado"]=true, ["entendido"]=true, ["perfeito"]=true, ["otimo"]=true, ["ótimo"]=true, ["excelente"]=true, ["maravilha"]=true, ["parabéns"]=true, ["felicidades"]=true, ["saudade"]=true, ["saudades"]=true, ["abraço"]=true, ["abraco"]=true, ["beijo"]=true, ["beijos"]=true, ["licença"]=true,  ["quase"]=true, ["morro"]=true, ["morri"]=true, ["morrendo"]=true, ["morre"]=true, ["morrem"]=true, ["morra"]=true, ["morrer"]=true, ["morte"]=true, ["mortos"]=true, ["mortas"]=true, ["viva"]=true, ["revive"]=true, ["reviver"]=true, ["revivam"]=true, ["ressuscita"]=true, ["ressuscitar"]=true, ["ressuscitem"]=true, ["ressurreicao"]=true, ["ressurreição"]=true, ["levanta"]=true, ["levantem"]=true, ["caido"]=true, ["caído"]=true, ["caida"]=true, ["caída"]=true, ["caiu"]=true, ["apanhando"]=true, ["fugindo"]=true, ["foge"]=true, ["fogem"]=true, ["curar"]=true, ["curando"]=true, ["curado"]=true, ["dano"]=true, ["machucado"]=true, ["ferido"]=true, ["sangrando"]=true,}
 local PT_STRONG = { ["você"]=true, ["voce"]=true, ["obrigado"]=true, ["obrigada"]=true, ["não"]=true, ["nao"]=true, ["então"]=true, ["entao"]=true, ["alguém"]=true, ["alguem"]=true, ["amanhã"]=true, ["amanha"]=true, ["missão"]=true, ["missao"]=true, ["guilda"]=true, ["ninguém"]=true, ["ninguem"]=true, ["masmorra"]=true, ["curandeiro"]=true, ["preciso"]=true, ["procurando"]=true, ["oi"]=true, ["oii"]=true, ["oiii"]=true, ["ola"]=true, ["olá"]=true, ["eai"]=true, ["eae"]=true, ["opa"]=true, ["salve"]=true, ["falae"]=true, ["bora"]=true, ["boraa"]=true, ["valeu"]=true, ["vlw"]=true, ["obrigadoo"]=true, ["brigado"]=true, ["brigada"]=true, ["obg"]=true, ["sim"]=true, ["simm"]=true, ["naoo"]=true, ["espera"]=true, ["esperaa"]=true, ["esperem"]=true, ["vem"]=true, ["venham"]=true, ["vamos"]=true, ["ajuda"]=true, ["ajudaa"]=true, ["ajudem"]=true, ["socorro"]=true, ["cura"]=true, ["puxa"]=true, ["puxem"]=true, ["mata"]=true, ["matem"]=true, ["convida"]=true, ["chama"]=true, ["tchau"]=true, ["tchauu"]=true, ["flw"]=true, ["falou"]=true, ["desculpa"]=true, ["desculpe"]=true, ["calma"]=true, ["beleza"]=true, ["blz"]=true, ["galera"]=true, ["pessoal"]=true, ["pronto"]=true, ["pronta"]=true, ["cuidado"]=true, ["parabens"]=true, ["parabéns"]=true, ["feliz"]=true, ["entendi"]=true, ["entendido"]=true, ["combinado"]=true, ["fechou"]=true, ["demorou"]=true, ["tmj"]=true, ["pfv"]=true, ["favor"]=true, ["licenca"]=true, ["licença"]=true, ["saudade"]=true, ["saudades"]=true,  ["quase"]=true, ["morro"]=true, ["morri"]=true, ["morrendo"]=true, ["morre"]=true, ["morrem"]=true, ["morra"]=true, ["morrer"]=true, ["morte"]=true, ["morto"]=true, ["morta"]=true, ["mortos"]=true, ["mortas"]=true, ["vida"]=true, ["vivo"]=true, ["viva"]=true, ["revive"]=true, ["reviver"]=true, ["revivam"]=true, ["ressuscita"]=true, ["ressuscitar"]=true, ["ressuscitem"]=true, ["ressurreicao"]=true, ["ressurreição"]=true, ["levanta"]=true, ["levantem"]=true, ["caido"]=true, ["caído"]=true, ["caida"]=true, ["caída"]=true, ["caiu"]=true, ["apanhando"]=true, ["fugindo"]=true, ["foge"]=true, ["fogem"]=true, ["curar"]=true, ["curando"]=true, ["curado"]=true, ["dano"]=true, ["machucado"]=true, ["ferido"]=true, ["sangrando"]=true, ["perigo"]=true,}
+
+-- Vocabulario pt-BR ampliado (raid/loot/giria/formas verbais, com e sem acento).
+for _, w in ipairs({
+  "sobe", "desce", "subir", "descer", "subindo", "descendo", "subam", "descam",
+  "subiu", "desceu", "subimos", "descemos", "complicado", "complicada", "complicados", "complicadas",
+  "difícil", "dificil", "difícilmente", "dificilmente", "fácil", "facil", "facilmente", "cansado",
+  "cansada", "ocupado", "ocupada", "atrasado", "atrasada", "adiantado", "perdido", "perdida",
+  "achou", "achei", "perdeu", "perdi", "ganhou", "ganhei", "vendeu", "comprou",
+  "pegou", "peguei", "largou", "deixou", "deixa", "deixem", "segura", "segurem",
+  "solta", "soltem", "abre", "abram", "fecha", "fechem", "tranca", "destranca",
+  "entrarem", "sairem", "chegarem", "voltarem", "ficarem", "esperarem", "ajudarem", "matarem",
+  "puxarem", "chegou", "saí", "sai", "saiu", "saímos", "saimos", "entraram",
+  "voltaram", "ficaram", "esperaram", "estava", "estavam", "estou", "estás", "estas",
+  "está", "esta", "estamos", "estão", "estao", "esteve", "estiveram", "tenho",
+  "tens", "tinha", "tínhamos", "tinhamos", "tiveram", "tive", "teve", "temos",
+  "tenham", "quero", "queres", "queria", "queríamos", "queriamos", "quiseram", "quis",
+  "quisemos", "posso", "podes", "podia", "podíamos", "podiamos", "puderam", "pude",
+  "pôde", "pode", "podemos", "possam", "sei", "sabes", "sabia", "sabíamos",
+  "sabiamos", "souberam", "soube", "sabemos", "saibam", "faço", "faco", "fazes",
+  "fazia", "fazíamos", "faziamos", "fizeram", "fiz", "fez", "fazemos", "façam",
+  "facam", "vou", "vais", "ia", "íamos", "iamos", "foram", "fui",
+  "foi", "vamos", "vão", "vao", "forem", "venho", "vens", "vinha",
+  "vínhamos", "vinhamos", "vieram", "vim", "veio", "vimos", "venham", "digo",
+  "dizes", "dizia", "dizíamos", "diziamos", "disseram", "disse", "dissemos", "digam",
+  "vejo", "vês", "ves", "via", "víamos", "viamos", "viram", "vi",
+  "viu", "vemos", "vejam", "dou", "dás", "das", "dava", "dávamos",
+  "davamos", "deram", "dei", "deu", "damos", "deem", "peço", "peco",
+  "pedes", "pedia", "pedíamos", "pediamos", "pediram", "pedi", "pediu", "pedimos",
+  "peçam", "pecam", "traga", "trago", "trazes", "trazia", "trouxeram", "trouxe",
+  "trouxemos", "tragam", "leva", "levo", "levas", "levava", "levaram", "levei",
+  "levou", "levamos", "levem", "manda", "mando", "mandas", "mandava", "mandaram",
+  "mandei", "mandou", "mandamos", "mandem", "chamou", "chamaram", "chamei", "chamamos",
+  "convidou", "convidaram", "convidei", "convidamos", "ajudou", "ajudaram", "ajudei", "ajudamos",
+  "curou", "curaram", "curei", "curamos", "matou", "mataram", "matei", "matamos",
+  "puxou", "puxaram", "puxei", "puxamos", "morreu", "morreram", "morremos", "reviveu",
+  "reviveram", "revivi", "revivemos", "ressuscitou", "ressuscitaram", "levantei", "levantou", "levantaram",
+  "levantamos", "caiu", "caíram", "cairam", "caí", "cai", "caímos", "caimos",
+  "fugiu", "fugiram", "fugi", "fugimos", "correu", "correram", "corri", "corremos",
+  "parou", "pararam", "parei", "paramos", "andou", "andaram", "andei", "andamos",
+  "ficou", "fiquei", "ficamos", "voltou", "voltei", "voltamos", "chegando", "saindo",
+  "entrando", "voltando", "ficando", "esperando", "ajudando", "matando", "puxando", "curando",
+  "morrendo", "revivendo", "levantando", "caindo", "fugindo", "correndo", "andando", "falando",
+  "jogando", "farmando", "upando", "grindando", "looteando", "rollando", "tankando", "healando",
+  "farma", "farmar", "farmou", "farmei", "upa", "upar", "upou", "upei",
+  "loota", "lootar", "lootou", "lootei", "rolla", "rollar", "rollou", "rollei",
+  "rola", "rolar", "rolou", "rolei", "stackar", "stackou", "tanka", "tankar",
+  "tankou", "heala", "healar", "healou", "dpsa", "rusha", "rushar", "rushou",
+  "wipou", "wipamos", "wipei", "resetou", "reseta", "resetar", "resetamos", "summona",
+  "summonar", "summonou", "invocou", "invoca", "invocar", "buffa", "buffar", "buffou",
+  "dispela", "dispelar", "dispelou", "interrupta", "interrompe", "interromper", "interrompeu", "silencia",
+  "silenciar", "silenciou", "atordoa", "atordoar", "atordoou", "provoca", "provocar", "provocou",
+  "agrupa", "agrupar", "agrupou", "espalha", "espalhar", "espalhou", "junta", "juntar",
+  "juntou", "juntamos", "separa", "separar", "separou", "afasta", "afastar", "afastou",
+  "aproxima", "aproximar", "aproximou", "encosta", "encostar", "encostou", "esconde", "esconder",
+  "escondeu", "aparece", "aparecer", "apareceu", "some", "sumir", "sumiu", "procura",
+  "procurar", "procurou", "procurei", "acha", "achar", "encontra", "encontrar", "encontrou",
+  "perde", "perder", "ganha", "ganhar", "precisava", "precisavam", "precisei", "precisamos",
+  "precisando", "querendo", "podendo", "sabendo", "fazendo", "dizendo", "vendo", "dando",
+  "pedindo", "trazendo", "levando", "mandando", "chamando", "convidando", "pensando", "achando",
+  "olhando", "escutando", "ouvindo", "olha", "olhem", "escuta", "escutem", "ouve",
+  "ouvem", "pensa", "pensem", "achem", "acredita", "acredito", "acreditam", "entende",
+  "entendem", "entendendo", "entendeu", "entenderam", "entendi", "entendemos", "conhece", "conhecem",
+  "conhecendo", "conheceu", "conheci", "conhecemos", "lembra", "lembram", "lembrando", "lembrou",
+  "lembrei", "lembramos", "esquece", "esquecem", "esquecendo", "esqueceu", "esqueci", "gosta",
+  "gostam", "gostando", "gostou", "gostei", "gostamos", "odeia", "odeiam", "odiando",
+  "odiou", "odiei", "ama", "amam", "amando", "amou", "amei", "adora",
+  "adoram", "adorando", "adorou", "adorei", "prefere", "preferem", "preferindo", "preferiu",
+  "preferi", "preferimos", "tentando", "tenta", "tentam", "tentou", "tentei", "tentamos",
+  "consegue", "conseguem", "conseguindo", "conseguiu", "consegui", "conseguimos", "começa", "comeca",
+  "começam", "comecam", "começando", "comecando", "começou", "comecou", "comecei", "começamos",
+  "comecamos", "termina", "terminam", "terminando", "terminou", "terminei", "terminamos", "acaba",
+  "acabam", "acabando", "acabou", "acabei", "acabamos", "continua", "continuam", "continuando",
+  "continuou", "continuei", "continuamos", "para", "parem", "parando", "segue", "seguem",
+  "seguindo", "seguiu", "segui", "seguimos", "volta", "voltem", "fica", "fiquem",
+  "saiam", "entra", "entrem", "entrou", "entrei", "entramos", "sobem", "subi",
+  "descem", "desci", "corre", "corram", "anda", "andem", "voam", "voando",
+  "voou", "voei", "voamos", "nada", "nadam", "nadando", "nadou", "nadei",
+  "nadamos", "monta", "montam", "montando", "montou", "montei", "montamos", "desmonta",
+  "desmontar", "desmontou", "equipa", "equipar", "equipou", "equipei", "desequipa", "desequipar",
+  "trocou", "troquei", "trocamos", "troca", "trocam", "trocando", "vende", "vendem",
+  "vendendo", "vendi", "vendemos", "compra", "compram", "comprando", "comprei", "compramos",
+  "paga", "pagam", "pagando", "pagou", "paguei", "pagamos", "custa", "custam",
+  "custando", "custou", "custei", "vale", "valem", "valendo", "valeu", "valemos",
+  "ganham", "ganhando", "ganhamos", "perdem", "perdendo", "perdemos", "empata", "empatar",
+  "empatou", "empatamos", "mata", "matam", "morre", "morrem", "cura", "curam",
+  "revivem", "ressuscita", "ressuscitam", "ressuscitando", "ressuscitei", "ressuscitamos", "levanta", "levantam",
+  "caem", "foge", "fogem", "apanha", "apanham", "apanhando", "apanhou", "apanhei",
+  "apanhamos", "bate", "batem", "batendo", "bateu", "bati", "batemos", "acerta",
+  "acertam", "acertando", "acertou", "acertei", "acertamos", "erra", "erram", "errando",
+  "errou", "errei", "erramos", "desvia", "desviar", "desviou", "bloqueia", "bloquear",
+  "bloqueou", "defende", "defender", "defendeu", "defendi", "defendemos", "ataca", "atacar",
+  "atacou", "ataquei", "atacamos", "protege", "proteger", "protegeu", "protegi", "protegemos",
+  "escudo", "escudos", "armadura", "armaduras", "arma", "armas", "espada", "espadas",
+  "machado", "machados", "adaga", "adagas", "cajado", "cajados", "arco", "arcos",
+  "elmo", "elmos", "peitoral", "peitorais", "calça", "calca", "calças", "calcas",
+  "bota", "botas", "luva", "luvas", "cinto", "cintos", "anel", "anéis",
+  "aneis", "colar", "colares", "capa", "capas", "ombreira", "ombreiras", "bracelete",
+  "braceletes", "pocao", "poções", "pocoes", "poção", "frasco", "frascos", "comida",
+  "comidas", "bebida", "bebidas", "bandagem", "bandagens", "ouro", "pratas", "cobre",
+  "moedas", "moeda", "preço", "preco", "preços", "precos", "desconto", "descontos",
+  "barato", "barata", "caro", "cara", "grátis", "gratis", "gratuito", "gratuita",
+  "trocas", "leilão", "leilao", "leilões", "leiloes", "banco", "bancos", "correio",
+  "correios", "cidade", "cidades", "vila", "vilas", "aldeia", "aldeias", "castelo",
+  "castelos", "torre", "torres", "ponte", "pontes", "estrada", "estradas", "caminho",
+  "caminhos", "floresta", "florestas", "montanha", "montanhas", "rio", "rios", "lago",
+  "lagos", "caverna", "cavernas", "masmorra", "masmorras", "raide", "raides", "chefe",
+  "chefes", "chefão", "chefao", "chefões", "chefoes", "monstro", "monstros", "inimigo",
+  "inimigos", "aliado", "aliados", "amigo", "amigos", "amiga", "amigas", "jogador",
+  "jogadores", "jogadora", "grupo", "grupos", "guilda", "guildas", "clã", "cla",
+  "clãs", "clas", "time", "times", "equipe", "equipes", "tanque", "tanques",
+  "curandeiro", "curandeiros", "curandeira", "dano", "danos", "curas", "guerreiro", "guerreiros",
+  "paladino", "paladinos", "caçador", "cacador", "caçadores", "cacadores", "ladino", "ladinos",
+  "sacerdote", "sacerdotes", "xamã", "xama", "xamãs", "xamas", "mago", "magos",
+  "bruxo", "bruxos", "druida", "druidas", "cavaleiro", "cavaleiros", "missão", "missao",
+  "missões", "missoes", "tarefa", "tarefas", "objetivo", "objetivos", "recompensa", "recompensas",
+  "saque", "saques", "tesouro", "tesouros", "chave", "chaves", "porta", "portas",
+  "portão", "portao", "portões", "portoes", "baú", "bau", "baús", "baus",
+  "nível", "nivel", "níveis", "niveis", "experiência", "experiencia", "ponto", "pontos",
+  "talento", "talentos", "habilidade", "habilidades", "feitiço", "feitico", "feitiços", "feiticos",
+  "magia", "magias", "vida", "vidas", "energia", "energias", "fúria", "furia",
+  "raiva", "foco", "focos", "maldição", "maldicao", "maldições", "maldicoes", "veneno",
+  "venenos", "doença", "doenca", "doenças", "doencas", "fogo", "fogos", "gelo",
+  "gelos", "raio", "raios", "sombra", "sombras", "luz", "luzes", "natureza",
+  "naturezas", "sagrado", "sagrada", "profano", "profana", "arcano", "arcana", "elementais",
+  "critico", "criticos", "crítico", "críticos", "acerto", "acertos", "esquiva", "esquivas",
+  "bloqueio", "bloqueios", "velocidade", "velocidades", "distância", "distancia", "distâncias", "distancias",
+  "alcance", "alcances", "área", "áreas", "alvo", "alvos", "ameaça", "ameaca",
+  "ameaças", "ameacas", "agro", "agros", "provocação", "provocacao", "provocações", "provocacoes",
+  "interrupção", "interrupcao", "interrupções", "interrupcoes", "silêncio", "silencio", "silêncios", "silencios",
+  "atordoamento", "atordoamentos", "medo", "medos", "enraizamento", "enraizamentos", "lentidão", "lentidao",
+  "lentidões", "lentidoes", "limpeza", "limpezas", "purificação", "purificacao", "purificações", "purificacoes",
+  "pronto", "prontos", "pronta", "prontas", "preparado", "preparados", "preparada", "preparadas",
+  "cansados", "cansadas", "ocupados", "ocupadas", "livre", "livres", "cheia", "cheio",
+  "cheios", "cheias", "vazio", "vazios", "vazia", "vazias", "forte", "fortes",
+  "fraco", "fracos", "fraca", "fracas", "rápido", "rapido", "rápidos", "rapidos",
+  "rápida", "rapida", "rápidas", "rapidas", "lento", "lentos", "lenta", "lentas",
+  "grande", "grandes", "pequeno", "pequenos", "pequena", "pequenas", "enorme", "enormes",
+  "gigante", "gigantes", "novo", "novos", "nova", "novas", "velho", "velhos",
+  "velha", "velhas", "antigo", "antigos", "antiga", "antigas", "bom", "bons",
+  "boa", "boas", "ruim", "ruins", "melhor", "melhores", "pior", "piores",
+  "ótimo", "otimo", "ótimos", "otimos", "ótima", "otima", "ótimas", "otimas",
+  "péssimo", "pessimo", "péssimos", "pessimos", "péssima", "pessima", "péssimas", "pessimas",
+  "perfeito", "perfeitos", "perfeita", "perfeitas", "difíceis", "dificeis", "fáceis", "faceis",
+  "simples", "possível", "possivel", "possíveis", "possiveis", "impossível", "impossivel", "impossíveis",
+  "impossiveis", "provável", "provavel", "prováveis", "provaveis", "certo", "certos", "certa",
+  "certas", "errado", "errados", "errada", "erradas", "verdadeiro", "verdadeira", "falso",
+  "falsa", "feliz", "felizes", "triste", "tristes", "bravo", "bravos", "brava",
+  "bravas", "calmo", "calmos", "calma", "calmas", "nervoso", "nervosos", "nervosa",
+  "nervosas", "preocupado", "preocupados", "preocupada", "preocupadas", "confuso", "confusos", "confusa",
+  "confusas", "perdidos", "perdidas", "sozinho", "sozinhos", "sozinha", "sozinhas", "junto",
+  "juntos", "juntas", "separado", "separados", "perto", "longe", "dentro", "fora",
+  "cima", "baixo", "frente", "trás", "tras", "esquerda", "direita", "norte",
+  "sul", "leste", "oeste", "aqui", "ali", "lá", "la", "cá",
+  "ca", "acolá", "acola", "distante", "distantes", "próximo", "proximo", "próximos",
+  "proximos", "próxima", "proxima", "próximas", "proximas", "antes", "depois", "agora",
+  "já", "ja", "ainda", "sempre", "nunca", "talvez", "quem", "sabe",
+  "hoje", "ontem", "amanhã", "amanha", "anteontem", "cedo", "tarde", "noite",
+  "manhã", "manha", "madrugada", "segunda", "terça", "terca", "quarta", "quinta",
+  "sexta", "sábado", "sabado", "domingo", "semana", "semanas", "mês", "mes",
+  "meses", "ano", "anos", "hora", "horas", "minuto", "minutos", "segundo",
+  "segundos", "dia", "dias", "obrigado", "obrigada", "brigado", "brigada", "desculpa",
+  "desculpe", "perdão", "perdao", "licença", "licenca", "parabéns", "parabens", "felicidades",
+  "sorte", "azar", "sucesso", "fracasso", "vitória", "vitoria", "derrotas", "derrota",
+  "bem-vindo", "bem-vinda", "bem-vindos", "bem-vindas", "adeus", "tchau", "até", "ate",
+  "logo", "mais", "galera", "pessoal", "gente", "turma", "rapaziada", "molecada",
+  "gurizada", "beleza", "blz", "tranquilo", "tranquila", "suave", "demorou", "fechou",
+  "combinado", "massa", "caramba", "nossa", "eita", "opa", "ué", "ue",
+  "hmm", "ahã", "aha", "aham", "tanto", "faz", "qualquer", "um",
+  "pois", "né", "ne", "então", "entao", "tá", "ta", "tô",
+  "to", "tava", "indo", "vindo", "preciso", "consigo", "volto", "espera",
+  "aí", "ai", "pouco", "dois", "cadê", "cade", "onde", "como",
+  "chega", "funciona", "por", "que", "porque", "pra", "quanto", "quantos",
+  "quantas", "qual", "quais", "são", "sao", "tem", "vaga", "lugar",
+  "espaço", "espaco", "falta", "faltam", "sobra", "sobram", "sobrando", "ir",
+  "entrar", "participar", "chama", "convida", "eu", "ajuda", "não", "nao",
+  "puxa", "puxar", "matar", "correr", "sair", "vem", "todo", "mundo",
+  "todos", "ninguém", "ninguem", "vivo", "sem", "pouca", "muita", "morto",
+  "caído", "caido", "foca", "da", "daí", "dai", "de", "atrás",
+  "atras", "na", "comigo", "desse", "pegar", "pega", "você", "voce",
+  "esse", "essa", "mim", "compro", "graça", "graca", "muito", "aceita",
+  "prata", "jogo", "pela", "atraso", "cheguei", "demora", "dormir", "descansar",
+  "comer", "tomar", "banho", "tu",
+}) do PT_WORDS[w] = true; PT_STRONG[w] = true end
+
+-- Ingles claro de raid/chat: saida assim passa direto, sem traduzir.
+local EN_WORDS = {}
+for _, w in ipairs({
+  "the", "and", "you", "your", "yours", "we", "our", "they",
+  "them", "he", "she", "his", "her", "it", "its", "this",
+  "that", "these", "those", "need", "needs", "needed", "want", "wants",
+  "looking", "look", "lf", "lfm", "lfg", "lf1m", "lf2m", "lf3m",
+  "wts", "wtb", "wtt", "pst", "whisper", "me", "tank", "tanks",
+  "healer", "healers", "heal", "dps", "damage", "roll", "rolls", "rolled",
+  "loot", "loots", "boss", "bosses", "raid", "raids", "dungeon", "dungeons",
+  "group", "groups", "party", "guild", "invite", "invites", "invited", "join",
+  "joined", "leave", "left", "kick", "kicked", "come", "coming", "go",
+  "going", "wait", "waiting", "ready", "check", "pull", "pulling", "pulled",
+  "kill", "killing", "killed", "die", "died", "dead", "alive", "revive",
+  "revived", "rez", "rezzed", "stack", "stacks", "spread", "spreads", "move",
+  "moving", "run", "running", "stop", "stopping", "follow", "following", "stay",
+  "staying", "here", "there", "where", "when", "why", "how", "what",
+  "who", "which", "can", "could", "should", "would", "please", "thanks",
+  "thank", "sorry", "yes", "no", "ok", "okay", "sure", "maybe",
+  "later", "now", "today", "tomorrow", "yesterday", "good", "great", "nice",
+  "awesome", "perfect", "congrats", "grats", "gg", "wp", "gl", "hf",
+  "bye", "hello", "hi", "hey", "welcome", "more", "less", "much",
+  "many", "few", "all", "everyone", "everybody", "someone", "anyone", "nobody",
+  "somebody", "anybody", "up", "down", "right", "front", "back", "behind",
+  "near", "far", "inside", "outside", "above", "below", "over", "under",
+  "mana", "health", "life", "energy", "buff", "buffs", "debuff", "debuffs",
+  "curse", "poison", "disease", "magic", "spell", "spells", "interrupt", "interrupts",
+  "silence", "silenced", "stun", "stunned", "fear", "feared", "root", "rooted",
+  "slow", "slowed", "dispel", "dispels", "cleanse", "cleansed", "purge", "purged",
+  "shield", "shields", "armor", "weapon", "weapons", "sword", "swords", "gold",
+  "silver", "copper", "coin", "coins", "price", "prices", "discount", "discounts",
+  "cheap", "expensive", "free", "trade", "trades", "auction", "auctions", "bank",
+  "banks", "mail", "city", "cities", "town", "towns", "village", "villages",
+  "castle", "castles", "quest", "quests", "mission", "missions", "reward", "rewards",
+  "treasure", "treasures", "key", "keys", "door", "doors", "level", "levels",
+  "experience", "point", "points", "talent", "talents", "ability", "abilities", "fire",
+  "frost", "ice", "lightning", "shadow", "holy", "nature", "arcane", "elemental",
+  "critical", "crit", "dodge", "block", "parry", "speed", "speeds", "distance",
+  "distances", "range", "ranges", "area", "areas", "target", "targets", "threat",
+  "threats", "aggro", "full", "empty", "strong", "weak", "fast", "big",
+  "small", "huge", "giant", "new", "old", "ancient", "best", "worst",
+  "better", "hard", "easy", "difficult", "complicated", "simple", "possible", "impossible",
+  "true", "false", "wrong", "happy", "sad", "angry", "calm", "nervous",
+  "worried", "confused", "lost", "alone", "together", "morning", "afternoon", "evening",
+  "night", "early", "late", "monday", "tuesday", "wednesday", "thursday", "friday",
+  "saturday", "sunday", "week", "weeks", "month", "months", "year", "years",
+  "hour", "hours", "minute", "minutes", "second", "seconds", "day", "days",
+  "item", "items", "gear", "drop", "drops", "dropped", "win", "won",
+  "lose", "winner", "winners", "greed", "pass", "passed", "main", "spec",
+  "offspec", "ms", "os", "sr", "hr", "gdkp", "pug", "heroic",
+  "normal", "hardmode", "icc", "toc", "ulduar", "naxx", "voa", "rs",
+  "eoe", "ony", "kara", "bt", "swp", "daily", "weekly", "afk",
+  "brb", "omw", "inc", "oom", "rip", "cya", "lol", "lmao",
+  "rofl", "haha", "hehe", "xd", "ty", "thx", "np", "yep",
+  "nope", "stacka", "add", "adds", "phase", "phases", "wipe", "wipes",
+  "wiped", "reset", "resets", "summon", "summons", "summoned", "portal", "portals",
+  "entrance", "entrances", "exit", "exits", "bridge", "bridges", "road", "roads",
+  "path", "paths", "forest", "forests", "mountain", "mountains", "river", "rivers",
+  "lake", "lakes", "cave", "caves", "monster", "monsters", "enemy", "enemies",
+  "ally", "allies", "friend", "friends", "player", "players", "warrior", "warriors",
+  "paladin", "paladins", "hunter", "hunters", "rogue", "rogues", "priest", "priests",
+  "shaman", "shamans", "mage", "mages", "warlock", "warlocks", "druid", "druids",
+  "knight", "knights", "deathknight", "deathknights",
+}) do EN_WORDS[w] = true end
+local function LooksEnglish(t)
+  if not t or t == "" then return false end
+  local lower = string.lower(t)
+  -- tira links do WoW (|cff..|Hitem:..|h[Nome]|h|r): nome do item em
+  -- ingles nao decide o idioma da frase ("sobe [item]" e portugues).
+  lower = string.gsub(lower, "|c%x%x%x%x%x%x%x%x", " ")
+  lower = string.gsub(lower, "|H[^|]*|h%[[^%]]*%]|h", " ")
+  lower = string.gsub(lower, "|r", " ")
+  for w in string.gmatch(lower, "[%a']+") do
+    w = string.gsub(w, "^'+", ""); w = string.gsub(w, "'+$", "")
+    if EN_WORDS[w] then return true end
+  end
+  return false
+end
 local function LooksPortuguese(t, minWords)
   if not t or t == "" then return false end
   local lower = string.lower(t)
@@ -643,7 +905,7 @@ end
 local outSkipDiag = 0
 local function OutSkip(why, chatType, msg)
   outSkipDiag = outSkipDiag + 1
-  if outSkipDiag <= 8 then
+  if outSkipDiag <= 50 then
     WoWTranslate_Diag("WTC_OUTSKIP why=" .. why .. " type=" .. tostring(chatType) ..
       " mode=" .. outgoingMode .. " msg=" .. string.sub(tostring(msg), 1, 50))
   end
@@ -693,14 +955,16 @@ SendChatMessage = function(msg, chatType, language, channel)
     OutSkip("channel-off", chatType, msg)
     return SendPassthrough(msg, chatType, language, channel)
   end
-  if not LooksPortuguese(msg, 1) then
-    OutSkip("not-portuguese", chatType, msg)
-    return SendPassthrough(msg, chatType, language, channel)
-  end
   local skipWhy = ShouldSkipOutgoing(msg)
   if skipWhy then
-    WoWTranslate_Diag("WTC_OUTSKIP why=" .. skipWhy ..
-      " type=" .. tostring(chatType) .. " msg=" .. string.sub(msg, 1, 50))
+    OutSkip(skipWhy, chatType, msg)
+    return SendPassthrough(msg, chatType, language, channel)
+  end
+  -- Saida assume portugues: palavra desconhecida ("sobe", "complicado")
+  -- vai pro modelo. So passa direto ingles claro (LFM/roll/need tank...,
+  -- link de item sozinho) sem nenhuma palavra portuguesa na frase.
+  if not LooksPortuguese(msg, 1) and LooksEnglish(msg) then
+    OutSkip("english", chatType, msg)
     return SendPassthrough(msg, chatType, language, channel)
   end
   outCounter = outCounter + 1
