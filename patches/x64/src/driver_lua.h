@@ -158,13 +158,13 @@ local EVENTS = {
   CHAT_MSG_SAY = "SAY", CHAT_MSG_YELL = "YELL", CHAT_MSG_WHISPER = "WHISPER",
   CHAT_MSG_PARTY = "PARTY", CHAT_MSG_PARTY_LEADER = "PARTY",
   CHAT_MSG_GUILD = "GUILD", CHAT_MSG_OFFICER = "GUILD",
-  CHAT_MSG_RAID = "RAID", CHAT_MSG_RAID_LEADER = "RAID", CHAT_MSG_RAID_WARNING = "RAID",
+  CHAT_MSG_RAID = "RAID", CHAT_MSG_RAID_LEADER = "RAID", CHAT_MSG_RAID_WARNING = "RAID_WARNING",
   CHAT_MSG_BATTLEGROUND = "BATTLEGROUND", CHAT_MSG_BATTLEGROUND_LEADER = "BATTLEGROUND",
   CHAT_MSG_CHANNEL = "CHANNEL",
 }
 local CHAT_TYPE = {
   SAY = "SAY", YELL = "YELL", WHISPER = "WHISPER", PARTY = "PARTY",
-  GUILD = "GUILD", RAID = "RAID", BATTLEGROUND = "BATTLEGROUND", CHANNEL = "CHANNEL",
+  GUILD = "GUILD", RAID = "RAID", RAID_WARNING = "RAID_WARNING", BATTLEGROUND = "BATTLEGROUND", CHANNEL = "CHANNEL",
 }
 
 -- DLL Poll 返回 {"id":"..","translation":"..","error":".."} 的最小 JSON 字符串读取
@@ -217,6 +217,7 @@ local function JsonGetString(json, key)
 end
 
 -- ---- 译文显示：统一走 DEFAULT_CHAT_FRAME（带玩家链接头，显示期拼装）----
+local EnsureLinks  -- definido abaixo (links); EchoOriginal usa via upvalue
 local function DisplayLine(text, r, g, b)
   if DEFAULT_CHAT_FRAME then
     DEFAULT_CHAT_FRAME:AddMessage(text, r, g, b)
@@ -240,6 +241,7 @@ end
 -- v33 修复：SeenMark 先标后查会自吞事件帧自己的捕获（说/团队零捕获根因）
 local seen = {}
 local function SeenCheck(ch, sender, msg)
+  if ch == "RAID_WARNING" then ch = "RAID" end  -- espelho /rw+/raid = 1 msg
   local key = ch .. "|" .. tostring(sender) .. "|" .. msg
   return seen[key] and GetTime() - seen[key] < 60
 end
@@ -257,8 +259,9 @@ local function ChanNumColor(num)
   return c[1], c[2], c[3]
 end
 
-local function TryCapture(ch, msg, sender, chanLabel)
-  local key = ch .. "|" .. tostring(sender) .. "|" .. msg
+local function TryCapture(ch, msg, sender, chanLabel, isRaidWarning)
+  local keyCh = (ch == "RAID_WARNING") and "RAID" or ch
+  local key = keyCh .. "|" .. tostring(sender) .. "|" .. msg
   if seen[key] and GetTime() - seen[key] < 60 then
     return "dup"
   end
@@ -273,7 +276,7 @@ local function TryCapture(ch, msg, sender, chanLabel)
   -- 消息风暴限流：待翻译积压过多时放弃新消息（原文自然显示，防显示风暴）
   local backlog = 0
   for _, p in pairs(pending) do backlog = backlog + 1 end
-  if backlog >= 24 then
+  if backlog >= 24 and not isRaidWarning then
     WoWTranslate_Diag("WTC_STORM skip (backlog=" .. backlog .. ")")
     return "queued"
   end
@@ -292,7 +295,7 @@ local function TryCapture(ch, msg, sender, chanLabel)
     local ci = ChatTypeInfo[CHAT_TYPE[ch]]
     r, g, b = ci and ci.r, ci and ci.g, ci and ci.b
   end
-  pending[mid] = { sender = tostring(sender or ""), text = msg,
+  pending[mid] = { sender = tostring(sender or ""), text = msg, rw = isRaidWarning or false,
                    chanLabel = chanLabel or "", suppressed = false,
                    tag = ch,
                    r = r, g = g, b = b,
@@ -311,13 +314,14 @@ end
 
 -- 频道显示标签：自定义频道用事件给出的频道名，标准频道用固定中文
 local CHAN_PT = { SAY = "[Dizer]", YELL = "[Gritar]", WHISPER = "[Sussurrar]", PARTY = "[Grupo]",
-  GUILD = "[Guilda]", RAID = "[Raide]", BATTLEGROUND = "[Campo de Batalha]" }
-local function ChanLabel(ch, ...)
+  GUILD = "[Guilda]", RAID = "[Raide]", RAID_WARNING = "[Aviso de Raide]", BATTLEGROUND = "[Campo de Batalha]" }
+local function ChanLabel(ch, event, ...)
   if ch == "CHANNEL" then
     local nm = select(2, ...)   -- CHAT_MSG_CHANNEL: msg, sender, lang, channelName
     if nm and nm ~= "" then return "[" .. tostring(nm) .. "]" end
     return "[Mundo]"
   end
+  if event == "CHAT_MSG_RAID_WARNING" then return "[Aviso de Raide]" end
   return CHAN_PT[ch] or ""
 end
 
@@ -356,7 +360,7 @@ local suppressCount = 0
 local function WTCSuppressFilter(chatFrame, event, msg, sender, ...)
   local ch = ShouldTranslate(event, msg, sender)
   if not ch then return false end
-  TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, ...))
+  TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, event, ...), event == "CHAT_MSG_RAID_WARNING")
   -- 仅 replace 模式压制原文；both 模式放行（原文照显，译文由轮询追加）
   if displayMode ~= "replace" then return false end
   -- queued 与 dup 统一处理：dup = 事件帧先入队（派发顺序竞争），条目已在
@@ -365,7 +369,7 @@ local function WTCSuppressFilter(chatFrame, event, msg, sender, ...)
   local snd = tostring(sender or "")
   local newest, newestT
   for _, p in pairs(pending) do
-    if p.sender == snd and not p.done and (newestT == nil or p.t > newestT) then
+    if p.sender == snd and p.text == msg and not p.done and (newestT == nil or p.t > newestT) then
       newest, newestT = p, p.t
     end
   end
@@ -409,7 +413,7 @@ ef:SetScript("OnEvent", function(self, event, msg, sender, ...)
 
   -- 过滤器已捕获过的（60s 窗口）→ 跳过
   if SeenCheck(ch, tostring(sender or ""), msg) then return end
-  TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, ...))
+  TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, event, ...), event == "CHAT_MSG_RAID_WARNING")
 end)
 
 -- v33 探针：包装前 3 个聊天框的 OnEvent 脚本（EUI/巨龙UI 若替换了脚本，
@@ -445,7 +449,7 @@ local function ExtractLinks(s)
   end
   return links
 end
-local function EnsureOutgoingLinks(orig, tr)
+EnsureLinks = function(orig, tr)
   local links = ExtractLinks(orig)
   if #links == 0 then return tr, 0 end
   -- placeholder cru que vazou nao pode ir pro chat dos outros
@@ -459,6 +463,8 @@ local function EnsureOutgoingLinks(orig, tr)
   end
   return tr, #missing
 end
+local EnsureOutgoingLinks = EnsureLinks
+local function HasLink(s) return #ExtractLinks(s) > 0 end
 
 -- ---- 轮询帧：Poll 译文 + 显示 + 超时兜底 ----
 -- （MSVC 单个原始字符串字面量上限：此处拆分为两个相邻字面量拼接）
@@ -491,8 +497,18 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
           WoWTranslate_Diag("WTC_OUTLINK id=" .. id .. " relinked=" .. relinked ..
             " final=" .. string.sub("[TR] " .. tr, 1, 200))
           pcall(function() origSend("[TR] " .. tr, o.chatType, o.language, o.channel) end)
+          if o.chatType == "RAID_WARNING" and not o.mirrored and HasLink(o.msg) then
+            -- /rw so aparece no centro (link nao clicavel); copia no /raid
+            -- pro pessoal ver o item e dar roll (padrao de loot)
+            pcall(function() origSend("[TR] " .. tr, "RAID") end)
+            WoWTranslate_Diag("WTC_RW_MIRROR id=" .. id .. " raid copy sent")
+          end
         else
           pcall(function() origSend(o.msg, o.chatType, o.language, o.channel) end)
+          if o.chatType == "RAID_WARNING" and not o.mirrored and HasLink(o.msg) then
+            pcall(function() origSend(o.msg, "RAID") end)
+            WoWTranslate_Diag("WTC_RW_MIRROR id=" .. id .. " raid copy sent (fallback)")
+          end
         end
         dbg.ok = dbg.ok + 1
         if dbg.ok <= 3 then
@@ -516,14 +532,16 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
           WoWTranslate_Diag("WTC_BREAKER open (cooldown " .. BREAKER_COOLDOWN .. "s)")
         end
         -- 失败回显原文（重建头部，保持聊天观感）
-        EchoOriginal(p)
+        if not p.echoed then EchoOriginal(p) end
       else
         dbg.ok = dbg.ok + 1
         if dbg.ok <= 3 then
           WoWTranslate_Diag("WTC_TRANSOK id=" .. id)
         end
         -- 译文显示行：标识统一紧贴正文前方（[chanLabel] [sender]： [译] 译文）
-        if tr ~= "" and (tr == otxt or tr == p.text) and not p.suppressed then
+        if tr == "" then
+          if not p.echoed then EchoOriginal(p) end
+        elseif tr ~= "" and (tr == otxt or tr == p.text) and (not p.suppressed or p.echoed) then
           -- skip（未压制：原文已自然显示）
         elseif tr ~= "" and (tr == otxt or tr == p.text) then
           -- 译文=原文（该频道被过滤/控制台放行原文）且原文已压制：
@@ -541,6 +559,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
           if p.sender ~= "" then
             line = line .. "|Hplayer:" .. p.sender .. "|h[" .. p.sender .. "]|h： "
           end
+          if p.rw then tr = EnsureLinks(p.text, tr) end  -- espelho no chat da raide: link clicavel
           line = line .. dispPrefix .. " " .. tr
           if displayMode == "both" then
             DisplayLine(dispPrefix .. line, lr, lg, lb)
@@ -555,14 +574,23 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
 
   local now = GetTime()
   for mid, p in pairs(pending) do
-    -- 60s：世界频道消息爆发时单线程队列排队 + 串行翻译，30s 会误超时
-    if now - p.t > 60 then
+    -- Aviso de raide com link: espelho imediato do original no chat da
+    -- raide (link clicavel pro roll sem esperar a traducao); a traducao
+    -- chega depois como segunda linha. So quando a linha original foi
+    -- suprimida, pra nao duplicar.
+    if p.rw and p.suppressed and not p.echoed and HasLink(p.text) then
+      p.echoed = true
+      EchoOriginal(p)
+    end
+    -- Aviso de raide nunca some: 8s sem traducao -> original com link.
+    -- Demais canais: 60s (fila do World).
+    if now - p.t > (p.rw and 8 or 60) then
       pending[mid] = nil
       dbg.to = dbg.to + 1
-      if dbg.to <= 3 then
-        WoWTranslate_Diag("WTC_TIMEOUT id=" .. mid)
+      if dbg.to <= 3 or p.rw then
+        WoWTranslate_Diag("WTC_TIMEOUT id=" .. mid .. " rw=" .. tostring(p.rw))
       end
-      EchoOriginal(p)
+      if not p.echoed then EchoOriginal(p) end
     end
   end
   -- 外发超时：replace 模式发原文兜底（both 已发过原文）
@@ -571,6 +599,9 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
       outPending[oid] = nil
       if outgoingMode == "replace" then
         pcall(function() origSend("[WTC]: translation failed", o.chatType, o.language, o.channel) end)
+        if o.chatType == "RAID_WARNING" and not o.mirrored and HasLink(o.msg) then
+          pcall(function() origSend(o.msg, "RAID") end)
+        end
       end
       dbg.oto = dbg.oto + 1
       if dbg.oto <= 3 then
@@ -617,6 +648,17 @@ local function OutSkip(why, chatType, msg)
       " mode=" .. outgoingMode .. " msg=" .. string.sub(tostring(msg), 1, 50))
   end
 end
+-- /rw com link de item: alem do aviso central, copia identica no /raid
+-- (chat da raide) onde o link e clicavel e fica no historico pro roll.
+-- Sem link nao espelha (sem spam duplicado em aviso comum).
+local function SendPassthrough(msg, chatType, language, channel)
+  local r = origSend(msg, chatType, language, channel)
+  if chatType == "RAID_WARNING" and msg and HasLink(msg) then
+    pcall(function() origSend(msg, "RAID") end)
+    WoWTranslate_Diag("WTC_RW_MIRROR passthrough raid copy sent")
+  end
+  return r
+end
 SendChatMessage = function(msg, chatType, language, channel)
   -- Whisper: 4th arg is the target player name; preserve it through the
   -- async translation. Some whisper paths (reply/context menu) may pass
@@ -637,29 +679,29 @@ SendChatMessage = function(msg, chatType, language, channel)
     end
   end
   if not msg or msg == "" then
-    return origSend(msg, chatType, language, channel)
+    return SendPassthrough(msg, chatType, language, channel)
   end
   if outgoingMode == "off" then
     OutSkip("mode-off", chatType, msg)
-    return origSend(msg, chatType, language, channel)
+    return SendPassthrough(msg, chatType, language, channel)
   end
   if not chatType or not OUT_TYPES[chatType] then
     OutSkip("channel-type", chatType, msg)
-    return origSend(msg, chatType, language, channel)
+    return SendPassthrough(msg, chatType, language, channel)
   end
   if OUT_OFF[chatType] then
     OutSkip("channel-off", chatType, msg)
-    return origSend(msg, chatType, language, channel)
+    return SendPassthrough(msg, chatType, language, channel)
   end
   if not LooksPortuguese(msg, 1) then
     OutSkip("not-portuguese", chatType, msg)
-    return origSend(msg, chatType, language, channel)
+    return SendPassthrough(msg, chatType, language, channel)
   end
   local skipWhy = ShouldSkipOutgoing(msg)
   if skipWhy then
     WoWTranslate_Diag("WTC_OUTSKIP why=" .. skipWhy ..
       " type=" .. tostring(chatType) .. " msg=" .. string.sub(msg, 1, 50))
-    return origSend(msg, chatType, language, channel)
+    return SendPassthrough(msg, chatType, language, channel)
   end
   outCounter = outCounter + 1
   local oid = "out_" .. outCounter
@@ -668,14 +710,18 @@ SendChatMessage = function(msg, chatType, language, channel)
   WoWTranslate_Diag("WTC_OUTCAPTURE id=" .. oid .. " type=" .. tostring(chatType) ..
     " to=" .. tostring(channel) .. " msg=" .. string.sub(msg, 1, 50))
   local ok = pcall(function()
-    WoWTranslate_Translate("\1PT2EN\1" .. msg, "pt", "en", oid)
+    WoWTranslate_Translate((chatType == "RAID_WARNING" and "\1PT2EN_RW\1" or "\1PT2EN\1") .. msg, "pt", "en", oid)
   end)
   if not ok then
     outPending[oid] = nil
-    return origSend(msg, chatType, language, channel)
+    return SendPassthrough(msg, chatType, language, channel)
   end
   if outgoingMode == "both" then
     origSend(msg, chatType, language, channel)
+    if chatType == "RAID_WARNING" and HasLink(msg) then
+      pcall(function() origSend(msg, "RAID") end)
+      outPending[oid].mirrored = true
+    end
   end
 end
 

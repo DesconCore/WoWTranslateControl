@@ -332,7 +332,7 @@ public sealed class ProxyServer : IDisposable
         var ctx = new TranslationContext(cleanText, body, _cfg) { Channel = channel };
         // PT2EN = tag atual do DLL pt-BR; ZH2EN = tag antiga, ainda aceita
         // para DLLs não atualizados (o conteúdo já é tratado como pt→en).
-        if (channel == "PT2EN" || channel == "ZH2EN")
+        if (channel == "PT2EN" || channel == "PT2EN_RW" || channel == "ZH2EN")
         {
             // 外发翻译：玩家自己发的葡语 → 英文。跳过 R 规则（葡语会被 R8 误杀）、
             // 切换翻译方向、缓存 key 按 en 目标语分离。
@@ -501,6 +501,10 @@ public sealed class ProxyServer : IDisposable
     /// canais numerados, sem tag).</summary>
     private static int PriorityOf(TranslationContext ctx)
     {
+        // Aviso de raide (entrada e saida): prioridade maxima, fura
+        // toda a fila (so espera a traducao ja em andamento no modelo),
+        // sem debounce. Loot/roll nao pode atrasar atras do World.
+        if (ctx.Channel == "RAID_WARNING" || ctx.Channel == "PT2EN_RW") return -1;
         if (ctx.Outgoing) return 0;
         return ctx.Channel switch
         {

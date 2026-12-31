@@ -171,6 +171,8 @@ public static class MessageFilter
     public static FilterDecision? CheckChannel(string? channel, AppConfig cfg)
     {
         if (!cfg.ChannelFilterEnabled) return null;
+        // Aviso de raide segue a chave do canal Raide (C6).
+        if (channel == "RAID_WARNING") channel = "RAID";
 
         if (channel == null)
         {
