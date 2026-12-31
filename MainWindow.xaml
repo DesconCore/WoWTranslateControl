@@ -61,6 +61,22 @@
             </Setter>
         </Style>
 
+        <!-- Botão com texto longo quebra em duas linhas em vez de cortar ("Reimplantar Dire…") -->
+        <Style x:Key="WrapBtn" TargetType="Button">
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="HealthLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
         <Style x:Key="Card" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource PanelBrush}" />
             <Setter Property="CornerRadius" Value="6" />
@@ -136,6 +152,58 @@
             <!-- 左：控制面板 -->
             <ScrollViewer Grid.Column="0" x:Name="LeftScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,10,0">
                 <StackPanel>
+
+                    <!-- Está funcionando? resumo rápido -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Está funcionando?" Style="{StaticResource CardTitle}" />
+                            <TextBlock x:Name="TxtHealthVerdict" FontSize="14" FontWeight="Bold"
+                                       TextWrapping="Wrap" Margin="0,2,0,8"
+                                       Text="Verificando…" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="128" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Ellipse Grid.Row="0" Grid.Column="0" x:Name="HealthDllDot" Width="10" Height="10"
+                                         Fill="{StaticResource ErrBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="DLL no jogo" Style="{StaticResource HealthLabel}" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" x:Name="TxtHealthDll" TextWrapping="Wrap"
+                                           Text="verificando…" Margin="0,2" />
+                                <Ellipse Grid.Row="1" Grid.Column="0" x:Name="HealthProxyDot" Width="10" Height="10"
+                                         Fill="{StaticResource ErrBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="Proxy (console)" Style="{StaticResource HealthLabel}" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" x:Name="TxtHealthProxy" TextWrapping="Wrap"
+                                           Text="parado" Margin="0,2" />
+                                <Ellipse Grid.Row="2" Grid.Column="0" x:Name="HealthModelDot" Width="10" Height="10"
+                                         Fill="{StaticResource ErrBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="Modelo / serviço" Style="{StaticResource HealthLabel}" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" x:Name="TxtHealthModel" TextWrapping="Wrap"
+                                           Text="parado" Margin="0,2" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="Última tradução" Style="{StaticResource HealthLabel}" />
+                                <TextBlock Grid.Row="3" Grid.Column="2" x:Name="TxtHealthLast" TextWrapping="Wrap"
+                                           Margin="0,2" Text="nenhuma ainda nesta sessão — fale algo no jogo" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="Versão" Style="{StaticResource HealthLabel}" />
+                                <TextBlock Grid.Row="4" Grid.Column="2" x:Name="TxtHealthVersion" TextWrapping="Wrap"
+                                           Margin="0,2" Text="—" />
+                            </Grid>
+                            <Button x:Name="BtnHealthTest" Content="Testar tradução agora"
+                                    Style="{StaticResource PrimaryBtn}" MinHeight="34" Padding="10,6"
+                                    Margin="0,10,0,0" Click="BtnHealthTest_Click"
+                                    ToolTip="Manda uma frase de teste pro serviço de tradução e mostra a resposta aqui" />
+                            <TextBlock x:Name="TxtHealthTestResult" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Style="{StaticResource Dim}"
+                                       Text="O teste confirma o modelo; DLL + proxy verdes e “última tradução” recente confirmam o jogo." />
+                        </StackPanel>
+                    </Border>
 
                     <!-- 服务控制 -->
                     <Border Style="{StaticResource Card}">
@@ -391,23 +459,31 @@
                                                TextWrapping="Wrap" LineHeight="18" Text="Detectando…" />
                                 </StackPanel>
                             </Border>
-                            <Grid Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" x:Name="BtnRefreshDll" Content="Atualizar status"
-                                        MinHeight="32" Padding="8,4" Click="BtnRefreshDll_Click" />
-                                <Button Grid.Column="2" x:Name="BtnTrackDirect" Content="Reimplantar Direct DLL"
-                                        MinHeight="32" Padding="8,4" Click="BtnTrackDirect_Click" />
-                                <Button Grid.Column="4" x:Name="BtnUninstallDirect" Content="Desinstalar Direct DLL"
-                                        Style="{StaticResource DangerBtn}"
-                                        MinHeight="32" Padding="8,4"
-                                        Click="BtnUninstallDirect_Click" />
-                            </Grid>
+                            <!-- Dois botões na primeira linha e desinstalar inteiro embaixo:
+                                 em 3 colunas o texto cortava ("Reimplantar Dire…") -->
+                            <UniformGrid Columns="2" Margin="0,8,0,0">
+                                <Button x:Name="BtnRefreshDll" Content="Atualizar status"
+                                        Style="{StaticResource WrapBtn}"
+                                        MinHeight="34" Padding="8,5" Margin="0,0,4,0" Click="BtnRefreshDll_Click" />
+                                <Button x:Name="BtnTrackDirect" Content="Reimplantar Direct DLL"
+                                        Style="{StaticResource WrapBtn}"
+                                        MinHeight="34" Padding="8,5" Margin="4,0,0,0" Click="BtnTrackDirect_Click" />
+                            </UniformGrid>
+                            <Button x:Name="BtnUninstallDirect" Content="Desinstalar Direct DLL"
+                                    Margin="0,8,0,0" MinHeight="34" Padding="8,5"
+                                    Click="BtnUninstallDirect_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource DangerBtn}">
+                                        <Setter Property="ContentTemplate">
+                                            <Setter.Value>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center" />
+                                                </DataTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
                         </StackPanel>
                     </Border>
 <!-- 推理参数 -->

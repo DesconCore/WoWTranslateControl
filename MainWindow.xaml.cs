@@ -74,6 +74,12 @@ public partial class MainWindow : Window
 
     private string _filterKind = "Todos";
 
+    // Painel "Está funcionando?" (resumo rápido no topo da coluna esquerda)
+    private bool _proxyOn;
+    private LlamaState _llamaState = LlamaState.Stopped;
+    private DateTime? _lastTranslationAt;
+    private string _lastTranslationInfo = "";
+
     public MainWindow()
     {
         InitializeComponent();
@@ -108,6 +114,8 @@ public partial class MainWindow : Window
 
         // 底部「更新与项目」卡片：版本号 + 启动静默检测 GitHub Releases
         RunLocalVersion.Text = Core.UpdateChecker.LocalVersion();
+        TxtHealthVersion.Text = Core.UpdateChecker.LocalVersion();
+        UpdateHealthPanel();
         _ = RefreshUpdateStatusAsync(silent: true);
 
         Loaded += MainWindow_Loaded;
@@ -683,21 +691,10 @@ public partial class MainWindow : Window
 
     private async void BtnTestProvider_Click(object sender, RoutedEventArgs e)
     {
-        SyncSystemPromptFromUi();
-        _cfg.Save();
         BtnTestProvider.IsEnabled = false;
-        Log("Testando o serviço de tradução atual…");
         try
         {
-            var manager = new Core.Providers.ProviderManager(_cfg);
-            var ctx = new Core.Pipeline.TranslationContext("Hello, world!", Array.Empty<byte>(), _cfg);
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            var reply = await manager.TranslateAsync(ctx, CancellationToken.None);
-            sw.Stop();
-            Log(reply.Ok
-                ? $"✅ Teste do serviço OK ({manager.ActiveDisplayName}, {sw.ElapsedMilliseconds}ms): {reply.Translated}"
-                : $"❌ Teste do serviço falhou: {reply.Error}");
-            Log($"Teste do serviço de tradução: {(reply.Ok ? "sucesso" : "falha")} {reply.Error}");
+            TxtHealthTestResult.Text = await RunTranslationTestAsync();
         }
         finally
         {
@@ -868,8 +865,16 @@ public partial class MainWindow : Window
                     while (_view.Count > _cfg.LogMaxRows) _view.RemoveAt(0);
                 }
 
-                if (en.Kind == TrafficKind.Filtered)
+                if (en.Kind is TrafficKind.Model or TrafficKind.CacheHit)
                 {
+                    _lastTranslationAt = en.Time;
+                    var snippet = en.Content.Replace("\n", " ").Trim();
+                    if (snippet.Length > 60) snippet = snippet[..60] + "…";
+                    _lastTranslationInfo =
+                        $"{en.Time:HH:mm:ss} · {kind}" +
+                        (string.IsNullOrEmpty(en.Channel) ? "" : $" · {row.ChannelText}") +
+                        (en.ElapsedMs > 0 ? $" · {en.ElapsedMs}ms" : "") +
+                        (snippet.Length > 0 ? $" — {snippet}" : "");
                 }
             }
 
@@ -877,6 +882,7 @@ public partial class MainWindow : Window
                 TrafficGrid.ScrollIntoView(_view[^1]);
 
             UpdateStats();
+            UpdateHealthPanel();
         }
 
         // ---- 事件日志 ----
@@ -950,6 +956,7 @@ public partial class MainWindow : Window
 
     private void UpdateClock()
     {
+        if (_lastTranslationAt != null) UpdateHealthPanel();
         if (_llama == null) return;
         UptimeText.Text = _llama.Uptime.ToString(@"hh\:mm\:ss");
 
@@ -1008,6 +1015,8 @@ public partial class MainWindow : Window
             };
             LlamaStateText.Text = " " + text;
             LlamaDot.Fill = brush;
+            _llamaState = s;
+            UpdateHealthPanel();
             LlamaPidText.Text = _llama?.Pid is int p && s != LlamaState.Stopped ? $"PID {p}" : "";
 
             BtnStartLlama.IsEnabled = s is LlamaState.Stopped or LlamaState.Crashed;
@@ -1021,6 +1030,96 @@ public partial class MainWindow : Window
     {
         ProxyStateText.Text = on ? " em execução" : " parado";
         ProxyDot.Fill = on ? OkBrush() : ErrBrush();
+        _proxyOn = on;
+        UpdateHealthPanel();
+    }
+
+    // ==================== Painel "Está funcionando?" ====================
+
+    private void UpdateHealthPanel()
+    {
+        if (TxtHealthVerdict == null) return; // XAML ainda carregando
+
+        var dllOk = _lastDllStatus?.Current == Core.DllSwitcher.TrackDirect;
+        HealthDllDot.Fill = dllOk ? OkBrush() : ErrBrush();
+        TxtHealthDll.Text = _lastDllStatus == null
+            ? "verificando…"
+            : dllOk ? "implantada na pasta do jogo ✔" : _lastDllStatus.CurrentText;
+
+        HealthProxyDot.Fill = _proxyOn ? OkBrush() : ErrBrush();
+        TxtHealthProxy.Text = _proxyOn
+            ? $"online na porta {_cfg.ListenPort} ✔"
+            : "parado — clique em “Iniciar tudo”";
+
+        var modelOk = _llamaState == LlamaState.Running;
+        HealthModelDot.Fill = modelOk ? OkBrush()
+            : _llamaState == LlamaState.Starting ? WarnBrush() : ErrBrush();
+        TxtHealthModel.Text = _llamaState switch
+        {
+            LlamaState.Running => string.IsNullOrWhiteSpace(_cfg.ModelFile)
+                ? "serviço online ✔" : $"{_cfg.ModelFile} online ✔",
+            LlamaState.Starting => "iniciando… aguarde ficar verde",
+            LlamaState.Crashed => "saiu com erro — veja o log e reinicie",
+            _ => "parado — clique em “Iniciar tudo”",
+        };
+
+        TxtHealthLast.Text = _lastTranslationAt == null
+            ? "nenhuma ainda nesta sessão — fale algo no jogo"
+            : $"{_lastTranslationInfo} ({AgoText(_lastTranslationAt.Value)})";
+
+        var missing = new List<string>();
+        if (!dllOk) missing.Add("DLL não implantada");
+        if (!_proxyOn) missing.Add("proxy parado");
+        if (!modelOk) missing.Add("modelo parado");
+        TxtHealthVerdict.Text = missing.Count == 0
+            ? (_lastTranslationAt == null
+                ? "🟢 Tudo ligado — fale algo no jogo para confirmar"
+                : "🟢 Tudo funcionando")
+            : "🟠 Falta: " + string.Join(", ", missing);
+    }
+
+    private static string AgoText(DateTime t)
+    {
+        var s = (int)(DateTime.Now - t).TotalSeconds;
+        if (s < 5) return "agora mesmo";
+        if (s < 60) return $"há {s}s";
+        if (s < 3600) return $"há {s / 60}min";
+        return $"há {s / 3600}h";
+    }
+
+    private async void BtnHealthTest_Click(object sender, RoutedEventArgs e)
+    {
+        BtnHealthTest.IsEnabled = false;
+        TxtHealthTestResult.Text = "Testando… mandando “Hello, how are you?” pro serviço";
+        try
+        {
+            var result = await RunTranslationTestAsync();
+            TxtHealthTestResult.Text = result;
+        }
+        finally
+        {
+            BtnHealthTest.IsEnabled = true;
+            UpdateHealthPanel();
+        }
+    }
+
+    /// <summary>Teste rápido do serviço; devolve o texto pronto pra mostrar e registra no log.</summary>
+    private async System.Threading.Tasks.Task<string> RunTranslationTestAsync()
+    {
+        SyncSystemPromptFromUi();
+        _cfg.Save();
+        Log("Testando o serviço de tradução atual…");
+        var manager = new Core.Providers.ProviderManager(_cfg);
+        var ctx = new Core.Pipeline.TranslationContext("Hello, how are you?", Array.Empty<byte>(), _cfg);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var reply = await manager.TranslateAsync(ctx, CancellationToken.None);
+        sw.Stop();
+        Log(reply.Ok
+            ? $"✅ Teste do serviço OK ({manager.ActiveDisplayName}, {sw.ElapsedMilliseconds}ms): {reply.Translated}"
+            : $"❌ Teste do serviço falhou: {reply.Error}");
+        return reply.Ok
+            ? $"✅ Modelo respondeu em {sw.ElapsedMilliseconds}ms: “Hello, how are you?” → “{reply.Translated}”"
+            : $"❌ Modelo não respondeu: {reply.Error}. Confira se o llama-server está verde acima.";
     }
 
     private static System.Windows.Media.Brush OkBrush() =>
@@ -1147,10 +1246,12 @@ public partial class MainWindow : Window
             TxtDllStatus.Text = $"Estado atual: {status.CurrentText}\n" + string.Join("\n", status.Details);
 
             UpdateDirectConfigHint();
+            UpdateHealthPanel();
         }
         catch (Exception ex)
         {
             TxtDllStatus.Text = $"Falha na detecção: {ex.Message}";
+            UpdateHealthPanel();
         }
     }
 
