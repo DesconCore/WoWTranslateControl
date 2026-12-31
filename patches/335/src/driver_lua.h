@@ -429,6 +429,37 @@ for i = 1, 3 do
   end
 end
 
+
+-- Garante link de item na SAIDA: o que a outra pessoa ve precisa conter o
+-- link valido do original. Se a traducao voltou sem algum link (placeholder
+-- engolido/deformado) ou com placeholder cru, recoloca o link original no
+-- inicio (longe do corte de 255 do chat) e registra o texto final no diag.
+local function ExtractLinks(s)
+  local links, seen = {}, {}
+  for link in string.gmatch(s or "", "|c%x%x%x%x%x%x%x%x|H.-|h.-|h|r") do
+    if not seen[link] then seen[link] = true; table.insert(links, link) end
+  end
+  local stripped = string.gsub(s or "", "|c%x%x%x%x%x%x%x%x|H.-|h.-|h|r", "")
+  for link in string.gmatch(stripped, "|H.-|h.-|h") do
+    if not seen[link] then seen[link] = true; table.insert(links, link) end
+  end
+  return links
+end
+local function EnsureOutgoingLinks(orig, tr)
+  local links = ExtractLinks(orig)
+  if #links == 0 then return tr, 0 end
+  -- placeholder cru que vazou nao pode ir pro chat dos outros
+  tr = string.gsub(tr, "\226\159\166[GP]%d+\226\159\167", " ")
+  local missing = {}
+  for _, link in ipairs(links) do
+    if not string.find(tr, link, 1, true) then table.insert(missing, link) end
+  end
+  if #missing > 0 then
+    tr = table.concat(missing, " ") .. " " .. string.gsub(tr, "^%s+", "")
+  end
+  return tr, #missing
+end
+
 -- ---- 轮询帧：Poll 译文 + 显示 + 超时兜底 ----
 -- （MSVC 单个原始字符串字面量上限：此处拆分为两个相邻字面量拼接）
 )WTCDRIVER"
@@ -455,6 +486,10 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
         outPending[id] = nil
         local trOk = (er == "" and tr ~= "" and not HasCJKUtf8(tr) and not LooksPortuguese(tr, 2))
         if trOk then
+          local fixedTr, relinked = EnsureOutgoingLinks(o.msg, tr)
+          tr = fixedTr
+          WoWTranslate_Diag("WTC_OUTLINK id=" .. id .. " relinked=" .. relinked ..
+            " final=" .. string.sub("[TR] " .. tr, 1, 200))
           pcall(function() origSend("[TR] " .. tr, o.chatType, o.language, o.channel) end)
         else
           pcall(function() origSend(o.msg, o.chatType, o.language, o.channel) end)

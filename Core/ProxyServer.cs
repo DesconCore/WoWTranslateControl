@@ -460,6 +460,12 @@ public sealed class ProxyServer : IDisposable
             Interlocked.Increment(ref ErrorCount);
         }
 
+        // Saida: registra o texto FINAL que vai pro chat dos outros, com o
+        // link do item ja restaurado, pra conferir no console se o link
+        // saiu valido (|Hitem:...|h[Nome]|h) ou se sumiu no caminho.
+        if (ctx.Outgoing)
+            OnLog?.Invoke($"Saida final ({channel}): {finalText}");
+
         Emit(kind, ruleId, ruleName, kind == TrafficKind.UpstreamError
             ? $"{ctx.OriginalText} | {reply.Error}" : ctx.OriginalText, sw, channel);
 
