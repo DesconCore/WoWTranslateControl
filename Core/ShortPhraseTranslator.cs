@@ -211,8 +211,33 @@ public static class ShortPhraseTranslator
         ["fala comigo"] = "talk to me", ["fala ai"] = "what's up",
         ["e ai galera"] = "hey everyone", ["oi galera"] = "hi everyone",
         ["ola galera"] = "hello everyone", ["tchau galera"] = "bye everyone",
-        ["ate mais galera"] = "see you later everyone", ["feliz natal"] = "merry christmas",
-        ["feliz ano novo"] = "happy new year", ["boa semana"] = "have a good week",
+        ["ate mais galera"] = "see you later everyone",
+        // festas (frase real do Alan que caiu no Q1: "feliz natal tambem")
+        ["feliz natal"] = "merry christmas",
+        ["feliz natal tambem"] = "merry christmas too",
+        ["feliz natal tbm"] = "merry christmas too",
+        ["feliz natal pra voce"] = "merry christmas to you",
+        ["feliz natal pra voce tambem"] = "merry christmas to you too",
+        ["feliz natal para voce"] = "merry christmas to you",
+        ["feliz natal para voce tambem"] = "merry christmas to you too",
+        ["feliz natal galera"] = "merry christmas everyone",
+        ["feliz natal pessoal"] = "merry christmas everyone",
+        ["feliz natal a todos"] = "merry christmas everyone",
+        ["feliz ano novo"] = "happy new year",
+        ["feliz ano novo tambem"] = "happy new year too",
+        ["feliz ano novo tbm"] = "happy new year too",
+        ["feliz ano novo pra voce"] = "happy new year to you",
+        ["feliz ano novo pra voce tambem"] = "happy new year to you too",
+        ["feliz ano novo galera"] = "happy new year everyone",
+        ["feliz ano novo a todos"] = "happy new year everyone",
+        ["boas festas"] = "happy holidays",
+        ["boas festas tambem"] = "happy holidays too",
+        ["boas festas galera"] = "happy holidays everyone",
+        ["feliz pascoa"] = "happy easter",
+        ["feliz pascoa tambem"] = "happy easter too",
+        ["feliz aniversario tambem"] = "happy birthday too",
+        ["parabens tambem"] = "congrats too",
+        ["boa semana"] = "have a good week",
         ["bom fim de semana"] = "have a good weekend", ["te amo"] = "I love you",
         ["saudades"] = "I miss you", ["saudade"] = "I miss you",
         ["abraco"] = "hugs", ["beijos"] = "kisses",
@@ -235,7 +260,20 @@ public static class ShortPhraseTranslator
         if (!m.Success) return false;
         var core = m.Groups["core"].Value.Trim();
         var key = Normalize(core);
-        if (!Map.TryGetValue(key, out var en)) return false;
+        if (!Map.TryGetValue(key, out var en))
+        {
+            // Composição: frase conhecida + "tambem"/"tbm" no fim vira
+            // "<tradução> too" ("feliz natal tambem" → "merry christmas
+            // too"), sem precisar cadastrar cada combinação no mapa.
+            string? baseKey = null;
+            if (key.EndsWith(" tambem", StringComparison.Ordinal))
+                baseKey = key[..^" tambem".Length];
+            else if (key.EndsWith(" tbm", StringComparison.Ordinal))
+                baseKey = key[..^" tbm".Length];
+            if (baseKey == null || !Map.TryGetValue(baseKey, out var baseEn))
+                return false;
+            en = baseEn + " too";
+        }
 
         // Caixa: TUDO MAIÚSCULO vira maiúsculo; Primeira maiúscula capitaliza.
         if (core.Length > 1 && core == core.ToUpperInvariant())

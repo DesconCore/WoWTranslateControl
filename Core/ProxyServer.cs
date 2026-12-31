@@ -462,7 +462,10 @@ public sealed class ProxyServer : IDisposable
                 finalText = ctx.OriginalText;
                 kind = TrafficKind.UpstreamError;
                 ruleId = "Q1";
-                ruleName = "saída reprovada na qualidade";
+                // Motivo na própria linha da tabela (antes só ia pro log
+                // completo e a foto do Alan mostrava só o texto genérico).
+                ruleName = "saída reprovada na qualidade" +
+                    (string.IsNullOrWhiteSpace(qReason) ? "" : ": " + qReason);
                 Interlocked.Increment(ref ErrorCount);
             }
             else

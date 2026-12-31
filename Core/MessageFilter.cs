@@ -129,6 +129,8 @@ public static class MessageFilter
         "we","they","he","she","it","this","that","with","for","and","or",
         "not","can","could","would","should","please","thanks","thank","need",
         "want","go","going","come","here","there","now","just","like","know",
+        "merry","christmas","happy","new","year","too","birthday","holidays",
+        "good","morning","night","luck","congrats","everyone","guys","all",
     };
     // Existem em inglês E português: sozinhas não denunciam português.
     private static readonly HashSet<string> AmbiguousEnPt = new(StringComparer.Ordinal)
