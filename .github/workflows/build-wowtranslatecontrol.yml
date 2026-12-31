@@ -1,0 +1,162 @@
+name: Build WoWTranslateControl
+
+# Manual only. Leave "tag" empty to build a downloadable artifact zip.
+# Fill "tag" with vX.Y.Z to also create that tag and a GitHub Release
+# with the zip attached. An already-existing tag/release fails the run.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag vX.Y.Z (empty = artifact only, no Release)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-wowtranslatecontrol
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag input
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:TAG.Trim()
+          if ($tag -eq "") {
+            Write-Host "No tag: artifact-only build."
+            exit 0
+          }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
+            Write-Error "Tag must look like vX.Y.Z (got '$tag')."
+            exit 1
+          }
+          git fetch --tags --quiet
+          if (git tag -l $tag) {
+            Write-Error "Tag $tag already exists; refusing to reuse it."
+            exit 1
+          }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Error "Release $tag already exists; refusing to overwrite it."
+            exit 1
+          }
+          Write-Host "Tag $tag is free; a Release will be created."
+
+      # Console is net10.0-windows (WPF + WinForms) per WoWTranslateControl.csproj.
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      # Native DLLs: patches/335/build.bat and patches/x64/build_x64.bat
+      # hardcode the author's local E:\ toolchain, so CI cannot run them
+      # as-is. The steps below replicate their exact cl/ml64 commands
+      # (static CRT /MT, /utf-8, winhttp) with the runner's MSVC instead,
+      # writing into the same assets\ folders the csproj packages.
+      - name: MSVC x86 environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Build native DLLs (Win32 / 3.3.5)
+        shell: cmd
+        run: |
+          if not exist assets\direct-dll mkdir assets\direct-dll
+          cl /nologo /utf-8 /O2 /MT /EHsc /LD /W3 /Fe:assets\direct-dll\dinput8.dll patches\335\src\dinput8_proxy.cpp /link /DEF:patches\335\src\dinput8.def
+          if errorlevel 1 exit /b 1
+          cl /nologo /utf-8 /O2 /MT /EHsc /LD /W3 /std:c++17 /I patches\335\third_party /Fe:assets\direct-dll\WoWTranslateDirect.dll patches\335\src\direct_main.cpp patches\335\src\translator.cpp patches\335\src\wt_log.cpp /link winhttp.lib
+          if errorlevel 1 exit /b 1
+          if not exist assets\direct-dll\dinput8.dll exit /b 1
+          if not exist assets\direct-dll\WoWTranslateDirect.dll exit /b 1
+
+      - name: MSVC x64 environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build native DLLs (x64)
+        shell: cmd
+        run: |
+          if not exist assets\direct-dll-x64 mkdir assets\direct-dll-x64
+          if not exist patches\x64\build mkdir patches\x64\build
+          ml64 /nologo /c /Fo patches\x64\build\detour_x64.obj patches\x64\src\detour_x64.asm
+          if errorlevel 1 exit /b 1
+          cl /nologo /utf-8 /O2 /MT /EHsc /LD /W3 /Fe:assets\direct-dll-x64\dinput8.dll patches\x64\src\dinput8_proxy.cpp /link /DEF:patches\x64\src\dinput8.def
+          if errorlevel 1 exit /b 1
+          cl /nologo /utf-8 /O2 /MT /EHsc /LD /W3 /std:c++17 /I patches\x64\third_party /Fe:assets\direct-dll-x64\WoWTranslateDirect.dll patches\x64\src\direct_main.cpp patches\x64\src\translator.cpp patches\x64\src\wt_log.cpp patches\x64\build\detour_x64.obj /link winhttp.lib
+          if errorlevel 1 exit /b 1
+          if not exist assets\direct-dll-x64\dinput8.dll exit /b 1
+          if not exist assets\direct-dll-x64\WoWTranslateDirect.dll exit /b 1
+
+      # Single-file, self-contained win-x64 exe (matches the upstream
+      # release: .NET runtime embedded, no install needed). The csproj
+      # copies assets\direct-dll{,-x64}, the pt-BR glossary seed, the
+      # icon and the changelog next to the exe in the publish folder.
+      - name: Publish console (single-file, self-contained)
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          $tag = $env:TAG.Trim()
+          $args = @(
+            "publish", "WoWTranslateControl.csproj",
+            "-c", "Release", "-r", "win-x64", "--self-contained", "true",
+            "-p:PublishSingleFile=true",
+            "-p:IncludeNativeLibrariesForSelfExtract=true",
+            "-p:DebugType=None", "-o", "publish"
+          )
+          if ($tag -ne "") { $args += "-p:Version=$($tag.TrimStart('v'))" }
+          dotnet @args
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "publish\WoWTranslateControl.exe")) {
+            Write-Error "publish\WoWTranslateControl.exe missing."
+            exit 1
+          }
+          # Ship the tutorial next to the exe, like the upstream zip.
+          if (Test-Path "使用教程.txt") { Copy-Item "使用教程.txt" "publish\" }
+
+      - name: Package zip
+        id: package
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          $tag = $env:TAG.Trim()
+          $name = if ($tag -ne "") {
+            "WoWTranslateControl-$tag.zip"
+          } else {
+            "WoWTranslateControl-dev-$($env:GITHUB_SHA.Substring(0,7)).zip"
+          }
+          Compress-Archive -Path "publish\*" -DestinationPath $name -Force
+          "zip=$name" >> $env:GITHUB_OUTPUT
+          Get-Item $name | Select-Object Name, Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.zip }}
+          path: ${{ steps.package.outputs.zip }}
+          if-no-files-found: error
+
+      - name: Create tag and Release
+        if: ${{ inputs.tag != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: WoWTranslateControl ${{ inputs.tag }}
+          generate_release_notes: true
+          files: ${{ steps.package.outputs.zip }}
+          fail_on_unmatched_files: true
