@@ -39,21 +39,28 @@ public sealed class GoogleFreeProvider : ITranslationProvider
                       $"&tl={Uri.EscapeDataString(ctx.TargetLang ?? _entry.GoogleTl)}" +
                       $"&q={Uri.EscapeDataString(ctx.Text)}";
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
-            req.Headers.UserAgent.ParseAdd("WoWTranslateControl/2.0");
+            req.Headers.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) WoWTranslateControl/3.0");
 
             using var resp = await ProxyServer.SharedHttp
                 .SendAsync(req, Math.Max(10, _cfg.UpstreamTimeoutSec), ct).ConfigureAwait(false);
             var text = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
             var translated = ParseGoogleResponse(text);
             if (string.IsNullOrEmpty(translated))
-                return new ProviderReply(false, text, ctx.OriginalText,
-                    $"谷歌响应解析失败：{Trunc(text)}");
+            {
+                // Página "Sorry..." = bloqueio anti-robô do Google gratuito;
+                // mensagem clara em vez de despejar o HTML no log.
+                var blocked = text.Contains("<title>Sorry", StringComparison.OrdinalIgnoreCase) ||
+                              text.Contains("unusual traffic", StringComparison.OrdinalIgnoreCase);
+                return new ProviderReply(false, text, ctx.OriginalText, blocked
+                    ? "Google gratuito bloqueou a tradução automática (página Sorry); use o modelo local ou tente mais tarde"
+                    : $"não consegui ler a resposta do Google: {Trunc(text)}");
+            }
             return new ProviderReply(true, text, translated!, "");
         }
         catch (Exception ex)
         {
             var msg = ex is OperationCanceledException && !ct.IsCancellationRequested
-                ? "谷歌上游超时"
+                ? "tempo esgotado no Google gratuito"
                 : ex.Message;
             return new ProviderReply(false, "", ctx.OriginalText, msg);
         }

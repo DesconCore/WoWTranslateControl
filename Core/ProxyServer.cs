@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -103,8 +104,8 @@ public sealed class ProxyServer : IDisposable
         _listener.Start();
         _running = true;
 
-        OnLog?.Invoke($"代理已启动：监听 127.0.0.1:{_cfg.ListenPort} → 转发 127.0.0.1:{_cfg.UpstreamPort}" +
-                      (_glossary.Count > 0 ? $"（术语表 {_glossary.Count} 条）" : ""));
+        OnLog?.Invoke($"Proxy iniciado: escutando 127.0.0.1:{_cfg.ListenPort} → encaminhando 127.0.0.1:{_cfg.UpstreamPort}" +
+                      (_glossary.Count > 0 ? $" (glossário com {_glossary.Count} termos)" : ""));
         _ = AcceptLoopAsync(_cts.Token);
     }
 
@@ -115,13 +116,13 @@ public sealed class ProxyServer : IDisposable
         try { _cts?.Cancel(); } catch { }
         try { _listener?.Stop(); } catch { }
         _cacheStage.SaveNow();
-        OnLog?.Invoke("代理已停止");
+        OnLog?.Invoke("Proxy parado");
     }
 
     public void ClearCache()
     {
         _cacheStage.Clear();
-        OnLog?.Invoke("响应缓存已清空");
+        OnLog?.Invoke("Cache de respostas limpo");
     }
 
     public int CacheCount => _cacheStage.Count;
@@ -167,7 +168,7 @@ public sealed class ProxyServer : IDisposable
             }
             catch (Exception ex)
             {
-                OnLog?.Invoke($"连接处理异常：{ex.Message}");
+                OnLog?.Invoke($"Erro ao tratar conexão: {ex.Message}");
             }
         }
     }
@@ -321,7 +322,7 @@ public sealed class ProxyServer : IDisposable
         catch (Exception ex)
         {
             Interlocked.Increment(ref ErrorCount);
-            Emit(TrafficKind.BadRequest, "ERR", "请求解析失败", ex.Message, sw);
+            Emit(TrafficKind.BadRequest, "ERR", "pedido inválido", ex.Message, sw);
             await SendAsync(stream, 400, "{\"error\":\"bad json\"}", keepAlive, ct).ConfigureAwait(false);
             return;
         }
@@ -354,7 +355,7 @@ public sealed class ProxyServer : IDisposable
             catch (Exception ex)
             {
                 // 单个阶段异常不应中断翻译链路：记错误并放行
-                OnLog?.Invoke($"阶段 {stage.Id} 异常：{ex.Message}");
+                OnLog?.Invoke($"Erro na etapa {stage.Id}: {ex.Message}");
                 result = null;
             }
 
@@ -373,7 +374,19 @@ public sealed class ProxyServer : IDisposable
         }
 
         // ---- Provider（llama / OpenAI 兼容 / 谷歌免费，按模式与故障转移链）----
-        var reply = await _providers.TranslateAsync(ctx, ct).ConfigureAwait(false);
+        // Fila prioritária + coalescência: sussurro/grupo/guilda/raide e a
+        // saída furam o flood do World; excesso de World mostra o original
+        // (resposta de erro, igual a canal desligado) em vez de atrasar.
+        var (reply, shed) = await TranslateQueuedAsync(ctx, ct).ConfigureAwait(false);
+        if (shed)
+        {
+            Interlocked.Increment(ref FilteredCount);
+            Emit(TrafficKind.Filtered, "Q2", "fila cheia (World)",
+                ctx.OriginalText, sw, channel);
+            await SendAsync(stream, 200, "{\"error\":\"queue-shed\"}",
+                keepAlive, ct).ConfigureAwait(false);
+            return;
+        }
         if (App.DebugMode)
             WriteTrafficLog(channel, "[REPLY:" + (reply.Ok ? "OK" : "FAIL") + "] " + reply.Translated, null);
 
@@ -393,18 +406,18 @@ public sealed class ProxyServer : IDisposable
             if (ctx.Outgoing &&
                 !MessageFilter.IsAcceptableOutgoingEnglish(finalText, out var qReason))
             {
-                OnLog?.Invoke($"外发译文质检未通过（{qReason}），发送原文：{ctx.OriginalText}");
+                OnLog?.Invoke($"Tradução de saída reprovada na qualidade ({qReason}), enviando o original: {ctx.OriginalText}");
                 finalText = ctx.OriginalText;
                 kind = TrafficKind.UpstreamError;
                 ruleId = "Q1";
-                ruleName = "外发质检未通过";
+                ruleName = "saída reprovada na qualidade";
                 Interlocked.Increment(ref ErrorCount);
             }
             else
             {
                 kind = TrafficKind.Model;
-                ruleId = "模型";
-                ruleName = "模型翻译";
+                ruleId = "M1";
+                ruleName = "tradução do modelo";
                 _cacheStage.Put(ctx, finalText);
                 Interlocked.Increment(ref ModelCount);
             }
@@ -415,7 +428,7 @@ public sealed class ProxyServer : IDisposable
             finalText = ctx.OriginalText;
             kind = TrafficKind.UpstreamError;
             ruleId = "ERR";
-            ruleName = "上游失败";
+            ruleName = "falha do serviço";
             Interlocked.Increment(ref ErrorCount);
         }
 
@@ -431,6 +444,131 @@ public sealed class ProxyServer : IDisposable
         var payload = Encoding.UTF8.GetBytes(BuildOpenAiResponse(finalText));
         await SendRawAsync(stream, 200, payload, "application/json", keepAlive, ct)
             .ConfigureAwait(false);
+    }
+
+
+    // ==================== fila do modelo: prioridade + coalescência ====================
+    // O llama-server roda com --parallel 1: sem fila aqui, um flood do World
+    // enfileira dentro dele na ordem de chegada e um sussurro espera atrás de
+    // dezenas de mensagens do World. Aqui só uma tradução roda por vez;
+    // sussurro/grupo/guilda/raide e a saída do jogador furam a fila, e o
+    // excesso de baixa prioridade (World/canais numerados) é descartado para
+    // o original em vez de chegar atrasado. Pedidos idênticos simultâneos
+    // (mesma frase repetida no flood) compartilham uma única tradução.
+
+    private readonly object _gateLock = new();
+    private bool _modelBusy;
+    private long _gateSeq;
+    private readonly List<(int Priority, long Seq, TaskCompletionSource<bool> Tcs)> _gateQueue = new();
+    private readonly Dictionary<string, Task<(ProviderReply Reply, bool Shed)>> _inflight = new();
+
+    /// <summary>0 = alta (saída, sussurro, grupo, guilda, raide),
+    /// 1 = média (local, gritar, campo de batalha), 2 = baixa (World,
+    /// canais numerados, sem tag).</summary>
+    private static int PriorityOf(TranslationContext ctx)
+    {
+        if (ctx.Outgoing) return 0;
+        return ctx.Channel switch
+        {
+            "WHISPER" or "PARTY" or "GUILD" or "RAID" => 0,
+            "SAY" or "YELL" or "BATTLEGROUND" => 1,
+            _ => 2,
+        };
+    }
+
+    /// <returns>true = pode traduzir agora; false = descartado pela fila
+    /// cheia (só baixa prioridade), mostrar o original.</returns>
+    private async Task<bool> AcquireModelAsync(int priority, CancellationToken ct)
+    {
+        TaskCompletionSource<bool> tcs;
+        lock (_gateLock)
+        {
+            if (!_modelBusy && _gateQueue.Count == 0)
+            {
+                _modelBusy = true;
+                return true;
+            }
+            if (priority >= 2 && _gateQueue.Count >= Math.Max(1, _cfg.MaxQueuedLowPriority))
+                return false;
+            tcs = new TaskCompletionSource<bool>(
+                TaskCreationOptions.RunContinuationsAsynchronously);
+            _gateQueue.Add((priority, _gateSeq++, tcs));
+        }
+        using var reg = ct.Register(() =>
+        {
+            lock (_gateLock)
+                _gateQueue.RemoveAll(w => w.Tcs == tcs);
+            tcs.TrySetCanceled(ct);
+        });
+        return await tcs.Task.ConfigureAwait(false);
+    }
+
+    private void ReleaseModel()
+    {
+        TaskCompletionSource<bool>? next = null;
+        lock (_gateLock)
+        {
+            if (_gateQueue.Count == 0)
+            {
+                _modelBusy = false;
+                return;
+            }
+            var best = 0;
+            for (var i = 1; i < _gateQueue.Count; i++)
+                if (_gateQueue[i].Priority < _gateQueue[best].Priority ||
+                    (_gateQueue[i].Priority == _gateQueue[best].Priority &&
+                     _gateQueue[i].Seq < _gateQueue[best].Seq))
+                    best = i;
+            next = _gateQueue[best].Tcs;
+            _gateQueue.RemoveAt(best);
+            // _modelBusy continua true: a vaga passa direto para o próximo.
+        }
+        next.TrySetResult(true);
+    }
+
+    /// <summary>
+    /// Traduz com fila prioritária e coalescência: pedidos idênticos em
+    /// andamento (mesma direção + mesmo texto já com placeholders do
+    /// glossário) esperam a mesma tradução em vez de gastar o modelo de novo.
+    /// Shed=true quando a fila de baixa prioridade estava cheia.
+    /// </summary>
+    private Task<(ProviderReply Reply, bool Shed)> TranslateQueuedAsync(
+        TranslationContext ctx, CancellationToken ct)
+    {
+        var key = (ctx.Outgoing ? "pt>en|" : "in>pt|") + ctx.Text.Trim();
+        lock (_gateLock)
+        {
+            if (_inflight.TryGetValue(key, out var existing))
+                return existing;
+            var task = TranslateQueuedCoreAsync(key, ctx, ct);
+            _inflight[key] = task;
+            return task;
+        }
+    }
+
+    private async Task<(ProviderReply Reply, bool Shed)> TranslateQueuedCoreAsync(
+        string key, TranslationContext ctx, CancellationToken ct)
+    {
+        try
+        {
+            if (!await AcquireModelAsync(PriorityOf(ctx), ct).ConfigureAwait(false))
+                return (new ProviderReply(false, "", ctx.OriginalText,
+                    "fila de tradução cheia"), true);
+            try
+            {
+                var reply = await _providers.TranslateAsync(ctx, ct)
+                    .ConfigureAwait(false);
+                return (reply, false);
+            }
+            finally
+            {
+                ReleaseModel();
+            }
+        }
+        finally
+        {
+            lock (_gateLock) _inflight.Remove(key);
+        }
     }
 
     /// <summary>从请求 JSON 中取出最后一条 user 消息作为待译文本。</summary>
@@ -486,7 +624,7 @@ public sealed class ProxyServer : IDisposable
             using var resp = await SharedHttp.SendAsync(req, _cfg.UpstreamTimeoutSec, ct)
                 .ConfigureAwait(false);
             var bytes = await resp.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
-            Emit(TrafficKind.Model, "-", "透传", $"{method} {path}", sw);
+            Emit(TrafficKind.Model, "-", "repasse direto", $"{method} {path}", sw);
             await SendRawAsync(stream, (int)resp.StatusCode, bytes,
                 resp.Content.Headers.ContentType?.ToString() ?? "application/json", keepAlive, ct)
                 .ConfigureAwait(false);
@@ -494,7 +632,7 @@ public sealed class ProxyServer : IDisposable
         catch (Exception ex)
         {
             Interlocked.Increment(ref ErrorCount);
-            Emit(TrafficKind.UpstreamError, "ERR", "透传失败", ex.Message, sw);
+            Emit(TrafficKind.UpstreamError, "ERR", "falha no repasse", ex.Message, sw);
             await SendAsync(stream, 502, $"{{\"error\":\"upstream unreachable\"}}", keepAlive, ct)
                 .ConfigureAwait(false);
         }

@@ -49,13 +49,13 @@ public sealed class OpenAiCompatProvider : ITranslationProvider
             var translated = ExtractContent(text);
             if (translated == null)
                 return new ProviderReply(false, text, ctx.OriginalText,
-                    $"响应不含 choices[0].message.content：{Trunc(text)}");
+                    $"resposta sem choices[0].message.content: {Trunc(text)}");
             return new ProviderReply(true, text, translated, "");
         }
         catch (Exception ex)
         {
             var msg = ex is OperationCanceledException && !ct.IsCancellationRequested
-                ? $"上游超时（{_cfg.UpstreamTimeoutSec}s）"
+                ? $"tempo esgotado no serviço ({_cfg.UpstreamTimeoutSec}s)"
                 : ex.Message;
             return new ProviderReply(false, "", ctx.OriginalText, msg);
         }

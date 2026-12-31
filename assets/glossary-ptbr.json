@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "NextId": 195,
+  "NextId": 251,
   "Entries": [
     {
       "Id": 1,
@@ -971,6 +971,287 @@
       "Id": 194,
       "From": "first aid",
       "To": "primeiros socorros"
+    },
+    {
+      "Id": 195,
+      "From": "spider wing",
+      "To": "ala da aranha"
+    },
+    {
+      "Id": 196,
+      "From": "plague wing",
+      "To": "ala da peste"
+    },
+    {
+      "Id": 197,
+      "From": "blood wing",
+      "To": "ala do sangue"
+    },
+    {
+      "Id": 198,
+      "From": "frost wing",
+      "To": "ala do gelo"
+    },
+    {
+      "Id": 199,
+      "From": "lower spire",
+      "To": "pináculo inferior"
+    },
+    {
+      "Id": 200,
+      "From": "upper spire",
+      "To": "pináculo superior"
+    },
+    {
+      "Id": 201,
+      "From": "loot ninja",
+      "To": "ninja de loot"
+    },
+    {
+      "Id": 202,
+      "From": "ninja",
+      "To": "ninja"
+    },
+    {
+      "Id": 203,
+      "From": "cooldowns",
+      "To": "cooldowns"
+    },
+    {
+      "Id": 204,
+      "From": "potion cooldown",
+      "To": "cooldown de poção"
+    },
+    {
+      "Id": 205,
+      "From": "summoning stone",
+      "To": "pedra de invocação"
+    },
+    {
+      "Id": 206,
+      "From": "meeting stone",
+      "To": "pedra de encontro"
+    },
+    {
+      "Id": 207,
+      "From": "flight master",
+      "To": "mestre de voo"
+    },
+    {
+      "Id": 208,
+      "From": "full clear",
+      "To": "limpar tudo"
+    },
+    {
+      "Id": 209,
+      "From": "fresh run",
+      "To": "run nova"
+    },
+    {
+      "Id": 210,
+      "From": "saved",
+      "To": "já salvo na trava"
+    },
+    {
+      "Id": 211,
+      "From": "lockout",
+      "To": "trava de instância"
+    },
+    {
+      "Id": 212,
+      "From": "instance lockout",
+      "To": "trava de instância"
+    },
+    {
+      "Id": 213,
+      "From": "attunement",
+      "To": "sintonia"
+    },
+    {
+      "Id": 214,
+      "From": "prequest",
+      "To": "missão prévia"
+    },
+    {
+      "Id": 215,
+      "From": "chain quest",
+      "To": "cadeia de missões"
+    },
+    {
+      "Id": 216,
+      "From": "escort quest",
+      "To": "missão de escolta"
+    },
+    {
+      "Id": 217,
+      "From": "drop rate",
+      "To": "taxa de drop"
+    },
+    {
+      "Id": 218,
+      "From": "respawn",
+      "To": "renascimento"
+    },
+    {
+      "Id": 219,
+      "From": "rare spawn",
+      "To": "raro"
+    },
+    {
+      "Id": 220,
+      "From": "world boss",
+      "To": "chefe mundial"
+    },
+    {
+      "Id": 221,
+      "From": "daily heroic",
+      "To": "heroica diária"
+    },
+    {
+      "Id": 222,
+      "From": "random dungeon",
+      "To": "masmorra aleatória"
+    },
+    {
+      "Id": 223,
+      "From": "vote kick",
+      "To": "voto para expulsar"
+    },
+    {
+      "Id": 224,
+      "From": "deserter",
+      "To": "desertor"
+    },
+    {
+      "Id": 225,
+      "From": "need a tank",
+      "To": "precisa de tank"
+    },
+    {
+      "Id": 226,
+      "From": "need a healer",
+      "To": "precisa de healer"
+    },
+    {
+      "Id": 227,
+      "From": "need tank",
+      "To": "precisa de tank"
+    },
+    {
+      "Id": 228,
+      "From": "need healer",
+      "To": "precisa de healer"
+    },
+    {
+      "Id": 229,
+      "From": "need dps",
+      "To": "precisa de dps"
+    },
+    {
+      "Id": 230,
+      "From": "link gear",
+      "To": "linke o equipamento"
+    },
+    {
+      "Id": 231,
+      "From": "gear check at",
+      "To": "gear check em"
+    },
+    {
+      "Id": 232,
+      "From": "free roll",
+      "To": "roll livre"
+    },
+    {
+      "Id": 233,
+      "From": "need before greed",
+      "To": "need antes de greed"
+    },
+    {
+      "Id": 234,
+      "From": "gold bid",
+      "To": "lance em ouro"
+    },
+    {
+      "Id": 235,
+      "From": "carry run",
+      "To": "run de carry"
+    },
+    {
+      "Id": 236,
+      "From": "boost run",
+      "To": "run de boost"
+    },
+    {
+      "Id": 237,
+      "From": "repair bill",
+      "To": "conta de reparo"
+    },
+    {
+      "Id": 238,
+      "From": "wipe recovery",
+      "To": "recuperação do wipe"
+    },
+    {
+      "Id": 239,
+      "From": "soft reserved",
+      "To": "soft reserve"
+    },
+    {
+      "Id": 240,
+      "From": "hard reserved",
+      "To": "hard reserve"
+    },
+    {
+      "Id": 241,
+      "From": "reserved",
+      "To": "reservado"
+    },
+    {
+      "Id": 242,
+      "From": "first come first served",
+      "To": "ordem de chegada"
+    },
+    {
+      "Id": 243,
+      "From": "whisper me",
+      "To": "me sussurra"
+    },
+    {
+      "Id": 244,
+      "From": "invite me",
+      "To": "me convida"
+    },
+    {
+      "Id": 245,
+      "From": "summon me",
+      "To": "me invoca"
+    },
+    {
+      "Id": 246,
+      "From": "portal to",
+      "To": "portal para"
+    },
+    {
+      "Id": 247,
+      "From": "mage food",
+      "To": "comida de mago"
+    },
+    {
+      "Id": 248,
+      "From": "table please",
+      "To": "mesa, por favor"
+    },
+    {
+      "Id": 249,
+      "From": "buff please",
+      "To": "buff, por favor"
+    },
+    {
+      "Id": 250,
+      "From": "res please",
+      "To": "ressuscita, por favor"
     }
-  ]
+  ],
+  "SeedVersion": 2
 }

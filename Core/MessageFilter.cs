@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using WoWTranslateControl.Models;
 
@@ -168,8 +169,8 @@ public static class MessageFilter
         if (channel == null)
         {
             return cfg.ChannelUntagged ? null : new FilterDecision(
-                true, "C0", "未标记频道",
-                "请求无频道标签（旧版 Lua 或外发翻译），按未标记频道规则跳过");
+                true, "C0", "sem tag de canal",
+                "pedido sem tag de canal (Lua antigo ou tradução de saída), pulado pela regra de canal sem tag");
         }
 
         // 自定义频道按编号归类（v46 驱动上报 CHANNEL:编号）：综合（含世界）/
@@ -180,11 +181,11 @@ public static class MessageFilter
             var hasNum = int.TryParse(numText, out var num);
             if (hasNum && NumListContains(cfg.ChannelSynthNums, num))
                 return cfg.ChannelSynth ? null : new FilterDecision(
-                    true, "C9", "综合频道关闭",
-                    $"自定义频道 {num}（综合/世界）已禁用翻译，直接回显原文");
+                    true, "C9", "canal geral/world desligado",
+                    $"canal personalizado {num} (geral/world) com tradução desligada, mostrando o original");
             return cfg.ChannelWorld ? null : new FilterDecision(
-                true, "C8", "其他自定义频道关闭",
-                $"自定义频道 {(numText == "" ? "(未识别编号)" : numText)} 已禁用翻译，直接回显原文");
+                true, "C8", "outros canais personalizados desligados",
+                $"canal personalizado {(numText == "" ? "(número não identificado)" : numText)} com tradução desligada, mostrando o original");
         }
 
         foreach (var (ruleId, wowName, cnName, cfgKey) in AppConfig.ChannelCatalog)
@@ -203,8 +204,8 @@ public static class MessageFilter
                 _ => true,
             };
             return enabled ? null : new FilterDecision(
-                true, ruleId, $"{cnName}频道关闭",
-                $"{wowName} 频道已禁用翻译，直接回显原文");
+                true, ruleId, $"canal {cnName} desligado",
+                $"canal {wowName} com tradução desligada, mostrando o original");
         }
 
         // 未知频道名（插件新增事件映射）默认放行，交内容规则处理
@@ -247,15 +248,15 @@ public static class MessageFilter
     public static FilterDecision Classify(string content, AppConfig cfg)
     {
         if (string.IsNullOrWhiteSpace(content))
-            return new FilterDecision(true, "R0", "空消息", "内容为空，无需翻译");
+            return new FilterDecision(true, "R0", "mensagem vazia", "conteúdo vazio, sem necessidade de tradução");
 
         // R7 放最前：乱码文本连内容判定都没意义
         if (cfg.RuleMangled)
         {
             var m7 = ReMangled.Match(content);
             if (m7.Success)
-                return new FilterDecision(true, "R7", "乱码兜底",
-                    $"命中 {m7.Value.Length} 连'?'（DLL 编码损坏文本，翻译无意义）");
+                return new FilterDecision(true, "R7", "texto corrompido",
+                    $"sequência de {m7.Value.Length} '?' (texto corrompido pela codificação da DLL, tradução sem sentido)");
         }
 
         // R8 já em português: a mensagem de entrada já está em pt-BR (outro
@@ -270,6 +271,65 @@ public static class MessageFilter
                     $"mensagem já parece pt-BR ({detail}), sem necessidade de tradução");
         }
 
-        return new FilterDecision(false, "-", "需要翻译", "判定为玩家聊天，转发模型");
+        // R9 trivial: gg/lol/ty, só abreviações ("LFM ICC 25"), só link de
+        // item, só números/emoticon — o original já é compreensível e gastar
+        // o modelo nisso só atrasa a fila no flood do World.
+        if (cfg.SkipTrivialMessages && IsTrivial(content, out var trivialDetail))
+            return new FilterDecision(true, "R9", "mensagem trivial", trivialDetail);
+
+        return new FilterDecision(false, "-", "traduzir", "chat de jogador, encaminhando ao modelo");
+    }
+
+    // ---- R9: mensagens triviais que não precisam do modelo ----
+    private static readonly HashSet<string> TrivialWords = new(StringComparer.Ordinal)
+    {
+        "gg", "wp", "gz", "gratz", "lol", "lmao", "rofl", "haha", "hahaha",
+        "hehe", "xd", "ty", "thx", "thanks", "np", "ok", "okay", "yes", "no",
+        "yep", "nope", "sure", "hi", "hello", "hey", "bye", "cya", "afk",
+        "brb", "omw", "inc", "oom", "gl", "hf", "glhf", "rip", "f", "o7",
+        "lfm", "lfg", "lf", "lf1m", "lf2m", "lf3m", "wts", "wtb", "wtt",
+        "pst", "dps", "tank", "healer", "heal", "gs", "ilvl", "ms", "os",
+        "sr", "hr", "gdkp", "pug", "icc", "toc", "ulduar", "naxx", "os25",
+        "voa", "rs", "eoe", "ony", "kara", "bt", "swp", "heroic", "hc",
+        "nm", "hm", "normal", "raid", "dungeon", "daily", "weekly",
+    };
+
+    /// <summary>
+    /// A mensagem é trivial a ponto de o original já bastar? Verdadeiro para:
+    /// vazio depois de tirar marcações/links (só link de item), só
+    /// números/pontuação/emoticon, risada repetida, ou todos os tokens sendo
+    /// abreviações/números conhecidos ("LFM ICC 25"). Qualquer palavra de
+    /// verdade fora da lista manda traduzir.
+    /// </summary>
+    public static bool IsTrivial(string content, out string detail)
+    {
+        var plain = StripWoWMarkup(content ?? string.Empty).Trim();
+        if (plain.Length == 0)
+        {
+            detail = "só link/marcação, sem texto para traduzir";
+            return true;
+        }
+        var tokens = Regex.Matches(plain.ToLowerInvariant(), @"[\p{L}0-9']+")
+            .Select(m => m.Value.Trim('\''))
+            .Where(w => w.Length > 0)
+            .ToList();
+        if (tokens.Count == 0)
+        {
+            detail = "só números/pontuação/emoticon";
+            return true;
+        }
+        if (tokens.All(w => w.All(char.IsDigit) || TrivialWords.Contains(w) ||
+                            Regex.IsMatch(w, @"^(ha|he|rs)+$")))
+        {
+            detail = $"só abreviações/números ({string.Join(" ", tokens.Take(6))})";
+            return true;
+        }
+        if (plain.Length <= 2)
+        {
+            detail = "mensagem curtíssima";
+            return true;
+        }
+        detail = "";
+        return false;
     }
 }

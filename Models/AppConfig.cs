@@ -65,6 +65,26 @@ public sealed class AppConfig
         "idioma original (inglês, espanhol, russo etc.). " +
         "Responda SOMENTE com a tradução, sem explicações e sem aspas ao redor. " +
         "Mantenha como estão as abreviações de grupo/comércio do WoW " +
+        "(LFM, LF, LF1M, WTS, WTB, WTT, pst, dps, tank, healer, gs, ilvl, " +
+        "ms/os, sr, hr, gdkp, pug), nomes de personagens, nomes de masmorras " +
+        "e raides (ICC, ToC, Ulduar, Naxx, VoA, RS), números, links de item " +
+        "|H...|h...|h (inclusive o nome dentro do link), marcações de cor " +
+        "|c...|r e placeholders. Gírias de chat: traduza o sentido, não a " +
+        "letra (loot ninja = ninja de loot; wing de raide = ala, ex. spider " +
+        "wing = ala da aranha; saved = já salvo na trava da instância; " +
+        "full clear = limpar tudo; fresh = run nova; carry/boost mantenha). " +
+        "Use português brasileiro natural e informal, como um jogador " +
+        "brasileiro escreveria no chat.";
+
+    /// <summary>Prompt pt-BR anterior (sem as gírias) — sentinela de
+    /// migração: settings.json com esse valor exato recebe o novo padrão;
+    /// prompt customizado pelo usuário não é tocado.</summary>
+    public const string LegacyPtBrSystemPrompt =
+        "Você é um tradutor de chat do World of Warcraft. Traduza a mensagem " +
+        "de chat abaixo para português brasileiro (pt-BR), seja qual for o " +
+        "idioma original (inglês, espanhol, russo etc.). " +
+        "Responda SOMENTE com a tradução, sem explicações e sem aspas ao redor. " +
+        "Mantenha como estão as abreviações de grupo/comércio do WoW " +
         "(LFM, LF, WTS, WTB, pst, dps, tank, healer, gs, ilvl), nomes de " +
         "personagens, números, links de item |H...|h...|h, marcações de cor " +
         "|c...|r e placeholders. Use português brasileiro natural e informal, " +
@@ -100,9 +120,14 @@ public sealed class AppConfig
         "Traduza a mensagem de chat do World of Warcraft abaixo, escrita em " +
         "português brasileiro, para inglês natural, como um jogador de servidor " +
         "internacional escreveria. Mantenha as abreviações usuais do WoW " +
-        "(LFM, LF, WTS, WTB, pst, dps, tank, healer, gs, ilvl), nomes de " +
-        "personagens, números, links de item |H...|h...|h, marcações de cor " +
-        "|c...|r e placeholders exatamente como estão. Tom informal de chat. " +
+        "(LFM, LF, LF1M, WTS, WTB, WTT, pst, dps, tank, healer, gs, ilvl, " +
+        "ms/os, sr, hr, gdkp, pug), nomes de personagens, nomes de masmorras " +
+        "e raides (ICC, ToC, Ulduar, Naxx, VoA, RS), números, links de item " +
+        "|H...|h...|h (inclusive o nome dentro do link), marcações de cor " +
+        "|c...|r e placeholders exatamente como estão. Gírias brasileiras: " +
+        "valeu = thanks, galera = guys, masmorra = dungeon, guilda = guild, " +
+        "saque = loot, curandeiro = healer quando for a função. " +
+        "Tom informal de chat. " +
         "Responda SOMENTE com a tradução em inglês, sem explicações e sem aspas.";
 
     /// <summary>
@@ -126,6 +151,18 @@ public sealed class AppConfig
     /// 术语表变更由版本号机制自动失效本层；插件层需 /wt clearcache 手动清（ADR-003）。
     /// </summary>
     public bool CachePersist { get; set; } = true;
+
+    /// <summary>Fila do modelo: máximo de mensagens de baixa prioridade
+    /// (canais numerados/World e sem tag) esperando tradução. Acima disso,
+    /// a mensagem nova é mostrada no original em vez de enfileirar atrás de
+    /// um flood do World e chegar atrasada. Sussurro/grupo/guilda/raide e a
+    /// tradução de saída nunca são descartados por esta regra.</summary>
+    public int MaxQueuedLowPriority { get; set; } = 12;
+
+    /// <summary>R9: pular mensagens triviais (gg, lol, ty, só abreviações
+    /// tipo "LFM ICC 25", só link de item, só números) sem gastar o modelo;
+    /// elas aparecem no original, que já é compreensível.</summary>
+    public bool SkipTrivialMessages { get; set; } = true;
 
     // ---------- 术语表 ----------
 
@@ -199,15 +236,15 @@ public sealed class AppConfig
     [JsonIgnore]
     public static readonly (string RuleId, string WowName, string CnName, string CfgKey)[] ChannelCatalog =
     {
-        ("C1", "SAY",         "本地",      "ChannelSay"),
-        ("C2", "YELL",        "喊话",      "ChannelYell"),
-        ("C3", "WHISPER",     "密语",      "ChannelWhisper"),
-        ("C4", "PARTY",       "队伍",      "ChannelParty"),
-        ("C5", "GUILD",       "公会",      "ChannelGuild"),
-        ("C6", "RAID",        "团队",      "ChannelRaid"),
-        ("C7", "BATTLEGROUND","战场",      "ChannelBattleground"),
-        ("C8", "CHANNEL",     "其他自定义", "ChannelWorld"),
-        ("C0", "—",           "未标记",    "ChannelUntagged"),
+        ("C1", "SAY",         "Local",     "ChannelSay"),
+        ("C2", "YELL",        "Gritar",    "ChannelYell"),
+        ("C3", "WHISPER",     "Sussurrar", "ChannelWhisper"),
+        ("C4", "PARTY",       "Grupo",     "ChannelParty"),
+        ("C5", "GUILD",       "Guilda",    "ChannelGuild"),
+        ("C6", "RAID",        "Raide",     "ChannelRaid"),
+        ("C7", "BATTLEGROUND","Campo de Batalha", "ChannelBattleground"),
+        ("C8", "CHANNEL",     "Outros personalizados", "ChannelWorld"),
+        ("C0", "—",           "Sem tag",   "ChannelUntagged"),
     };
 
     // ---------- 自定义频道按编号归类（v46 驱动上报 CHANNEL:编号） ----------
@@ -264,8 +301,10 @@ public sealed class AppConfig
     [JsonIgnore]
     public static readonly (string Key, string Name, string Detail)[] RuleCatalog =
     {
-        ("RuleMangled", "R7 乱码兜底",
-         "最大连续段 4+ 个 '?' 判定为编码损坏文本（GS DLL 出入站把中文逐字转成 ? 的产物），翻译无意义，直接拦截。分散 3 连问号的真实聊天不误杀。"),
+        ("RuleMangled", "R7 texto corrompido",
+         "Sequência de 4+ '?' indica texto corrompido pela codificação da DLL; traduzir não faz sentido, então é bloqueado. '???' espalhado em chat de verdade não é barrado."),
+        ("SkipTrivialMessages", "R9 mensagens triviais",
+         "gg, lol, ty, só abreviações (LFM ICC 25), só link de item ou só números aparecem no original sem gastar o modelo."),
         ("RulePortuguesePresent", "R8 já em português",
          "Mensagem de entrada já em pt-BR (acentos + palavras comuns do português) não é traduzida, evitando pt→pt à toa."),
     };
@@ -294,7 +333,8 @@ public sealed class AppConfig
                     // Prompt padrão antigo (destino chinês) → padrão pt-BR;
                     // prompt customizado pelo usuário não é tocado.
                     if (cfg.SystemPrompt == LegacySystemPrompt ||
-                        cfg.SystemPrompt == LegacyChineseSystemPrompt)
+                        cfg.SystemPrompt == LegacyChineseSystemPrompt ||
+                        cfg.SystemPrompt == LegacyPtBrSystemPrompt)
                         cfg.SystemPrompt = DefaultSystemPrompt;
                     // Idioma de destino antigo (zh) → pt, na config e no
                     // provedor Google já salvo em settings.json.
@@ -378,7 +418,7 @@ public sealed class AppConfig
             {
                 var ep = new ProviderEntry
                 {
-                    Name = "OpenAI 兼容",
+                    Name = "OpenAI compatível",
                     Type = "openai",
                     Endpoint = Get("OpenAiEndpoint"),
                     ApiKey = Get("OpenAiApiKey"),

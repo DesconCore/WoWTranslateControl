@@ -22,6 +22,7 @@ public sealed class GlossaryStore
     private readonly List<GlossaryEntry> _entries = new();
     private int _nextId = 1;
     private long _version = 1;
+    private long _seedVersion;
     private readonly string _path;
 
     public GlossaryStore(string path) => _path = path;
@@ -99,7 +100,13 @@ public sealed class GlossaryStore
 
     // ---------- 持久化 ----------
 
-    private sealed record Dto(long Version, int NextId, List<GlossaryEntry> Entries);
+    private sealed class Dto
+    {
+        public long Version { get; set; } = 1;
+        public int NextId { get; set; } = 1;
+        public long SeedVersion { get; set; }
+        public List<GlossaryEntry> Entries { get; set; } = new();
+    }
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -129,7 +136,33 @@ public sealed class GlossaryStore
                     store._entries.AddRange(dto.Entries ?? new List<GlossaryEntry>());
                     store._version = Math.Max(1, dto.Version);
                     store._nextId = Math.Max(1, dto.NextId);
+                    store._seedVersion = dto.SeedVersion;
                     if (loadPath == seedPath) store.SaveNoLock();
+                }
+            }
+            // Mescla de seed novo: quem já tem glossary.json (o caso de quem
+            // atualiza o programa) recebe só os termos que ainda não tem,
+            // sem tocar edições nem ressuscitar termo apagado até o próximo
+            // bump de SeedVersion. Version sobe para invalidar o cache.
+            if (loadPath == path && File.Exists(seedPath))
+            {
+                var seed = JsonSerializer.Deserialize<Dto>(File.ReadAllText(seedPath));
+                if (seed != null && seed.SeedVersion > store._seedVersion)
+                {
+                    var have = new HashSet<string>(
+                        store._entries.Select(e => e.From),
+                        StringComparer.OrdinalIgnoreCase);
+                    var added = 0;
+                    foreach (var e in seed.Entries ?? new List<GlossaryEntry>())
+                    {
+                        if (have.Contains(e.From)) continue;
+                        store._entries.Add(new GlossaryEntry(store._nextId++, e.From, e.To));
+                        have.Add(e.From);
+                        added++;
+                    }
+                    store._seedVersion = seed.SeedVersion;
+                    if (added > 0) store._version++;
+                    store.SaveNoLock();
                 }
             }
         }
@@ -144,7 +177,13 @@ public sealed class GlossaryStore
     {
         try
         {
-            var dto = new Dto(_version, _nextId, new List<GlossaryEntry>(_entries));
+            var dto = new Dto
+            {
+                Version = _version,
+                NextId = _nextId,
+                SeedVersion = _seedVersion,
+                Entries = new List<GlossaryEntry>(_entries),
+            };
             var tmp = _path + ".tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(dto, JsonOpts), new UTF8Encoding(false));
             File.Move(tmp, _path, overwrite: true);
