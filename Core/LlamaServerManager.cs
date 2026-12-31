@@ -108,11 +108,24 @@ public sealed class LlamaServerManager : IDisposable
         return $"-m \"{model}\" " +
                $"-t {_cfg.Threads} " +
                $"-c {_cfg.ContextSize} " +
-               "-ngl 0 " +
+               $"-ngl {ResolveGpuLayers()} " +
+               "--parallel 1 " +
                "--host 127.0.0.1 " +
                $"--port {_cfg.UpstreamPort} " +
                "--no-webui " +
                "--flash-attn off";
+    }
+
+    /// <summary>Resolve -ngl: valor explícito do usuário manda; -1 (auto)
+    /// usa a GPU só quando o build CUDA está presente na pasta llama
+    /// (ggml-cuda.dll), senão fica em CPU para não quebrar quem baixou o
+    /// build CPU. Modelo 1.8B Q4 (~1,1GB) cabe inteiro numa GTX 1060 3GB
+    /// ao lado do WoW 3.3.5 e libera o processador pro jogo.</summary>
+    private int ResolveGpuLayers()
+    {
+        if (_cfg.GpuLayers >= 0) return _cfg.GpuLayers;
+        var cuda = Path.Combine(_cfg.LlamaDir, "ggml-cuda.dll");
+        return File.Exists(cuda) ? 99 : 0;
     }
 
     public bool Start()

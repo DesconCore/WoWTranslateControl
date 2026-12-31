@@ -226,6 +226,7 @@ public partial class MainWindow : Window
         TxtUpstreamPort.Text = _cfg.UpstreamPort.ToString();
         TxtListenPort.Text = _cfg.ListenPort.ToString();
         TxtMaxTokens.Text = _cfg.MaxTokensCeil.ToString();
+        TxtGpuLayers.Text = _cfg.GpuLayers.ToString();
 
         ChkAutoStart.IsChecked = _cfg.AutoStartLlama && _cfg.ProxyAutoStart;
         ChkOnlyChannel.IsChecked = _cfg.TrafficOnlyChannel;
@@ -300,6 +301,7 @@ public partial class MainWindow : Window
         if (!TryParseInt(TxtUpstreamPort.Text, 1, 65535, v => _cfg.UpstreamPort = v, "Porta upstream")) ok = false;
         if (!TryParseInt(TxtListenPort.Text, 1, 65535, v => _cfg.ListenPort = v, "Porta de escuta")) ok = false;
         if (!TryParseInt(TxtMaxTokens.Text, 16, 8192, v => _cfg.MaxTokensCeil = v, "Limite de tokens")) ok = false;
+        if (!TryParseInt(TxtGpuLayers.Text, -1, 999, v => _cfg.GpuLayers = v, "camadas GPU")) ok = false;
 
         return ok;
     }

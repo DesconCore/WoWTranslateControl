@@ -380,6 +380,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="Pasta llama"
@@ -415,6 +416,11 @@
                                 <TextBlock Grid.Row="6" Grid.Column="0" Text="Limite de tokens"
                                            Style="{StaticResource FieldLabel}" />
                                 <TextBox Grid.Row="6" Grid.Column="1" x:Name="TxtMaxTokens"
+                                         Margin="0,3" />
+
+                                <TextBlock Grid.Row="7" Grid.Column="0" Text="Camadas GPU -ngl (-1 auto)"
+                                           Style="{StaticResource FieldLabel}" />
+                                <TextBox Grid.Row="7" Grid.Column="1" x:Name="TxtGpuLayers"
                                          Margin="0,3" />
                             </Grid>
                             <TextBlock Style="{StaticResource Dim}" Margin="0,6,0,0"

@@ -20,11 +20,18 @@ public sealed class AppConfig
     /// <summary>推理线程数。默认 = 逻辑核心数的一半（夹取 1..16），适配通用机器；老配置显式值优先。</summary>
     public int Threads
     {
-        get => _threads > 0 ? _threads : Math.Clamp(Environment.ProcessorCount / 2, 1, 16);
+        get => _threads > 0 ? _threads : Math.Clamp(Environment.ProcessorCount / 4, 2, 4);
         set => _threads = value;
     }
 
-    public int ContextSize { get; set; } = 2048;
+    public int ContextSize { get; set; } = 1024;
+
+    /// <summary>Camadas do modelo na GPU (-ngl). -1 = automático: 99 (modelo
+    /// todo na VRAM) se o build CUDA estiver na pasta llama, 0 (só CPU) se
+    /// não estiver. 0 força CPU; valor positivo força aquele nº de camadas.
+    /// O padrão antigo era -ngl 0 fixo: mesmo com GPU NVIDIA e build CUDA,
+    /// a tradução rodava 100% no processador e derrubava o FPS do jogo.</summary>
+    public int GpuLayers { get; set; } = -1;
     public int UpstreamPort { get; set; } = 8081;
     public bool AutoStartLlama { get; set; } = true;
 
@@ -102,7 +109,7 @@ public sealed class AppConfig
     /// 单次请求的 token 上限。DLL 不发 max_tokens，不设上限时模型可能一直生成到耗尽上下文。
     /// 翻译结果通常很短，实测 128 足够，这里放宽到 256 留余量。
     /// </summary>
-    public int MaxTokensCeil { get; set; } = 256;
+    public int MaxTokensCeil { get; set; } = 128;
 
     /// <summary>转发到 llama-server 的超时（秒）。</summary>
     public int UpstreamTimeoutSec { get; set; } = 60;
@@ -291,6 +298,17 @@ public sealed class AppConfig
                         cfg.SystemPrompt = DefaultSystemPrompt;
                     // Idioma de destino antigo (zh) → pt, na config e no
                     // provedor Google já salvo em settings.json.
+                    // Preset leve (FPS): quem ainda está nos padrões antigos
+                    // exatos (threads = metade dos núcleos, contexto 2048,
+                    // tokens 256) cai pro preset novo; valor customizado
+                    // pelo usuário não é tocado.
+                    if (cfg.Threads == Math.Clamp(Environment.ProcessorCount / 2, 1, 16)
+                        && cfg.ContextSize == 2048 && cfg.MaxTokensCeil == 256)
+                    {
+                        cfg.Threads = Math.Clamp(Environment.ProcessorCount / 4, 2, 4);
+                        cfg.ContextSize = 1024;
+                        cfg.MaxTokensCeil = 128;
+                    }
                     if ((cfg.InTargetLang ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase))
                         cfg.InTargetLang = "pt";
                     foreach (var p in cfg.Providers.Where(p => p.Type == "google" &&
