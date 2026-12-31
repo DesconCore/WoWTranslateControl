@@ -7,8 +7,8 @@ Sem publicar; primeira compilação real é o Actions.
 - llama-server em prioridade BelowNormal e afinidade na metade superior
   dos núcleos lógicos (16 lógicos: núcleos 8–15; primeiros livres pro WoW).
 - `-b 256 -ub 128` (padrão 512): fatias menores, picos mais suaves.
-- `--no-mmap`: modelo na RAM, sem page fault no meio da tradução
-  (~1,1GB RAM; subida um pouco mais lenta).
+- Sem `--no-mmap`: o llama-server b13852 rejeita esse argumento
+  ("invalid argument", saída 1); removido, vale o carregamento padrão.
 - KV cache quantizado q8_0 disponível via `LlamaKvCacheQuant` no
   settings.json, desligado: exige flash-attn, arriscado em Pascal/GTX 1060.
 - World: fila 12 → 6 e debounce de 120ms pra coalescer repetição do flood.
@@ -18,7 +18,7 @@ Sem publicar; primeira compilação real é o Actions.
 
 ## Ajustes no settings.json (sem recompilar, após publicar)
 LlamaBelowNormalPriority, LlamaCpuAffinityUpperHalf, LlamaBatchSize,
-LlamaUBatchSize, LlamaNoMmap, LlamaKvCacheQuant, LowPriorityDebounceMs,
+LlamaUBatchSize, LlamaKvCacheQuant, LowPriorityDebounceMs,
 MaxQueuedLowPriority.
 
 ## Esperado (honesto)

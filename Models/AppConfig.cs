@@ -44,9 +44,11 @@ public sealed class AppConfig
     /// curto; fatias menores suavizam picos de GPU/CPU por mensagem.</summary>
     public int LlamaBatchSize { get; set; } = 256;
     public int LlamaUBatchSize { get; set; } = 128;
-    /// <summary>Carrega o modelo na RAM em vez de mmap: evita page fault
-    /// no meio da tradução. Custa ~1,1GB de RAM e subida um pouco lenta.</summary>
-    public bool LlamaNoMmap { get; set; } = true;
+    /// <summary>Obsoleto, ignorado: o llama-server b13852 rejeita
+    /// --no-mmap ("invalid argument", saída 1), então o argumento não é
+    /// mais enviado. A propriedade fica só pra settings.json antigos
+    /// continuarem carregando sem erro.</summary>
+    public bool LlamaNoMmap { get; set; } = false;
     /// <summary>Quantização do KV cache (q8_0). Desligado por padrão:
     /// cache V quantizado exige flash-attn, arriscado/lento em Pascal
     /// (GTX 1060). Ligar só testando.</summary>

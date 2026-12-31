@@ -112,7 +112,9 @@ public sealed class LlamaServerManager : IDisposable
                "--parallel 1 " +
                $"-b {Math.Clamp(_cfg.LlamaBatchSize, 32, 4096)} " +
                $"-ub {Math.Clamp(_cfg.LlamaUBatchSize, 32, 4096)} " +
-               (_cfg.LlamaNoMmap ? "--no-mmap " : "") +
+               // Sem --no-mmap: o llama-server b13852 rejeita esse
+               // argumento ("invalid argument") e sai com código 1.
+               // O carregamento padrão (mmap) é o comportamento seguro.
                (_cfg.LlamaKvCacheQuant
                    ? "--cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on "
                    : "--flash-attn off ") +
