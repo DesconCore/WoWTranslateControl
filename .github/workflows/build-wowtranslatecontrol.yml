@@ -162,7 +162,6 @@ jobs:
             }
           }
           # Ship the tutorial next to the exe, like the upstream zip.
-          if (Test-Path "使用教程.txt") { Copy-Item "使用教程.txt" "publish\" }
 
       - name: Package zip
         id: package
