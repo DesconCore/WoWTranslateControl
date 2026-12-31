@@ -177,7 +177,7 @@ public sealed class AppConfig
         "Tom informal de chat. " +
         "Responda SOMENTE com a tradução em inglês, em uma única linha, sem " +
         "explicações, sem aspas e SEM nenhum prefixo: nunca comece com " +
-        "\"Here is the translation\" ou \"Translation:\"."
+        "\"Here is the translation\" ou \"Translation:\".";
 
     /// <summary>
     /// 单次请求的 token 上限。DLL 不发 max_tokens，不设上限时模型可能一直生成到耗尽上下文。
