@@ -103,8 +103,10 @@ jobs:
 
       # Single-file, self-contained win-x64 exe (matches the upstream
       # release: .NET runtime embedded, no install needed). The csproj
-      # copies assets\direct-dll{,-x64}, the pt-BR glossary seed, the
-      # icon and the changelog next to the exe in the publish folder.
+      # copies the pt-BR glossary seed, the icon and the changelog
+      # next to the exe; assets\direct-dll{,-x64} are copied into the
+      # publish folder explicitly below because dotnet publish does
+      # not carry those None items over.
       - name: Publish console (single-file, self-contained)
         shell: pwsh
         env:
@@ -124,6 +126,40 @@ jobs:
           if (-not (Test-Path "publish\WoWTranslateControl.exe")) {
             Write-Error "publish\WoWTranslateControl.exe missing."
             exit 1
+          }
+          # Direct DLL assets must sit next to the exe in
+          # assets\direct-dll{,-x64} (DllSwitcher probes
+          # AppContext.BaseDirectory\assets\direct-dll). dotnet publish
+          # does NOT copy the csproj None items for these folders into
+          # the publish output, so copy the whole folders explicitly
+          # (DLLs built above plus WoWTranslateDirect.json from the
+          # repo) and fail the build if anything is missing or has
+          # the wrong PE architecture.
+          foreach ($pair in @(
+            @{ Src = "assets\direct-dll";     Dst = "publish\assets\direct-dll";     Machine = 0x014c },
+            @{ Src = "assets\direct-dll-x64"; Dst = "publish\assets\direct-dll-x64"; Machine = 0x8664 }
+          )) {
+            if (-not (Test-Path $pair.Src)) {
+              Write-Error "$($pair.Src) missing before packaging."
+              exit 1
+            }
+            New-Item -ItemType Directory -Force $pair.Dst | Out-Null
+            Copy-Item "$($pair.Src)\*" $pair.Dst -Recurse -Force
+            foreach ($dll in @("dinput8.dll", "WoWTranslateDirect.dll")) {
+              $path = Join-Path $pair.Dst $dll
+              if (-not (Test-Path $path) -or (Get-Item $path).Length -eq 0) {
+                Write-Error "$path missing or empty in package."
+                exit 1
+              }
+              $bytes = [IO.File]::ReadAllBytes((Resolve-Path $path))
+              $peOffset = [BitConverter]::ToInt32($bytes, 0x3c)
+              $machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
+              if ($machine -ne $pair.Machine) {
+                Write-Error ("{0} has PE machine 0x{1:X4}, expected 0x{2:X4}." -f $path, $machine, $pair.Machine)
+                exit 1
+              }
+              Write-Host "Packaged $path ($((Get-Item $path).Length) bytes, machine 0x$($machine.ToString('X4')))"
+            }
           }
           # Ship the tutorial next to the exe, like the upstream zip.
           if (Test-Path "使用教程.txt") { Copy-Item "使用教程.txt" "publish\" }
