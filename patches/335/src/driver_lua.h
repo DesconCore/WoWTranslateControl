@@ -649,7 +649,8 @@ local bannerPrints = 0
 local bannerFrame = CreateFrame("Frame")
 bannerFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 local function BannerPrint()
-  if bannerPrints >= 2 then return end
+  if bannerPrints >= 1 or WTC_BANNER_SHOWN then return end
+  WTC_BANNER_SHOWN = true
   bannerPrints = bannerPrints + 1
   if DEFAULT_CHAT_FRAME then
     DEFAULT_CHAT_FRAME:AddMessage("|cFF00CCFF[WTC]|r WoWTranslateDirect 3.2.1 by ijnokmsc (driver v49, mode=" ..
@@ -669,14 +670,14 @@ do
   local acc = 0
   bannerFrame:SetScript("OnUpdate", function(self, el)
     acc = acc + el
-    if bannerPrints >= 2 then
+    if bannerPrints >= 1 then
       self:SetScript("OnUpdate", nil)
       return
     end
     if pewFired and acc >= 1 and bannerPrints == 0 then
       BannerPrint()
     end
-    if acc >= 12 then
+    if acc >= 12 and bannerPrints == 0 then
       BannerPrint()
       self:SetScript("OnUpdate", nil)
     end
