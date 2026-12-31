@@ -48,12 +48,18 @@ jobs:
             Write-Error "Tag $tag already exists; refusing to reuse it."
             exit 1
           }
+          # A free tag has no Release yet, so this probe is EXPECTED to
+          # exit 1. Reset $LASTEXITCODE and exit 0 explicitly: the
+          # runner's pwsh wrapper otherwise propagates that 1 and
+          # fails the step even though validation passed.
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             Write-Error "Release $tag already exists; refusing to overwrite it."
             exit 1
           }
+          $global:LASTEXITCODE = 0
           Write-Host "Tag $tag is free; a Release will be created."
+          exit 0
 
       # Console is net8.0-windows (WPF + WinForms) per WoWTranslateControl.csproj.
       # net8.0 (LTS) so Visual Studio 2022 can open/build it locally;
@@ -172,6 +178,8 @@ jobs:
             }
           }
           # Ship the tutorial next to the exe, like the upstream zip.
+          $global:LASTEXITCODE = 0
+          exit 0
 
       - name: Package zip
         id: package
@@ -188,6 +196,8 @@ jobs:
           Compress-Archive -Path "publish\*" -DestinationPath $name -Force
           "zip=$name" >> $env:GITHUB_OUTPUT
           Get-Item $name | Select-Object Name, Length
+          $global:LASTEXITCODE = 0
+          exit 0
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
