@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using WoWTranslateControl.Core.Providers;
 using WoWTranslateControl.Models;
 
 namespace WoWTranslateControl;
@@ -44,20 +45,50 @@ public partial class ProviderWindow : Window
         TxtEditingName.Text = p?.Name ?? "(nenhum selecionado)";
         if (p == null)
         {
-            TxtName.Text = TxtEndpoint.Text = TxtApiKey.Text = TxtModel.Text = "";
+            TxtName.Text = TxtEndpoint.Text = TxtApiKey.Text = TxtModel.Text = TxtDeepLKey.Text = "";
+            UpdateFormVisibility();
             return;
         }
         TxtName.Text = p.Name;
         TxtEndpoint.Text = p.Endpoint;
         TxtApiKey.Text = p.ApiKey;
         TxtModel.Text = p.Model;
+        TxtDeepLKey.Text = p.Type == "deepl" ? p.ApiKey : "";
+        TxtDeepLTest.Text = "";
         UpdateFormVisibility();
     }
 
     private void UpdateFormVisibility()
     {
-        TxtType.Text = "Compatível com OpenAI";
-        PnlOpenAi.Visibility = Visibility.Visible;
+        var isDeepL = Selected?.Type == "deepl";
+        TxtType.Text = isDeepL ? "DeepL (API oficial)" : "Compatível com OpenAI";
+        PnlOpenAi.Visibility = isDeepL ? Visibility.Collapsed : Visibility.Visible;
+        PnlDeepL.Visibility = isDeepL ? Visibility.Visible : Visibility.Collapsed;
+        TxtDeepLPlan.Text = isDeepL ? DeepLProvider.PlanLabel(TxtDeepLKey.Text) : "";
+    }
+
+    private void BtnAddDeepL_Click(object sender, RoutedEventArgs e)
+    {
+        var entry = new ProviderEntry { Name = "DeepL", Type = "deepl" };
+        _cfg.Providers.Add(entry);
+        Saved = true;
+        ReloadList();
+        LstProviders.SelectedItem = entry;
+        TxtDeepLKey.Focus();
+        TxtHint.Text = "DeepL adicionado; cole sua chave de API e clique em \u201cSalvar alterações\u201d";
+    }
+
+    private async void BtnTestDeepL_Click(object sender, RoutedEventArgs e)
+    {
+        BtnTestDeepL.IsEnabled = false;
+        TxtDeepLTest.Text = "Testando a chave no DeepL…";
+        try
+        {
+            TxtDeepLTest.Text = await DeepLProvider.TestKeyAsync(
+                TxtDeepLKey.Text, _cfg.UpstreamTimeoutSec);
+            TxtDeepLPlan.Text = DeepLProvider.PlanLabel(TxtDeepLKey.Text);
+        }
+        finally { BtnTestDeepL.IsEnabled = true; }
     }
 
     private void BtnAdd_Click(object sender, RoutedEventArgs e)
@@ -108,9 +139,20 @@ public partial class ProviderWindow : Window
             return;
         }
         p.Name = name;
-        p.Endpoint = TxtEndpoint.Text.Trim();
-        p.ApiKey = TxtApiKey.Text.Trim();
-        p.Model = TxtModel.Text.Trim();
+        if (p.Type == "deepl")
+        {
+            p.ApiKey = TxtDeepLKey.Text.Trim();
+            p.Endpoint = ""; // endpoint automático pela chave (:fx = Free)
+            p.Model = "";
+            if (p.ApiKey.Length == 0)
+                TxtHint.Text = "Salvo sem chave: o DeepL não traduz até colar a chave (llama local assume)";
+        }
+        else
+        {
+            p.Endpoint = TxtEndpoint.Text.Trim();
+            p.ApiKey = TxtApiKey.Text.Trim();
+            p.Model = TxtModel.Text.Trim();
+        }
         Saved = true;
         ReloadList();
         LstProviders.SelectedItem = p;

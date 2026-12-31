@@ -13,22 +13,26 @@ public sealed class ProviderEntry
     /// <summary>显示名（服务控制下拉列表里展示）。</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>Sempre "openai" (único tipo remoto); campo mantido para settings.json antigo carregar.</summary>
+    /// <summary>"openai" (compatível com OpenAI) ou "deepl" (API oficial do DeepL).</summary>
     public string Type { get; set; } = "openai";
 
-    /// <summary>OpenAI 兼容端点完整 URL（含 /v1/chat/completions）。仅 Type=openai。</summary>
+    /// <summary>OpenAI 兼容端点完整 URL（含 /v1/chat/completions）。仅 Type=openai; DeepL detecta o endpoint pela chave.</summary>
     public string Endpoint { get; set; } = "";
 
-    /// <summary>API 密钥（明文本机保存，随 settings.json）。仅 Type=openai。</summary>
+    /// <summary>API 密钥（明文本机保存，随 settings.json）。OpenAI e DeepL.</summary>
     public string ApiKey { get; set; } = "";
 
     /// <summary>模型名。仅 Type=openai。</summary>
     public string Model { get; set; } = "";
 
     /// <summary>类型显示名（列表/下拉用）。</summary>
-    public string TypeLabel => "Compatível com OpenAI";
+    public string TypeLabel => Type == "deepl" ? "DeepL (API oficial)" : "Compatível com OpenAI";
 
-    /// <summary>Resumo na lista (diálogo de gerenciamento): nome do modelo.</summary>
-    public string Summary => Model;
+    /// <summary>Resumo na lista (diálogo de gerenciamento).</summary>
+    public string Summary => Type == "deepl"
+        ? (string.IsNullOrWhiteSpace(ApiKey) ? "sem chave de API"
+           : ApiKey.TrimEnd().EndsWith(":fx", System.StringComparison.OrdinalIgnoreCase)
+               ? "plano Free (api-free.deepl.com)" : "plano Pro (api.deepl.com)")
+        : Model;
 
 }

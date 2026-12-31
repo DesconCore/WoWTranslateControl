@@ -21,10 +21,12 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
-                <TextBlock Text="Adicione aqui seu serviço de tradução compatível com OpenAI (o llama local já vem incluso):"
+                <TextBlock Text="Adicione aqui seu serviço de tradução (o llama local já vem incluso):"
                            VerticalAlignment="Center" />
-                <Button x:Name="BtnAdd" Content="Adicionar serviço compatível com OpenAI…" Margin="10,0,0,0"
+                <Button x:Name="BtnAdd" Content="Adicionar compatível com OpenAI…" Margin="10,0,0,0"
                         Padding="8,3" Click="BtnAdd_Click" />
+                <Button x:Name="BtnAddDeepL" Content="Adicionar DeepL…" Margin="6,0,0,0"
+                        Padding="8,3" Click="BtnAddDeepL_Click" />
                 <Button x:Name="BtnDelete" Content="Excluir selecionado" Margin="6,0,0,0"
                         Padding="8,3" Click="BtnDelete_Click" />
             </StackPanel>
@@ -89,6 +91,20 @@
                             <TextBox x:Name="TxtModel" Width="240" Margin="0,2" HorizontalAlignment="Left" />
                         </StackPanel>
                     </StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="PnlDeepL" Margin="0,8,0,0" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap"
+                               Text="DeepL pela API oficial, com a sua chave (crie em deepl.com/pro-api). Chave terminando em :fx é do plano Free e usa api-free.deepl.com; as outras usam api.deepl.com (Pro). Sem chave, o DeepL não traduz e o llama local assume como reserva." />
+                    <TextBlock Text="Chave de API do DeepL (salva em texto puro neste PC):" Style="{StaticResource Dim}" Margin="0,6,0,0" />
+                    <TextBox x:Name="TxtDeepLKey" Margin="0,2" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button x:Name="BtnTestDeepL" Content="Testar chave DeepL" Padding="10,3"
+                                Click="BtnTestDeepL_Click" />
+                        <TextBlock x:Name="TxtDeepLPlan" VerticalAlignment="Center" Margin="10,0,0,0"
+                                   Foreground="#FF7FB2E5" Text="" />
+                    </StackPanel>
+                    <TextBlock x:Name="TxtDeepLTest" Style="{StaticResource Dim}" TextWrapping="Wrap"
+                               Margin="0,6,0,0" Text="" />
                 </StackPanel>
                 <Button x:Name="BtnSaveEntry" Content="Salvar alterações" Style="{StaticResource PrimaryBtn}"
                         Margin="0,10,0,0" Padding="14,4" HorizontalAlignment="Left"

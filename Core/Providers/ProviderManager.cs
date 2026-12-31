@@ -10,9 +10,11 @@ namespace WoWTranslateControl.Core.Providers;
 
 /// <summary>
 /// Provider 管理器（v50 添加模式）：ActiveProviderId 指向唯一生效服务。
-///   "local" → 本地 llama；其余 → Providers 列表对应条目（openai 兼容 / 谷歌免费）。
+///   "local" → 本地 llama；其余 → Providers 列表对应条目
+///   （openai 兼容 / DeepL API oficial）。
 /// 服务不存在（如条目被删）时回落本地 llama 并记日志。
-/// 失败时返回 Ok=false，代理据此回显原文（不吞聊天）。
+/// DeepL 失败（sem chave, cota, rede）时 tenta o llama local como
+/// fallback; se ele também falhar, Ok=false e o代理回显原文。
 /// </summary>
 public sealed class ProviderManager
 {
@@ -22,6 +24,7 @@ public sealed class ProviderManager
     private readonly AppConfig _cfg;
     private readonly LlamaCppUpstreamProvider _llama;
     private readonly Dictionary<string, OpenAiCompatProvider> _openai = new();
+    private readonly Dictionary<string, DeepLProvider> _deepl = new();
 
     public event Action<string>? OnLog;
 
@@ -51,6 +54,7 @@ public sealed class ProviderManager
     /// <summary>当前服务的 Provider 类型 Id（诊断/测试输出用）。</summary>
     public string PrimaryId =>
         NeedsLlama ? LlamaCppUpstreamProvider.ProviderId
+        : ActiveEntry!.Type == "deepl" ? DeepLProvider.ProviderId
         : OpenAiCompatProvider.ProviderId;
 
     public async Task<ProviderReply> TranslateAsync(TranslationContext ctx, CancellationToken ct)
@@ -61,6 +65,24 @@ public sealed class ProviderManager
             if (_cfg.ActiveProviderId != LocalId)
                 OnLog?.Invoke($"O serviço configurado {_cfg.ActiveProviderId} não existe (pode ter sido excluído); voltando ao llama local");
             return await _llama.TranslateAsync(ctx, ct).ConfigureAwait(false);
+        }
+
+        if (entry.Type == "deepl")
+        {
+            if (!_deepl.TryGetValue(entry.Id, out var deepl))
+                _deepl[entry.Id] = deepl = new DeepLProvider(_cfg, entry);
+
+            var dreply = await deepl.TranslateAsync(ctx, ct).ConfigureAwait(false);
+            if (dreply.Ok) return dreply;
+
+            // Fallback local: DeepL sem chave/cota/rede não pode travar o
+            // chat. Se o llama-server estiver ligado, ele traduz; se não
+            // estiver, devolve a falha do DeepL e o代理 mostra o original.
+            OnLog?.Invoke($"DeepL falhou ({dreply.Error}); tentando o llama local");
+            var fallback = await _llama.TranslateAsync(ctx, ct).ConfigureAwait(false);
+            if (fallback.Ok) return fallback;
+            OnLog?.Invoke("llama local também não respondeu (ligue o llama-server para ter fallback)");
+            return dreply;
         }
 
         if (!_openai.TryGetValue(entry.Id, out var provider))
