@@ -31,11 +31,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>assets\glossary-ptbr.json</Link>
     </None>
-    <!-- 更新日志随发布自动输出（发版前先更新本文件） -->
-    <None Include="更新日志.txt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <Link>更新日志.txt</Link>
-    </None>
     <!-- Track B Direct DLL 资产随构建/发布自动输出到输出目录 assets\direct-dll（DllSwitcher 按 BaseDirectory 探测）；
          x64 客户端资产输出到 assets\direct-dll-x64（3.3.0 起 DllSwitcher 按客户端架构自动选择） -->
     <None Include="assets\direct-dll\**\*">
