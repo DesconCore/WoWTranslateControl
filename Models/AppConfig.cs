@@ -32,6 +32,28 @@ public sealed class AppConfig
     /// O padrão antigo era -ngl 0 fixo: mesmo com GPU NVIDIA e build CUDA,
     /// a tradução rodava 100% no processador e derrubava o FPS do jogo.</summary>
     public int GpuLayers { get; set; } = -1;
+
+    // ---------- FPS v2: processo do llama-server ----------
+    /// <summary>Prioridade BelowNormal: o jogo sempre ganha a CPU quando
+    /// disputa; a tradução atrasa milissegundos em vez de derrubar frame.</summary>
+    public bool LlamaBelowNormalPriority { get; set; } = true;
+    /// <summary>Amarra o llama-server na metade superior dos núcleos
+    /// lógicos, deixando os primeiros livres pra thread principal do WoW.</summary>
+    public bool LlamaCpuAffinityUpperHalf { get; set; } = true;
+    /// <summary>Batch/ubatch menores que o padrão 512: prompt de chat é
+    /// curto; fatias menores suavizam picos de GPU/CPU por mensagem.</summary>
+    public int LlamaBatchSize { get; set; } = 256;
+    public int LlamaUBatchSize { get; set; } = 128;
+    /// <summary>Carrega o modelo na RAM em vez de mmap: evita page fault
+    /// no meio da tradução. Custa ~1,1GB de RAM e subida um pouco lenta.</summary>
+    public bool LlamaNoMmap { get; set; } = true;
+    /// <summary>Quantização do KV cache (q8_0). Desligado por padrão:
+    /// cache V quantizado exige flash-attn, arriscado/lento em Pascal
+    /// (GTX 1060). Ligar só testando.</summary>
+    public bool LlamaKvCacheQuant { get; set; } = false;
+    /// <summary>Espera curta antes de traduzir canal de baixa prioridade
+    /// (World), pra frases repetidas do flood coalescerem numa só chamada.</summary>
+    public int LowPriorityDebounceMs { get; set; } = 120;
     public int UpstreamPort { get; set; } = 8081;
     public bool AutoStartLlama { get; set; } = true;
 
@@ -157,7 +179,7 @@ public sealed class AppConfig
     /// a mensagem nova é mostrada no original em vez de enfileirar atrás de
     /// um flood do World e chegar atrasada. Sussurro/grupo/guilda/raide e a
     /// tradução de saída nunca são descartados por esta regra.</summary>
-    public int MaxQueuedLowPriority { get; set; } = 12;
+    public int MaxQueuedLowPriority { get; set; } = 6;
 
     /// <summary>R9: pular mensagens triviais (gg, lol, ty, só abreviações
     /// tipo "LFM ICC 25", só link de item, só números) sem gastar o modelo;
@@ -349,6 +371,10 @@ public sealed class AppConfig
                         cfg.ContextSize = 1024;
                         cfg.MaxTokensCeil = 128;
                     }
+                    // FPS v2: fila do World mais curta (12 era o padrão da
+                    // rodada anterior; customizado diferente é preservado).
+                    if (cfg.MaxQueuedLowPriority == 12)
+                        cfg.MaxQueuedLowPriority = 6;
                     if ((cfg.InTargetLang ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase))
                         cfg.InTargetLang = "pt";
                     foreach (var p in cfg.Providers.Where(p => p.Type == "google" &&

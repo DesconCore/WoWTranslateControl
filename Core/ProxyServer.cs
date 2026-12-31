@@ -551,6 +551,11 @@ public sealed class ProxyServer : IDisposable
     {
         try
         {
+            // Debounce só do World: segura 120ms pra repetição do flood
+            // entrar na coalescência em vez de gastar o modelo de novo.
+            if (PriorityOf(ctx) >= 2 && _cfg.LowPriorityDebounceMs > 0)
+                await Task.Delay(Math.Clamp(_cfg.LowPriorityDebounceMs, 0, 1000), ct)
+                    .ConfigureAwait(false);
             if (!await AcquireModelAsync(PriorityOf(ctx), ct).ConfigureAwait(false))
                 return (new ProviderReply(false, "", ctx.OriginalText,
                     "fila de tradução cheia"), true);

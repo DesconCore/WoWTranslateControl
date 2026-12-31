@@ -110,10 +110,15 @@ public sealed class LlamaServerManager : IDisposable
                $"-c {_cfg.ContextSize} " +
                $"-ngl {ResolveGpuLayers()} " +
                "--parallel 1 " +
+               $"-b {Math.Clamp(_cfg.LlamaBatchSize, 32, 4096)} " +
+               $"-ub {Math.Clamp(_cfg.LlamaUBatchSize, 32, 4096)} " +
+               (_cfg.LlamaNoMmap ? "--no-mmap " : "") +
+               (_cfg.LlamaKvCacheQuant
+                   ? "--cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on "
+                   : "--flash-attn off ") +
                "--host 127.0.0.1 " +
                $"--port {_cfg.UpstreamPort} " +
-               "--no-webui " +
-               "--flash-attn off";
+               "--no-webui";
     }
 
     /// <summary>Resolve -ngl: valor explícito do usuário manda; -1 (auto)
@@ -198,6 +203,7 @@ public sealed class LlamaServerManager : IDisposable
                 };
 
                 _proc.Start();
+                ApplyProcessTuning();
                 _proc.BeginOutputReadLine();
                 _proc.BeginErrorReadLine();
 
@@ -280,6 +286,33 @@ public sealed class LlamaServerManager : IDisposable
         var limit = _cfg.LlamaMemLimitMB;
         Task.Run(() => Restart(
             $"内存超限 {mb:N0} MB > 阈值 {limit} MB，持续 {MemOverSecondsToRestart} 秒"));
+    }
+
+    /// <summary>FPS v2: prioridade abaixo do normal + afinidade na metade
+    /// superior dos núcleos lógicos. Falha aqui nunca impede a tradução.</summary>
+    private void ApplyProcessTuning()
+    {
+        if (_proc == null) return;
+        try
+        {
+            if (_cfg.LlamaBelowNormalPriority)
+                _proc.PriorityClass = ProcessPriorityClass.BelowNormal;
+            var cores = Environment.ProcessorCount;
+            if (_cfg.LlamaCpuAffinityUpperHalf && cores >= 8 && cores <= 64)
+            {
+                long mask = 0;
+                for (var i = cores / 2; i < cores; i++) mask |= 1L << i;
+                _proc.ProcessorAffinity = (IntPtr)mask;
+            }
+            OnLog?.Invoke("llama-server em prioridade baixa" +
+                (_cfg.LlamaCpuAffinityUpperHalf && cores >= 8
+                    ? $", núcleos {cores / 2}–{cores - 1} (primeiros livres pro jogo)"
+                    : ""));
+        }
+        catch (Exception ex)
+        {
+            OnLog?.Invoke($"ajuste de prioridade/afinidade falhou (sem efeito): {ex.Message}");
+        }
     }
 
     private int SafeExitCode()

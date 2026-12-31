@@ -45,7 +45,7 @@ public static class ModelAdvisor
             5_780_000_000, "Index-Translate 9B, dedicado a tradução (~5,4GB, arquitetura Qwen3.5 da Bilibili, GPU recomendada)"),
         new("qwen2.5-1.5b-instruct-q4_k_m.gguf",
             $"{HuggingFace}/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
-            1_100_000_000, "Qwen2.5 1.5B geral (~1,1GB, alternativa)"),
+            1_100_000_000, "Qwen2.5 1.5B geral (~1,1GB, alternativa mais leve/rápida pra FPS, qualidade um pouco menor)"),
         new("qwen2.5-3b-instruct-q4_k_m.gguf",
             $"{HuggingFace}/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
             2_200_000_000, "Qwen2.5 3B geral (~2,2GB, alternativa)"),
@@ -64,7 +64,7 @@ public static class ModelAdvisor
                 Models[1]);
         if (gpu.IsNvidia && gpu.VramMb >= 3000)
             return new Recommendation(
-                $"NVIDIA {gpu.Name} detectada ({gpu.VramMb}MB de VRAM) — recomendado: llama.cpp CUDA + modelo Hy-MT2 1.8B",
+                $"NVIDIA {gpu.Name} detectada ({gpu.VramMb}MB de VRAM) — recomendado: llama.cpp CUDA + modelo Hy-MT2 1.8B (se o FPS engasgar em cidade/raid, baixe -ngl pra 16–24 ou use o Qwen2.5 1.5B)",
                 "bin-win-cuda", "cudart",
                 Models[0]);
         return new Recommendation(
