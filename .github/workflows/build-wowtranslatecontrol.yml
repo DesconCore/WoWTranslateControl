@@ -122,9 +122,17 @@ jobs:
             "-p:IncludeNativeLibrariesForSelfExtract=true",
             "-p:DebugType=None", "-o", "publish"
           )
-          if ($tag -ne "") { $args += "-p:Version=$($tag.TrimStart('v'))" }
+          if ($tag -ne "") { $args += "-p:Version=$($tag.TrimStart('v'))"; $args += "-p:WoWTranslateVersion=$($tag.TrimStart('v'))" }
           dotnet @args
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($tag -ne "") {
+            $fileVersion = (Get-Item "publish\WoWTranslateControl.exe").VersionInfo.FileVersion
+            if ($fileVersion -ne "$($tag.TrimStart('v')).0") {
+              Write-Error "Exe version $fileVersion does not match tag $tag."
+              exit 1
+            }
+            Write-Host "Exe version verified: $fileVersion"
+          }
           if (-not (Test-Path "publish\WoWTranslateControl.exe")) {
             Write-Error "publish\WoWTranslateControl.exe missing."
             exit 1
