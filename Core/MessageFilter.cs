@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using WoWTranslateControl.Models;
 
@@ -15,15 +16,126 @@ public sealed record FilterDecision(bool Filtered, string RuleId, string RuleNam
 public static class MessageFilter
 {
     private static readonly Regex ReMarkupH = new(@"\|H[^|]*\|h", RegexOptions.Compiled);
-    // ---- R7 乱码兜底：GS DLL 出入站把中文逐字转成 '?'（宽字符→ANSI），连续 5+ 个 ? 即损坏文本 ----
+    // ---- R7 乱码兜底：DLL 编码损坏把非 ASCII 逐字转成 '?'，连续 4+ 个 ? 即损坏文本 ----
     private static readonly Regex ReMangled = new(@"\?{4,}", RegexOptions.Compiled);
     private static readonly Regex ReMarkupT = new(@"\|T[^|]*\|t", RegexOptions.Compiled);
     private static readonly Regex ReMarkupColor = new(@"\|c[0-9a-fA-F]{8}|\|r|\|h", RegexOptions.Compiled);
     private static readonly Regex ReUrl = new(@"https?://\S+", RegexOptions.Compiled);
+    // CJK só é usado na checagem de qualidade da saída (modelo devolveu chinês
+    // numa tradução pt→en; a regra R8 de entrada é sobre português, não CJK.
     private static readonly Regex ReCjk = new(@"[\u4e00-\u9fff]", RegexOptions.Compiled);
+    private static readonly Regex RePlaceholder = new(@"⟦[GP]\d+⟧", RegexOptions.Compiled);
+    private static readonly Regex ReWord = new(@"[\p{L}']+", RegexOptions.Compiled);
+
+    // ---- R8 / qualidade de saída: detecção de português (pt-BR) ----
+    // Acentos fortes: ã/õ/ç praticamente só existem em português.
+    // Acentos comuns: áàâéêíóôú também aparecem em espanhol/francês, valem menos.
+    private const string StrongPtAccents = "ãõç";
+    private const string CommonAccents = "áàâéêíóôú";
+
+    // Palavras comuns e distintivas do português. Ficam FORA, de propósito:
+    //  - ambíguas com inglês: a, no, do, me, as, um, ai;
+    //  - iguais em espanhol (mensagem em espanhol DEVE ser traduzida p/ pt-BR):
+    //    grupo, para, porque, ajuda, gente, favor, antes, sempre, nunca,
+    //    vamos, tanque, dos, todo/toda, cada, sobre, entre, hora, semana.
+    private static readonly HashSet<string> PtWords = new(StringComparer.Ordinal)
+    {
+        "você", "voce", "obrigado", "obrigada", "não", "nao", "então", "entao",
+        "alguém", "alguem", "amanhã", "amanha", "missão", "missao", "guilda",
+        "preciso", "precisa", "precisamos", "procurando", "procuro", "quero",
+        "quer", "quem", "onde", "quando", "também", "tambem", "sim", "já",
+        "isso", "esse", "essa", "esses", "essas", "agora", "hoje", "ontem",
+        "qualquer", "quanto", "quantos", "muito", "pouco", "mais", "depois",
+        "comigo", "com", "sem", "uma", "uns", "umas", "pelo", "pela", "pelos",
+        "pelas", "das", "mas", "vem", "vou", "vai", "tem", "têm", "foi",
+        "fazer", "jogar", "jogando", "curandeiro", "masmorra", "saque",
+        "consegue", "posso", "pode", "valeu", "beleza", "galera", "pessoal",
+        "ninguém", "ninguem", "tudo", "bem", "bom", "boa", "noite", "estou",
+        "estão", "estao", "são", "sao", "ter", "chegar", "sair", "ficar",
+        "falar", "dizer", "achar", "coisa", "vezes", "mesmo", "mesma", "outro",
+        "outra", "algum", "alguma", "nenhum", "nenhuma", "até", "ate", "perto",
+        "longe", "fora", "cima", "baixo", "atrás", "atras", "sozinho",
+        "sozinha", "pronto", "pronta", "certo", "errado", "forte", "fraco",
+        "pequeno", "novo", "nova", "velho", "primeiro", "melhor", "pior",
+        "maior", "cheio", "vazio", "livre",
+    };
+
+    // Palavras que sozinhas já denunciam português (não existem em EN/ES).
+    private static readonly HashSet<string> StrongPtWords = new(StringComparer.Ordinal)
+    {
+        "você", "voce", "obrigado", "obrigada", "não", "nao", "então", "entao",
+        "alguém", "alguem", "amanhã", "amanha", "missão", "missao", "guilda",
+        "ninguém", "ninguem", "masmorra", "curandeiro",
+    };
+
+    /// <summary>
+    /// O texto (já sem marcações do WoW) parece português? Conta palavras
+    /// portuguesas distintas e acentos. Critério (minWords = limiar do R8):
+    /// palavra forte sozinha, OU ≥ minWords palavras PT, OU ≥1 palavra PT com
+    /// acento forte (ã/õ/ç), OU ≥1 palavra PT com ≥2 acentos comuns.
+    /// Inglês normal ("LFM ICC 25 need tank, pst", "don't", "can't") não tem
+    /// nenhuma dessas palavras/acentos e nunca é barrado aqui.
+    /// </summary>
+    public static bool LooksPortuguese(string plain, int minWords, out string detail)
+    {
+        var words = new HashSet<string>(StringComparer.Ordinal);
+        var strongWord = false;
+        foreach (Match m in ReWord.Matches(plain ?? string.Empty))
+        {
+            var w = m.Value.Trim('\'').ToLowerInvariant();
+            if (w.Length < 2) continue;
+            if (PtWords.Contains(w)) words.Add(w);
+            if (StrongPtWords.Contains(w)) strongWord = true;
+        }
+        var strongAccents = 0;
+        var commonAccents = 0;
+        foreach (var ch in (plain ?? string.Empty).ToLowerInvariant())
+        {
+            if (StrongPtAccents.IndexOf(ch) >= 0) strongAccents++;
+            else if (CommonAccents.IndexOf(ch) >= 0) commonAccents++;
+        }
+        detail = $"palavras PT={words.Count}, acentos fortes(ãõç)={strongAccents}, " +
+                 $"acentos comuns={commonAccents}";
+        if (strongWord) return true;
+        if (words.Count >= Math.Max(1, minWords)) return true;
+        if (words.Count >= 1 && strongAccents >= 1) return true;
+        if (words.Count >= 1 && commonAccents >= 2) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Qualidade da tradução de SAÍDA (pt-BR → inglês): aceita inglês normal,
+    /// inclusive apóstrofos/contrações (don't, can't, it's) e as abreviações
+    /// do WoW (LFM/WTS/pst); rejeita se o modelo devolveu texto ainda em
+    /// português (mesmos marcadores do R8), chinês/CJK, ou vazio. Rejeitar
+    /// aqui faz o ProxyServer enviar o original em vez de uma "tradução"
+    /// que continua em português — e não grava isso no cache.
+    /// </summary>
+    public static bool IsAcceptableOutgoingEnglish(string? translated, out string reason)
+    {
+        var plain = RePlaceholder.Replace(StripWoWMarkup(translated ?? string.Empty),
+            string.Empty);
+        if (string.IsNullOrWhiteSpace(plain))
+        {
+            reason = "tradução vazia";
+            return false;
+        }
+        if (ReCjk.IsMatch(plain))
+        {
+            reason = "tradução contém caracteres CJK (modelo respondeu em chinês)";
+            return false;
+        }
+        if (LooksPortuguese(plain, minWords: 2, out var detail))
+        {
+            reason = $"tradução ainda parece português ({detail})";
+            return false;
+        }
+        reason = "";
+        return true;
+    }
 
     // ---- 频道标签：插件 Lua 补丁在文本前加 \1<频道>\1，控制台无条件剥离并据此过滤 ----
-    // [A-Z0-9_]：v24 外发翻译用 ZH2EN 作频道名，含数字
+    // [A-Z0-9_]：外发翻译用 PT2EN 作频道名（含数字；旧 ZH2EN ainda é aceito no ProxyServer)
     private static readonly Regex ReChannelTag =
         new(@"^\x01([A-Z0-9_:]+)\x01", RegexOptions.Compiled);
 
@@ -137,7 +249,7 @@ public static class MessageFilter
         if (string.IsNullOrWhiteSpace(content))
             return new FilterDecision(true, "R0", "空消息", "内容为空，无需翻译");
 
-        // R7 放最前：乱码文本连内容判定都没意义（且会骗过中文字数统计——损坏后 CJK 计数归零）
+        // R7 放最前：乱码文本连内容判定都没意义
         if (cfg.RuleMangled)
         {
             var m7 = ReMangled.Match(content);
@@ -146,17 +258,16 @@ public static class MessageFilter
                     $"命中 {m7.Value.Length} 连'?'（DLL 编码损坏文本，翻译无意义）");
         }
 
-        // R8 已含中文（绝对字数）：中文 ≥ 阈值即无需 EN→ZH，不看英文比例。
-        // 针对 Questie 等插件播报（"Questie: [ERROR] Questie 数据库中缺少的
-        // 任务 90133，请到 GitHub 或 Discord 上报告"）——内容本就是中文，
-        // 模型把中文再翻成另一种中文，纯浪费。
-        if (cfg.RuleChinesePresent)
+        // R8 já em português: a mensagem de entrada já está em pt-BR (outro
+        // brasileiro no canal, aviso de addon em português — traduzir para
+        // pt-BR seria só gastar o modelo. Inglês/espanhol não batem nos
+        // marcadores (ver LooksPortuguese) e seguem para tradução.
+        if (cfg.RulePortuguesePresent)
         {
             var plain = StripWoWMarkup(content);
-            var cjk = ReCjk.Matches(plain).Count;
-            if (cjk >= cfg.ChinesePresentMinChars)
-                return new FilterDecision(true, "R8", "已含中文(插件播报)",
-                    $"剥离标记后含中文 {cjk} 字（≥{cfg.ChinesePresentMinChars}），本就是中文内容，EN→ZH 无事可做");
+            if (LooksPortuguese(plain, cfg.PortuguesePresentMinWords, out var detail))
+                return new FilterDecision(true, "R8", "já em português",
+                    $"mensagem já parece pt-BR ({detail}), sem necessidade de tradução");
         }
 
         return new FilterDecision(false, "-", "需要翻译", "判定为玩家聊天，转发模型");

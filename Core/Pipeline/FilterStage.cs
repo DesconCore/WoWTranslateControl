@@ -16,7 +16,7 @@ public sealed class FilterStage : IMessageStage
 
     public Task<PipelineResult?> ProcessAsync(TranslationContext ctx, CancellationToken ct)
     {
-        // 外发翻译：正文是玩家刚敲的中文，R8"已含中文"规则必然误杀 → 跳过内容规则
+        // 外发翻译：正文是玩家刚敲的葡语，R8"já em português"规则必然误杀 → 跳过内容规则
         if (ctx.Outgoing) return Task.FromResult<PipelineResult?>(null);
 
         var channelDecision = MessageFilter.CheckChannel(ctx.Channel, _cfg);

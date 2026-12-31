@@ -44,16 +44,16 @@ public sealed class TranslationContext
     public string? CacheKey { get; set; }
 
     /// <summary>
-    /// 目标语言覆盖。null = 按配置 InTargetLang（en→zh）；
-    /// 外发翻译（\1ZH2EN\1 标签）置 "en"，Provider 据此切换提示词/语言参数。
+    /// 目标语言覆盖。null = 按配置 InTargetLang（任意语言→pt）；
+    /// 外发翻译（\1PT2EN\1 标签，兼容旧 \1ZH2EN\1）置 "en"，Provider 据此切换提示词/语言参数。
     /// </summary>
     public string? TargetLang { get; set; }
 
-    /// <summary>源语言覆盖（外发翻译 = "zh"）。null = 按各 Provider 默认。</summary>
+    /// <summary>源语言覆盖（外发翻译 = "pt"）。null = 按各 Provider 默认。</summary>
     public string? SourceLang { get; set; }
 
     /// <summary>
-    /// 外发翻译请求（玩家自己发的中文）。内容规则 R6/R8 会把中文正文误判为
+    /// 外发翻译请求（玩家自己发的葡语）。内容规则 R8 会把葡语正文误判为
     /// "无需翻译"直接拦截，故外发请求跳过内容过滤。
     /// </summary>
     public bool Outgoing { get; set; }

@@ -120,7 +120,7 @@ WT_NOINLINE static int L_Configure(lua_State* L)
 WT_NOINLINE static int L_Translate_impl(lua_State* L)
 {
     const char* raw  = (p_type(L, 1) == LUA_TSTRING) ? p_tolstring(L, 1, NULL) : "";
-    const char* from = (p_type(L, 2) == LUA_TSTRING) ? p_tolstring(L, 2, NULL) : "zh";
+    const char* from = (p_type(L, 2) == LUA_TSTRING) ? p_tolstring(L, 2, NULL) : "pt";
     const char* to   = (p_type(L, 3) == LUA_TSTRING) ? p_tolstring(L, 3, NULL) : "en";
     std::string idStr;
     if (p_type(L, 4) == LUA_TSTRING)
@@ -136,7 +136,7 @@ WT_NOINLINE static int L_Translate_impl(lua_State* L)
     std::string text = raw ? raw : "";
     if (!text.empty() && !wt::IsUtf8(text)) text = wt::GbkToUtf8(text);
     std::string err;
-    if (!wt::Translator::Inst().Queue(idStr, text, from ? from : "zh", to ? to : "en", err))
+    if (!wt::Translator::Inst().Queue(idStr, text, from ? from : "pt", to ? to : "en", err))
     { WT_LOG_ERROR("Translate queue failed: " + err); return PushResult(L, "error|" + err); }
     return PushResult(L, "ok");
 }
@@ -244,7 +244,7 @@ static int TryRegister(lua_State* L)
 // ==================== 显示/外发配置 + 驱动块组装 ====================
 
 static std::string g_displayMode   = "replace";
-static std::string g_displayPrefix = "[译]";
+static std::string g_displayPrefix = "[PT]";
 static std::string g_outgoingMode  = "off";
 static int         g_outTimeout    = 25;
 static std::string g_outFilter;

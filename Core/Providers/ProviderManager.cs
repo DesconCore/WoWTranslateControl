@@ -43,7 +43,7 @@ public sealed class ProviderManager
     {
         get
         {
-            if (NeedsLlama) return "本地 llama-server（本地 AI）";
+            if (NeedsLlama) return "llama-server local (IA local)";
             var e = ActiveEntry!;
             return $"{e.Name}（{e.TypeLabel}）";
         }
@@ -61,7 +61,7 @@ public sealed class ProviderManager
         if (NeedsLlama)
         {
             if (_cfg.ActiveProviderId != LocalId)
-                OnLog?.Invoke($"配置的翻译服务 {_cfg.ActiveProviderId} 不存在（可能已被删除），回落本地 llama");
+                OnLog?.Invoke($"O serviço configurado {_cfg.ActiveProviderId} não existe (pode ter sido excluído); voltando ao llama local");
             return await _llama.TranslateAsync(ctx, ct).ConfigureAwait(false);
         }
 
@@ -81,7 +81,7 @@ public sealed class ProviderManager
 
         var reply = await provider.TranslateAsync(ctx, ct).ConfigureAwait(false);
         if (!reply.Ok)
-            OnLog?.Invoke($"Provider {entry.Name} 失败：{reply.Error}");
+            OnLog?.Invoke($"Provider {entry.Name} falhou: {reply.Error}");
         return reply;
     }
 }

@@ -48,19 +48,33 @@ public sealed class AppConfig
     /// 实测有效：126 组玩家聊天中 81 组成功翻译。
     /// </summary>
     /// <summary>
-    /// 接收方向默认提示词（任意语言 → 中文）。v50 起不再限定英语源：
-    /// 国际服世界频道常见西语/俄语/葡语招募等；中文指令对混元/转录系
-    /// 翻译模型更稳（英文指令会让 Hy-MT 偶发输出中文改写，见 Zh2En 注释）。
+    /// Prompt padrão de entrada (qualquer idioma, principalmente inglês → pt-BR).
+    /// Instrução em português: o destino é pt-BR e a instrução no idioma de
+    /// destino reduz a chance de o modelo responder no idioma de origem.
     /// </summary>
     public const string DefaultSystemPrompt =
+        "Você é um tradutor de chat do World of Warcraft. Traduza a mensagem " +
+        "de chat abaixo para português brasileiro (pt-BR), seja qual for o " +
+        "idioma original (inglês, espanhol, russo etc.). " +
+        "Responda SOMENTE com a tradução, sem explicações e sem aspas ao redor. " +
+        "Mantenha como estão as abreviações de grupo/comércio do WoW " +
+        "(LFM, LF, WTS, WTB, pst, dps, tank, healer, gs, ilvl), nomes de " +
+        "personagens, números, links de item |H...|h...|h, marcações de cor " +
+        "|c...|r e placeholders. Use português brasileiro natural e informal, " +
+        "como um jogador brasileiro escreveria no chat.";
+
+    /// <summary>Prompt padrão antigo (destino chinês, qualquer idioma → zh) —
+    /// mantido só como sentinela de migração: settings.json com esse valor
+    /// exato (não customizado) é atualizado para o novo padrão pt-BR.</summary>
+    public const string LegacyChineseSystemPrompt =
         "你是魔兽世界游戏聊天翻译器。把下面的聊天消息翻译成简体中文，" +
         "无论原文是哪种语言（英语/西班牙语/俄语/葡语等均可）。" +
         "只输出译文，不要解释，不要加引号。" +
         "组队/交易黑话缩写（LFM、WTS、pst 等）保留原样或用国服习惯说法；" +
         "人名、数字、|H...|h...|h 链接、|c...|r 颜色标记与占位符原样保留。";
 
-    /// <summary>3.1.x 时代的旧默认提示词（仅英语源）——settings.json 里
-    /// 与其完全一致的未修改默认值会被静默升级为新默认。</summary>
+    /// <summary>Prompt padrão ainda mais antigo (3.1.x, só inglês → chinês) —
+    /// mesma sentinela de migração do LegacyChineseSystemPrompt.</summary>
     public const string LegacySystemPrompt =
         "You are a World of Warcraft translator. Translate the given game chat " +
         "from English (or mixed EN/ZH) into Chinese. Output ONLY the Chinese " +
@@ -71,13 +85,18 @@ public sealed class AppConfig
     public string SystemPrompt { get; set; } = DefaultSystemPrompt;
 
     /// <summary>
-    /// 外发翻译（中文→英文）的系统提示词。采用 Hy-MT 系列翻译模型的官方训练格式
-    /// （中文指令），英文指令会导致该模型偶发输出中文改写而非英文译文。
+    /// Prompt de saída (pt-BR → inglês). Instrução em português (idioma de
+    /// origem do jogador) pedindo a tradução em inglês natural de servidor
+    /// internacional, mantendo as abreviações usuais do WoW.
     /// </summary>
-    public const string DefaultSystemPromptZh2En =
-        "把下面的魔兽世界聊天消息翻译成英文，让英文玩家一看就懂：" +
-        "组队/交易黑话按英文服习惯（LFM、WTS、pst 等），语气保持口语化，" +
-        "只输出译文，不要额外解释，不要加引号。";
+    public const string DefaultSystemPromptPt2En =
+        "Traduza a mensagem de chat do World of Warcraft abaixo, escrita em " +
+        "português brasileiro, para inglês natural, como um jogador de servidor " +
+        "internacional escreveria. Mantenha as abreviações usuais do WoW " +
+        "(LFM, LF, WTS, WTB, pst, dps, tank, healer, gs, ilvl), nomes de " +
+        "personagens, números, links de item |H...|h...|h, marcações de cor " +
+        "|c...|r e placeholders exatamente como estão. Tom informal de chat. " +
+        "Responda SOMENTE com a tradução em inglês, sem explicações e sem aspas.";
 
     /// <summary>
     /// 单次请求的 token 上限。DLL 不发 max_tokens，不设上限时模型可能一直生成到耗尽上下文。
@@ -106,8 +125,9 @@ public sealed class AppConfig
     /// <summary>是否启用本地术语表（⟦Gn⟧ 占位符保护替换）。</summary>
     public bool GlossaryEnabled { get; set; } = true;
 
-    /// <summary>目标语言代码（参与缓存 key；插件侧incomingToLang 一般为 zh）。</summary>
-    public string InTargetLang { get; set; } = "zh";
+    /// <summary>Código do idioma de destino da entrada (entra na chave de cache;
+    /// o lado do plugin/DLL usa incomingToLang = "pt").</summary>
+    public string InTargetLang { get; set; } = "pt";
 
     // ---------- 过滤规则开关 ----------
 
@@ -122,14 +142,17 @@ public sealed class AppConfig
     public bool RuleMangled { get; set; } = true;
 
     /// <summary>
-    /// R8 已含中文：剥离魔兽标记后中文字数 ≥ 阈值即拦截，不看英文比例。
-    /// 针对 Questie/DBM 等插件播报——内容本就是中文（addon 名、GitHub/Discord 链接
-    /// 拉高英文字母数擦边漏过），模型只会把中文翻成另一种中文，纯浪费。
+    /// R8 já em português: mensagem de entrada que já está em pt-BR (acentos
+    /// característicos + palavras comuns do português, ver MessageFilter) não
+    /// precisa de tradução — ex.: outro jogador brasileiro no canal, ou aviso
+    /// de addon já em português. Traduzir seria só gastar o modelo.
     /// </summary>
-    public bool RuleChinesePresent { get; set; } = true;
+    public bool RulePortuguesePresent { get; set; } = true;
 
-    /// <summary>R8 的中文字数阈值。</summary>
-    public int ChinesePresentMinChars { get; set; } = 8;
+    /// <summary>R8: mínimo de palavras portuguesas distintas para considerar a
+    /// mensagem já em português (acentos fortes podem reduzir a exigência,
+    /// ver MessageFilter.LooksPortuguese).</summary>
+    public int PortuguesePresentMinWords { get; set; } = 2;
 
     // ---------- 频道过滤（C0-C8） ----------
     /// <summary>频道过滤总开关。频道标签由插件 Lua 补丁注入（\1CH\1 前缀），控制台无条件剥离。</summary>
@@ -206,10 +229,10 @@ public sealed class AppConfig
     public string DirectDisplayMode { get; set; } = "replace";
 
     /// <summary>Track B both 模式的译文行前缀。</summary>
-    public string DirectDisplayPrefix { get; set; } = "[译]";
+    public string DirectDisplayPrefix { get; set; } = "[PT]";
 
     /// <summary>
-    /// Track B 外发翻译模式："off" = 关闭；"replace" = 你发的中文只发英文译文（失败发原文）；
+    /// Track B 外发翻译模式："off" = 关闭；"replace" = 你发的葡语只发英文译文（失败发原文）；
     /// "both" = 原文和英文都发。随 WoWTranslateDirect.json 写入游戏目录，重登生效。
     /// </summary>
     public string DirectOutgoingMode { get; set; } = "replace";
@@ -236,8 +259,8 @@ public sealed class AppConfig
     {
         ("RuleMangled", "R7 乱码兜底",
          "最大连续段 4+ 个 '?' 判定为编码损坏文本（GS DLL 出入站把中文逐字转成 ? 的产物），翻译无意义，直接拦截。分散 3 连问号的真实聊天不误杀。"),
-        ("RuleChinesePresent", "R8 已含中文（插件播报）",
-         "剥离标记后中文 ≥8 字即拦截，不看英文比例。针对 Questie/DBM 等中英混合插件播报），避免中文→中文空转。"),
+        ("RulePortuguesePresent", "R8 já em português",
+         "Mensagem de entrada já em pt-BR (acentos + palavras comuns do português) não é traduzida, evitando pt→pt à toa."),
     };
 
     private static string ConfigPath =>
@@ -261,9 +284,18 @@ public sealed class AppConfig
                 {
                     cfg.MigrateLegacyProviders(json);
                     cfg.EnsureDefaultProviders();
-                    // 旧版英语源默认提示词 → 多语言版（用户自定义过的不动）
-                    if (cfg.SystemPrompt == LegacySystemPrompt)
+                    // Prompt padrão antigo (destino chinês) → padrão pt-BR;
+                    // prompt customizado pelo usuário não é tocado.
+                    if (cfg.SystemPrompt == LegacySystemPrompt ||
+                        cfg.SystemPrompt == LegacyChineseSystemPrompt)
                         cfg.SystemPrompt = DefaultSystemPrompt;
+                    // Idioma de destino antigo (zh) → pt, na config e no
+                    // provedor Google já salvo em settings.json.
+                    if ((cfg.InTargetLang ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+                        cfg.InTargetLang = "pt";
+                    foreach (var p in cfg.Providers.Where(p => p.Type == "google" &&
+                                 (p.GoogleTl ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase)))
+                        p.GoogleTl = "pt";
                     return cfg;
                 }
             }
@@ -284,7 +316,7 @@ public sealed class AppConfig
     /// </summary>
     private void EnsureDefaultProviders()
     {
-        // 名称迁移：旧版本保存的「Index-Translate 免费 API（B站官方）」改为「B站免费翻译」。
+        // 名称迁移：旧版本保存的「Index-Translate 免费 API（B站官方）」改为「API grátis Bilibili」。
         // 按 endpoint 识别而非仅按旧名，避免用户改过名字的条目漏迁；保留 Id 不影响 ActiveProviderId。
         foreach (var p in Providers.Where(p =>
                      string.Equals(p.Name, ProviderEntry.FreeApiLegacyName, StringComparison.Ordinal) ||
@@ -303,7 +335,7 @@ public sealed class AppConfig
             p.Model = preset.Model;
         }
         if (!Providers.Any(p => p.Type == "google"))
-            Providers.Add(new ProviderEntry { Name = "谷歌免费翻译", Type = "google" });
+            Providers.Add(new ProviderEntry { Name = "Google Tradutor (grátis)", Type = "google" });
         if (!Providers.Any(p => string.Equals(p.Endpoint, ProviderEntry.FreeApiEndpoint,
                 StringComparison.OrdinalIgnoreCase)))
             Providers.Add(ProviderEntry.CreateFreeApi());
@@ -342,12 +374,16 @@ public sealed class AppConfig
             }
             else if (mode == "google")
             {
+                var googleTl = Get("GoogleTl");
+                if (googleTl.Length == 0 ||
+                    googleTl.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+                    googleTl = "pt";
                 var g = new ProviderEntry
                 {
-                    Name = "谷歌免费翻译",
+                    Name = "Google Tradutor (grátis)",
                     Type = "google",
                     GoogleSl = Get("GoogleSl"),
-                    GoogleTl = Get("GoogleTl"),
+                    GoogleTl = googleTl,
                 };
                 Providers.Add(g);
                 ActiveProviderId = g.Id;

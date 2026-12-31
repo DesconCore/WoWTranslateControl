@@ -41,13 +41,13 @@ public sealed class GlossaryStore
         from = from.Trim();
         to = to.Trim();
         if (from.Length == 0 || to.Length == 0)
-            throw new ArgumentException("术语的原文与译文都不能为空");
+            throw new ArgumentException("Original e tradução do termo não podem ficar vazios");
 
         lock (_sync)
         {
             var dup = _entries.FirstOrDefault(e =>
                 string.Equals(e.From, from, StringComparison.OrdinalIgnoreCase));
-            if (dup != null) throw new InvalidOperationException($"术语已存在：{dup.Id} {dup.From}");
+            if (dup != null) throw new InvalidOperationException($"Termo já existe: {dup.Id} {dup.From}");
 
             var entry = new GlossaryEntry(_nextId++, from, to);
             _entries.Add(entry);
@@ -62,12 +62,12 @@ public sealed class GlossaryStore
         from = from.Trim();
         to = to.Trim();
         if (from.Length == 0 || to.Length == 0)
-            throw new ArgumentException("术语的原文与译文都不能为空");
+            throw new ArgumentException("Original e tradução do termo não podem ficar vazios");
 
         lock (_sync)
         {
             var idx = _entries.FindIndex(e => e.Id == id);
-            if (idx < 0) throw new InvalidOperationException($"术语不存在：id={id}");
+            if (idx < 0) throw new InvalidOperationException($"Termo não existe: id={id}");
             _entries[idx] = _entries[idx] with { From = from, To = to };
             _version++;
             SaveNoLock();
@@ -112,14 +112,24 @@ public sealed class GlossaryStore
         var store = new GlossaryStore(path);
         try
         {
-            if (File.Exists(path))
+            // pt-BR seed: on first run (no glossary.json yet) load
+            // assets/glossary-ptbr.json next to it and persist it as the
+            // user's glossary.json. An existing glossary.json is never
+            // overwritten, so user edits/clears survive updates.
+            var seedPath = Path.Combine(
+                Path.GetDirectoryName(Path.GetFullPath(path)) ?? "",
+                "assets", "glossary-ptbr.json");
+            var loadPath = File.Exists(path) ? path
+                : File.Exists(seedPath) ? seedPath : null;
+            if (loadPath != null)
             {
-                var dto = JsonSerializer.Deserialize<Dto>(File.ReadAllText(path));
+                var dto = JsonSerializer.Deserialize<Dto>(File.ReadAllText(loadPath));
                 if (dto != null)
                 {
                     store._entries.AddRange(dto.Entries ?? new List<GlossaryEntry>());
                     store._version = Math.Max(1, dto.Version);
                     store._nextId = Math.Max(1, dto.NextId);
+                    if (loadPath == seedPath) store.SaveNoLock();
                 }
             }
         }
@@ -161,7 +171,8 @@ public sealed class GlossaryStore
         {
             var line = raw.Trim().TrimStart('\uFEFF');
             if (line.Length == 0) continue;
-            if (line.StartsWith("原文", StringComparison.OrdinalIgnoreCase) && line.Contains("译文")) continue;
+            if ((line.StartsWith("Original", StringComparison.OrdinalIgnoreCase) && line.Contains("Tradução")) ||
+                (line.StartsWith("\u539f\u6587", StringComparison.OrdinalIgnoreCase) && line.Contains("\u8bd1\u6587"))) continue; // pt-BR header, legacy ZH header also accepted
             var parts = line.Split(',');
             if (parts.Length < 2) { skipped++; continue; }
             var from = parts[0].Trim();
@@ -192,7 +203,7 @@ public sealed class GlossaryStore
     public void ExportCsv(string path)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("原文,译文");
+        sb.AppendLine("Original,Tradução");
         foreach (var e in Snapshot())
             sb.Append(EscapeCsv(e.From)).Append(',').AppendLine(EscapeCsv(e.To));
         File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true)); // BOM 方便 Excel 打开

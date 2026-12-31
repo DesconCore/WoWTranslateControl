@@ -1,11 +1,11 @@
 <Window x:Class="WoWTranslateControl.SetupWizardWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="环境检测与下载向导 — llama.cpp / 模型推荐"
+        Title="Assistente de ambiente e download — llama.cpp / modelo recomendado"
         Width="760" Height="600"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource BgBrush}"
-        FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="12.5">
+        FontFamily="Segoe UI, Segoe UI" FontSize="12.5">
     <Grid Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -20,10 +20,10 @@
                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                 Padding="12" Margin="0,0,0,10">
             <StackPanel>
-                <TextBlock Text="本机环境" Style="{StaticResource CardTitle}" />
+                <TextBlock Text="Este computador" Style="{StaticResource CardTitle}" />
                 <TextBlock x:Name="TxtHardware" TextWrapping="Wrap"
                            Style="{StaticResource Dim}"
-                           Text="正在检测硬件…" />
+                           Text="Detectando hardware…" />
                 <TextBlock x:Name="TxtAdvice" TextWrapping="Wrap" Margin="0,6,0,0"
                            Foreground="{StaticResource OkBrush}" Text="" />
             </StackPanel>
@@ -34,7 +34,7 @@
                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                 Padding="12" Margin="0,0,0,10">
             <StackPanel>
-                <TextBlock Text="llama.cpp 运行时" Style="{StaticResource CardTitle}" />
+                <TextBlock Text="Runtime llama.cpp" Style="{StaticResource CardTitle}" />
                 <StackPanel Orientation="Horizontal">
                     <ComboBox x:Name="CmbBuild" Width="480" VerticalAlignment="Center">
                         <ComboBox.ItemTemplate>
@@ -43,16 +43,16 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <Button x:Name="BtnRefreshBuilds" Content="刷新列表" Margin="8,0,0,0"
+                    <Button x:Name="BtnRefreshBuilds" Content="Atualizar lista" Margin="8,0,0,0"
                             Padding="10,4" Click="BtnRefreshBuilds_Click" />
-                    <Button x:Name="BtnDownloadBuild" Content="下载到 llama 目录"
+                    <Button x:Name="BtnDownloadBuild" Content="Baixar para a pasta llama"
                             Style="{StaticResource PrimaryBtn}" Margin="8,0,0,0"
                             Padding="10,4" Click="BtnDownloadBuild_Click" />
-                    <Button x:Name="BtnCleanLlamaDir" Content="清理未使用大文件"
+                    <Button x:Name="BtnCleanLlamaDir" Content="Limpar arquivos grandes sem uso"
                             Margin="8,0,0,0" Padding="10,4" Click="BtnCleanLlamaDir_Click" />                </StackPanel>
                 <TextBlock x:Name="TxtBuildNote" Style="{StaticResource Dim}" Margin="0,6,0,0"
                            TextWrapping="Wrap"
-                           Text="列表来自 GitHub 最新 Release。CUDA 版需同时下载 cudart 运行库并解压到同一目录。" />
+                           Text="A lista vem da Release mais recente do GitHub. A versão CUDA também precisa do runtime cudart extraído na mesma pasta." />
             </StackPanel>
         </Border>
 
@@ -61,7 +61,7 @@
                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                 Padding="12" Margin="0,0,0,10">
             <StackPanel>
-                <TextBlock Text="翻译模型（hf-mirror 镜像）" Style="{StaticResource CardTitle}" />
+                <TextBlock Text="Modelo de tradução (Hugging Face)" Style="{StaticResource CardTitle}" />
                 <StackPanel Orientation="Horizontal">
                     <ComboBox x:Name="CmbModel" Width="480" VerticalAlignment="Center">
                         <ComboBox.ItemTemplate>
@@ -70,10 +70,10 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <Button x:Name="BtnDownloadModel" Content="下载模型"
+                    <Button x:Name="BtnDownloadModel" Content="Baixar modelo"
                             Style="{StaticResource PrimaryBtn}" Margin="8,0,0,0"
                             Padding="10,4" Click="BtnDownloadModel_Click" />
-                    <Button x:Name="BtnApplyModel" Content="应用此模型"
+                    <Button x:Name="BtnApplyModel" Content="Usar este modelo"
                             Margin="8,0,0,0" Padding="10,4"
                             Click="BtnApplyModel_Click" IsEnabled="False" />
                 </StackPanel>
@@ -92,7 +92,7 @@
                 <StackPanel Grid.Row="0" Orientation="Horizontal">
                     <ProgressBar x:Name="Progress" Height="16" Width="480"
                                  Minimum="0" Maximum="100" />
-                    <Button x:Name="BtnCancelDownload" Content="停止下载" Margin="8,0,0,0"
+                    <Button x:Name="BtnCancelDownload" Content="Parar download" Margin="8,0,0,0"
                             Padding="10,4" Click="BtnCancelDownload_Click" IsEnabled="False" />
                 </StackPanel>
                 <TextBox Grid.Row="1" x:Name="TxtLog" Margin="0,8,0,0" IsReadOnly="True"
@@ -103,6 +103,6 @@
         </Border>
 
         <TextBlock Grid.Row="4" x:Name="TxtStatus" Margin="0,8,0,0"
-                   Style="{StaticResource Dim}" Text="就绪" />
+                   Style="{StaticResource Dim}" Text="Pronto" />
     </Grid>
 </Window>

@@ -46,9 +46,9 @@ public partial class App : System.Windows.Application
         _singleInstanceMutex = new Mutex(true, "Local\\WoWTranslateControl.SingleInstance", out var createdNew);
         if (!createdNew)
         {
-            MessageBox.Show("WoWTranslate 控制台已在运行中（可能最小化在系统托盘）。\n" +
-                            "请从托盘恢复使用，勿重复启动——双开会造成端口占用冲突。",
-                "WoWTranslate 控制台", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("O WoWTranslate Console já está em execução (pode estar minimizado na bandeja).\n" +
+                            "Restaure pela bandeja e não abra de novo — duas instâncias causam conflito de porta.",
+                "WoWTranslate Console", MessageBoxButton.OK, MessageBoxImage.Warning);
             Shutdown(0);
             return;
         }
@@ -70,8 +70,8 @@ public partial class App : System.Windows.Application
                 $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {e.Exception}\n\n");
         }
         catch { }
-        MessageBox.Show($"发生未处理异常，程序将退出。\n\n{e.Exception.Message}\n\n" +
-                        $"详情已写入程序目录 crash.log", "WoWTranslate 控制台",
+        MessageBox.Show($"Exceção não tratada; o programa vai fechar.\n\n{e.Exception.Message}\n\n" +
+                        $"Detalhes gravados no crash.log na pasta do programa", "WoWTranslate Console",
             MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
         Shutdown(-1);

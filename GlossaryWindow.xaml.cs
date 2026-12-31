@@ -32,7 +32,7 @@ public partial class GlossaryWindow : Window
         _rows.Clear();
         foreach (var e in _store.Snapshot())
             _rows.Add(new GlossaryRow { Id = e.Id, From = e.From, To = e.To });
-        StatusText.Text = $"共 {_rows.Count} 条（版本 {_store.Version}）";
+        StatusText.Text = $"{_rows.Count} termos (versão {_store.Version})";
     }
 
     private GlossaryRow? Selected => Grid.SelectedItem as GlossaryRow;
@@ -49,23 +49,23 @@ public partial class GlossaryWindow : Window
             TxtTo.Clear();
             Reload();
         }
-        catch (Exception ex) { ShowError("添加失败", ex); }
+        catch (Exception ex) { ShowError("Falha ao adicionar", ex); }
     }
 
     private void BtnUpdate_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected == null) { StatusText.Text = "请先选中一行"; return; }
+        if (Selected == null) { StatusText.Text = "Selecione uma linha primeiro"; return; }
         try
         {
             _store.Update(Selected.Id, Selected.From, Selected.To);
             Reload();
         }
-        catch (Exception ex) { ShowError("更新失败", ex); }
+        catch (Exception ex) { ShowError("Falha ao atualizar", ex); }
     }
 
     private void BtnDelete_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected == null) { StatusText.Text = "请先选中一行"; return; }
+        if (Selected == null) { StatusText.Text = "Selecione uma linha primeiro"; return; }
         _store.Remove(Selected.Id);
         Reload();
     }
@@ -73,8 +73,8 @@ public partial class GlossaryWindow : Window
     private void BtnClear_Click(object sender, RoutedEventArgs e)
     {
         if (_store.Count == 0) return;
-        var r = MessageBox.Show(this, $"确定清空全部 {_store.Count} 条术语？",
-            "确认", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        var r = MessageBox.Show(this, $"Apagar todos os {_store.Count} termos?",
+            "Confirmar", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         _store.Clear();
         Reload();
@@ -84,33 +84,33 @@ public partial class GlossaryWindow : Window
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Filter = "CSV 文件 (*.csv)|*.csv|全部文件 (*.*)|*.*",
-            Title = "导入术语表",
+            Filter = "Arquivos CSV (*.csv)|*.csv|Todos os arquivos (*.*)|*.*",
+            Title = "Importar glossário",
         };
         if (dlg.ShowDialog(this) != true) return;
         try
         {
             var (added, skipped) = _store.ImportCsv(dlg.FileName);
             Reload();
-            StatusText.Text = $"导入完成：新增 {added}，跳过 {skipped}";
+            StatusText.Text = $"Importação concluída: {added} novos, {skipped} pulados";
         }
-        catch (Exception ex) { ShowError("导入失败", ex); }
+        catch (Exception ex) { ShowError("Falha ao importar", ex); }
     }
 
     private void BtnExport_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Filter = "CSV 文件 (*.csv)|*.csv",
+            Filter = "Arquivos CSV (*.csv)|*.csv",
             FileName = "glossary.csv",
-            Title = "导出术语表",
+            Title = "Exportar glossário",
         };
         if (dlg.ShowDialog(this) != true) return;
         try
         {
             _store.ExportCsv(dlg.FileName);
-            StatusText.Text = $"已导出 {_store.Count} 条";
+            StatusText.Text = $"{_store.Count} termos exportados";
         }
-        catch (Exception ex) { ShowError("导出失败", ex); }
+        catch (Exception ex) { ShowError("Falha ao exportar", ex); }
     }
 }

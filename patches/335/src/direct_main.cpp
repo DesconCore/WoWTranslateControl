@@ -243,7 +243,7 @@ WT_NOINLINE static int L_Translate_impl(lua_State* L)
         raw = p_tolstring(L, 1, NULL);
     std::string text = raw ? raw : "";
 
-    const char* from = p_isstring(L, 2) ? p_tolstring(L, 2, NULL) : "zh";
+    const char* from = p_isstring(L, 2) ? p_tolstring(L, 2, NULL) : "pt";
     const char* to   = p_isstring(L, 3) ? p_tolstring(L, 3, NULL) : "en";
     // requestId：驱动用 "out_N"（外发）/"N"（收发）字符串 id——非数字必须原样保留，
     // 旧逻辑 tonumber 会把 "out_1" 吞成 0，Poll 路由和并发都错乱
@@ -587,7 +587,7 @@ static volatile LONG g_gettopCalls = 0;            // 钩子活动计数（心�
 
 // 显示/外发配置（AutoConfigure 从 WoWTranslateDirect.json 解析；缺省 replace/[译]/off）
 static std::string g_displayMode   = "replace";   // "replace" | "both"
-static std::string g_displayPrefix = "[译]";      // UTF-8（客户端为 UTF-8 通道）
+static std::string g_displayPrefix = "[PT]";      // UTF-8（客户端为 UTF-8 通道）
 static std::string g_outgoingMode  = "off";       // "off" | "replace" | "both"
 static int         g_outTimeout    = 25;        // 外发译文等待秒数
 static std::string g_outFilter;                   // v41 免翻译前缀规则（多行，每行一条）
@@ -1298,7 +1298,7 @@ extern "C" __declspec(dllexport) const char* __cdecl WoWTranslateDirect_SelfTest
 
     // 队列（未配置时应拒绝）
     std::string err;
-    bool q = wt::Translator::Inst().Queue("1", "test", "en", "zh", err);
+    bool q = wt::Translator::Inst().Queue("1", "test", "en", "pt", err);
     result += (!q) ? " queue_guard=OK" : " queue_guard=FAIL";
 
     // ASCII 往返
@@ -1322,7 +1322,7 @@ extern "C" __declspec(dllexport) const char* __cdecl WoWTranslateDirect_Probe(co
     result += wt::Translator::Inst().Configure(cfg);
 
     std::string err;
-    if (!wt::Translator::Inst().Queue("probe", "hello world", "en", "zh", err))
+    if (!wt::Translator::Inst().Queue("probe", "hello world", "en", "pt", err))
         return (result += " queue_fail:" + err).c_str();
 
     for (int i = 0; i < 350; ++i) // 最长等 35s

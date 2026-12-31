@@ -41,7 +41,7 @@ public partial class ProviderWindow : Window
     private void LoadEntryToForm()
     {
         var p = Selected;
-        TxtEditingName.Text = p?.Name ?? "（未选中）";
+        TxtEditingName.Text = p?.Name ?? "(nenhum selecionado)";
         if (p == null)
         {
             TxtName.Text = TxtEndpoint.Text = TxtApiKey.Text = TxtModel.Text = "";
@@ -60,7 +60,7 @@ public partial class ProviderWindow : Window
     {
         // 类型由条目决定（谷歌免费/免费 API 为内置预设，自定义添加恒为 OpenAI 兼容），不可改
         var google = Selected?.Type == "google";
-        TxtType.Text = google ? "谷歌免费翻译" : "OpenAI 兼容";
+        TxtType.Text = google ? "Google Tradutor (grátis)" : "Compatível com OpenAI";
         PnlOpenAi.Visibility = google ? Visibility.Collapsed : Visibility.Visible;
         PnlGoogle.Visibility = google ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -68,14 +68,14 @@ public partial class ProviderWindow : Window
     private void BtnAdd_Click(object sender, RoutedEventArgs e)
     {
         // 自定义添加恒为 OpenAI 兼容；谷歌免费/免费 API 是内置预设，不提供手工创建
-        var entry = new ProviderEntry { Name = "新 OpenAI 兼容服务", Type = "openai" };
+        var entry = new ProviderEntry { Name = "Novo serviço compatível com OpenAI", Type = "openai" };
         _cfg.Providers.Add(entry);
         Saved = true;
         ReloadList();
         LstProviders.SelectedItem = entry;
         TxtName.SelectAll();
         TxtName.Focus();
-        TxtHint.Text = "已添加，填好表单后点「保存修改」";
+        TxtHint.Text = "Adicionado; preencha o formulário e clique em “Salvar alterações”";
     }
 
     private void BtnAddFreeApi_Click(object sender, RoutedEventArgs e)
@@ -85,7 +85,7 @@ public partial class ProviderWindow : Window
         if (existing != null)
         {
             LstProviders.SelectedItem = existing;
-            TxtHint.Text = "免费 API 已在列表中（OpenAI 兼容类型，非谷歌翻译）";
+            TxtHint.Text = "A API grátis já está na lista (tipo compatível com OpenAI, não é o Google Tradutor)";
             return;
         }
     }
@@ -94,14 +94,14 @@ public partial class ProviderWindow : Window
     {
         var p = Selected;
         if (p == null) return;
-        if (MessageBox.Show(this, $"删除服务「{p.Name}」？", "确认删除",
+        if (MessageBox.Show(this, $"Excluir o serviço “{p.Name}”?", "Confirmar exclusão",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
         _cfg.Providers.Remove(p);
         Saved = true;
         ReloadList();
         LoadEntryToForm();
-        TxtHint.Text = "已删除";
+        TxtHint.Text = "Excluído";
     }
 
     private void BtnSaveEntry_Click(object sender, RoutedEventArgs e)
@@ -109,20 +109,20 @@ public partial class ProviderWindow : Window
         var p = Selected;
         if (p == null)
         {
-            MessageBox.Show(this, "请先在上方列表选中一个服务（或点「添加自定义…」）。",
-                "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "Selecione um serviço na lista acima (ou clique em “Adicionar…”).",
+                "Aviso", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var name = TxtName.Text.Trim();
         if (name.Length == 0)
         {
-            MessageBox.Show(this, "名称不能为空。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "O nome não pode ficar vazio.", "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (p.Type == "openai" && !TxtEndpoint.Text.Trim().StartsWith("http", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show(this, "接口地址必须是完整 URL（含 /v1/chat/completions）。",
-                "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "O endereço da API precisa ser a URL completa (com /v1/chat/completions).",
+                "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         p.Name = name;
@@ -130,12 +130,12 @@ public partial class ProviderWindow : Window
         p.ApiKey = TxtApiKey.Text.Trim();
         p.Model = TxtModel.Text.Trim();
         p.GoogleSl = string.IsNullOrWhiteSpace(TxtGoogleSl.Text) ? "auto" : TxtGoogleSl.Text.Trim();
-        p.GoogleTl = string.IsNullOrWhiteSpace(TxtGoogleTl.Text) ? "zh-CN" : TxtGoogleTl.Text.Trim();
+        p.GoogleTl = string.IsNullOrWhiteSpace(TxtGoogleTl.Text) ? "pt-BR" : TxtGoogleTl.Text.Trim();
         Saved = true;
         ReloadList();
         LstProviders.SelectedItem = p;
         TxtEditingName.Text = p.Name;
-        TxtHint.Text = "已保存";
+        TxtHint.Text = "Salvo";
     }
 
     private void BtnOk_Click(object sender, RoutedEventArgs e)

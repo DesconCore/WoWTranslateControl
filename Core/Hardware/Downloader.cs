@@ -8,7 +8,7 @@ namespace WoWTranslateControl.Core.Hardware;
 
 /// <summary>
 /// 大文件下载器：流式写盘 + 进度回调 + 取消。不整文件进内存。
-/// GitHub/hf-mirror 均返回 Content-Length，可直接算百分比。
+/// GitHub/Hugging Face 均返回 Content-Length，可直接算百分比。
 /// </summary>
 public static class Downloader
 {

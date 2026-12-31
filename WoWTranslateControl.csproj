@@ -11,7 +11,7 @@
     <Version>3.3.1</Version>
     <Authors>ijnokmsc</Authors>
     <Product>WoWTranslateControl by ijnokmsc</Product>
-    <Description>WoWTranslate 本地翻译服务控制台：消息过滤管线 + 术语表 + llama-server 启停 + 多 Provider</Description>
+    <Description>WoWTranslate console de tradução local (pt-BR): pipeline de filtro + glossário + llama-server + vários providers</Description>
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
@@ -24,6 +24,12 @@
     <None Include="assets\app.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>assets\app.ico</Link>
+    </None>
+    <!-- pt-BR glossary seed: copied to assets\glossary-ptbr.json;
+         GlossaryStore.Load uses it only when glossary.json does not exist yet -->
+    <None Include="assets\glossary-ptbr.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>assets\glossary-ptbr.json</Link>
     </None>
     <!-- 更新日志随发布自动输出（发版前先更新本文件） -->
     <None Include="更新日志.txt">

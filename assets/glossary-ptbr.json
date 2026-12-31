@@ -1,0 +1,976 @@
+{
+  "Version": 1,
+  "NextId": 195,
+  "Entries": [
+    {
+      "Id": 1,
+      "From": "Warrior",
+      "To": "Guerreiro"
+    },
+    {
+      "Id": 2,
+      "From": "Paladin",
+      "To": "Paladino"
+    },
+    {
+      "Id": 3,
+      "From": "Hunter",
+      "To": "Caçador"
+    },
+    {
+      "Id": 4,
+      "From": "Rogue",
+      "To": "Ladino"
+    },
+    {
+      "Id": 5,
+      "From": "Priest",
+      "To": "Sacerdote"
+    },
+    {
+      "Id": 6,
+      "From": "Death Knight",
+      "To": "Cavaleiro da Morte"
+    },
+    {
+      "Id": 7,
+      "From": "Shaman",
+      "To": "Xamã"
+    },
+    {
+      "Id": 8,
+      "From": "Mage",
+      "To": "Mago"
+    },
+    {
+      "Id": 9,
+      "From": "Warlock",
+      "To": "Bruxo"
+    },
+    {
+      "Id": 10,
+      "From": "Druid",
+      "To": "Druida"
+    },
+    {
+      "Id": 11,
+      "From": "Human",
+      "To": "Humano"
+    },
+    {
+      "Id": 12,
+      "From": "Dwarf",
+      "To": "Anão"
+    },
+    {
+      "Id": 13,
+      "From": "Night Elf",
+      "To": "Elfo Noturno"
+    },
+    {
+      "Id": 14,
+      "From": "Gnome",
+      "To": "Gnomo"
+    },
+    {
+      "Id": 15,
+      "From": "Draenei",
+      "To": "Draenei"
+    },
+    {
+      "Id": 16,
+      "From": "Orc",
+      "To": "Orc"
+    },
+    {
+      "Id": 17,
+      "From": "Undead",
+      "To": "Morto-vivo"
+    },
+    {
+      "Id": 18,
+      "From": "Tauren",
+      "To": "Tauren"
+    },
+    {
+      "Id": 19,
+      "From": "Troll",
+      "To": "Troll"
+    },
+    {
+      "Id": 20,
+      "From": "Blood Elf",
+      "To": "Elfo Sangrento"
+    },
+    {
+      "Id": 21,
+      "From": "Alliance",
+      "To": "Aliança"
+    },
+    {
+      "Id": 22,
+      "From": "Horde",
+      "To": "Horda"
+    },
+    {
+      "Id": 23,
+      "From": "tank",
+      "To": "tank"
+    },
+    {
+      "Id": 24,
+      "From": "healer",
+      "To": "healer"
+    },
+    {
+      "Id": 25,
+      "From": "dps",
+      "To": "dps"
+    },
+    {
+      "Id": 26,
+      "From": "hps",
+      "To": "hps"
+    },
+    {
+      "Id": 27,
+      "From": "off-tank",
+      "To": "off-tank"
+    },
+    {
+      "Id": 28,
+      "From": "main tank",
+      "To": "main tank"
+    },
+    {
+      "Id": 29,
+      "From": "melee",
+      "To": "corpo a corpo"
+    },
+    {
+      "Id": 30,
+      "From": "ranged",
+      "To": "à distância"
+    },
+    {
+      "Id": 31,
+      "From": "caster",
+      "To": "conjurador"
+    },
+    {
+      "Id": 32,
+      "From": "raid leader",
+      "To": "líder da raide"
+    },
+    {
+      "Id": 33,
+      "From": "loot master",
+      "To": "mestre de saque"
+    },
+    {
+      "Id": 34,
+      "From": "main spec",
+      "To": "especialização principal"
+    },
+    {
+      "Id": 35,
+      "From": "off spec",
+      "To": "especialização secundária"
+    },
+    {
+      "Id": 36,
+      "From": "ms/os",
+      "To": "ms/os"
+    },
+    {
+      "Id": 37,
+      "From": "pug",
+      "To": "pug"
+    },
+    {
+      "Id": 38,
+      "From": "guild run",
+      "To": "run de guilda"
+    },
+    {
+      "Id": 39,
+      "From": "carry",
+      "To": "carry"
+    },
+    {
+      "Id": 40,
+      "From": "boost",
+      "To": "boost"
+    },
+    {
+      "Id": 41,
+      "From": "alt",
+      "To": "alt"
+    },
+    {
+      "Id": 42,
+      "From": "main",
+      "To": "main"
+    },
+    {
+      "Id": 43,
+      "From": "twink",
+      "To": "twink"
+    },
+    {
+      "Id": 44,
+      "From": "LFM",
+      "To": "LFM"
+    },
+    {
+      "Id": 45,
+      "From": "LFG",
+      "To": "LFG"
+    },
+    {
+      "Id": 46,
+      "From": "LF1M",
+      "To": "LF1M"
+    },
+    {
+      "Id": 47,
+      "From": "WTS",
+      "To": "WTS"
+    },
+    {
+      "Id": 48,
+      "From": "WTB",
+      "To": "WTB"
+    },
+    {
+      "Id": 49,
+      "From": "WTT",
+      "To": "WTT"
+    },
+    {
+      "Id": 50,
+      "From": "pst",
+      "To": "pst"
+    },
+    {
+      "Id": 51,
+      "From": "gz",
+      "To": "gz"
+    },
+    {
+      "Id": 52,
+      "From": "gg",
+      "To": "gg"
+    },
+    {
+      "Id": 53,
+      "From": "wp",
+      "To": "wp"
+    },
+    {
+      "Id": 54,
+      "From": "afk",
+      "To": "afk"
+    },
+    {
+      "Id": 55,
+      "From": "brb",
+      "To": "brb"
+    },
+    {
+      "Id": 56,
+      "From": "omw",
+      "To": "omw"
+    },
+    {
+      "Id": 57,
+      "From": "inc",
+      "To": "inc"
+    },
+    {
+      "Id": 58,
+      "From": "oom",
+      "To": "oom"
+    },
+    {
+      "Id": 59,
+      "From": "aoe",
+      "To": "aoe"
+    },
+    {
+      "Id": 60,
+      "From": "cc",
+      "To": "cc"
+    },
+    {
+      "Id": 61,
+      "From": "dot",
+      "To": "dot"
+    },
+    {
+      "Id": 62,
+      "From": "hot",
+      "To": "hot"
+    },
+    {
+      "Id": 63,
+      "From": "proc",
+      "To": "proc"
+    },
+    {
+      "Id": 64,
+      "From": "rng",
+      "To": "rng"
+    },
+    {
+      "Id": 65,
+      "From": "bis",
+      "To": "bis"
+    },
+    {
+      "Id": 66,
+      "From": "pre-bis",
+      "To": "pré-bis"
+    },
+    {
+      "Id": 67,
+      "From": "dkp",
+      "To": "dkp"
+    },
+    {
+      "Id": 68,
+      "From": "epgp",
+      "To": "epgp"
+    },
+    {
+      "Id": 69,
+      "From": "soft reserve",
+      "To": "soft reserve"
+    },
+    {
+      "Id": 70,
+      "From": "hard reserve",
+      "To": "hard reserve"
+    },
+    {
+      "Id": 71,
+      "From": "ninja loot",
+      "To": "ninja loot"
+    },
+    {
+      "Id": 72,
+      "From": "gank",
+      "To": "gank"
+    },
+    {
+      "Id": 73,
+      "From": "kite",
+      "To": "kite"
+    },
+    {
+      "Id": 74,
+      "From": "aggro",
+      "To": "aggro"
+    },
+    {
+      "Id": 75,
+      "From": "wipe",
+      "To": "wipe"
+    },
+    {
+      "Id": 76,
+      "From": "buff",
+      "To": "buff"
+    },
+    {
+      "Id": 77,
+      "From": "debuff",
+      "To": "debuff"
+    },
+    {
+      "Id": 78,
+      "From": "cooldown",
+      "To": "cooldown"
+    },
+    {
+      "Id": 79,
+      "From": "dungeon",
+      "To": "masmorra"
+    },
+    {
+      "Id": 80,
+      "From": "raid",
+      "To": "raide"
+    },
+    {
+      "Id": 81,
+      "From": "heroic",
+      "To": "heroico"
+    },
+    {
+      "Id": 82,
+      "From": "boss",
+      "To": "chefe"
+    },
+    {
+      "Id": 83,
+      "From": "trash",
+      "To": "trash"
+    },
+    {
+      "Id": 84,
+      "From": "pull",
+      "To": "puxar"
+    },
+    {
+      "Id": 85,
+      "From": "threat",
+      "To": "ameaça"
+    },
+    {
+      "Id": 86,
+      "From": "interrupt",
+      "To": "interromper"
+    },
+    {
+      "Id": 87,
+      "From": "dispel",
+      "To": "dissipar"
+    },
+    {
+      "Id": 88,
+      "From": "cleanse",
+      "To": "purificar"
+    },
+    {
+      "Id": 89,
+      "From": "resurrect",
+      "To": "ressuscitar"
+    },
+    {
+      "Id": 90,
+      "From": "summon",
+      "To": "invocar"
+    },
+    {
+      "Id": 91,
+      "From": "summons",
+      "To": "invocações"
+    },
+    {
+      "Id": 92,
+      "From": "portal",
+      "To": "portal"
+    },
+    {
+      "Id": 93,
+      "From": "mage table",
+      "To": "mesa do mago"
+    },
+    {
+      "Id": 94,
+      "From": "healthstone",
+      "To": "pedra de vida"
+    },
+    {
+      "Id": 95,
+      "From": "soulstone",
+      "To": "pedra da alma"
+    },
+    {
+      "Id": 96,
+      "From": "flask",
+      "To": "frasco"
+    },
+    {
+      "Id": 97,
+      "From": "elixir",
+      "To": "elixir"
+    },
+    {
+      "Id": 98,
+      "From": "potion",
+      "To": "poção"
+    },
+    {
+      "Id": 99,
+      "From": "food buff",
+      "To": "buff de comida"
+    },
+    {
+      "Id": 100,
+      "From": "instance lock",
+      "To": "trava de instância"
+    },
+    {
+      "Id": 101,
+      "From": "weekly",
+      "To": "semanal"
+    },
+    {
+      "Id": 102,
+      "From": "daily quest",
+      "To": "missão diária"
+    },
+    {
+      "Id": 103,
+      "From": "quest",
+      "To": "missão"
+    },
+    {
+      "Id": 104,
+      "From": "achievement",
+      "To": "conquista"
+    },
+    {
+      "Id": 105,
+      "From": "gear check",
+      "To": "gear check"
+    },
+    {
+      "Id": 106,
+      "From": "link achievement",
+      "To": "linke a conquista"
+    },
+    {
+      "Id": 107,
+      "From": "roll",
+      "To": "rolar"
+    },
+    {
+      "Id": 108,
+      "From": "bid",
+      "To": "lance"
+    },
+    {
+      "Id": 109,
+      "From": "loot",
+      "To": "saque"
+    },
+    {
+      "Id": 110,
+      "From": "need",
+      "To": "need"
+    },
+    {
+      "Id": 111,
+      "From": "greed",
+      "To": "greed"
+    },
+    {
+      "Id": 112,
+      "From": "pass",
+      "To": "pass"
+    },
+    {
+      "Id": 113,
+      "From": "bind on equip",
+      "To": "vincula ao equipar"
+    },
+    {
+      "Id": 114,
+      "From": "bind on pickup",
+      "To": "vincula ao pegar"
+    },
+    {
+      "Id": 115,
+      "From": "item level",
+      "To": "nível do item"
+    },
+    {
+      "Id": 116,
+      "From": "gear score",
+      "To": "gear score"
+    },
+    {
+      "Id": 117,
+      "From": "enchant",
+      "To": "encantamento"
+    },
+    {
+      "Id": 118,
+      "From": "gem",
+      "To": "gema"
+    },
+    {
+      "Id": 119,
+      "From": "socket",
+      "To": "engaste"
+    },
+    {
+      "Id": 120,
+      "From": "glyph",
+      "To": "glifo"
+    },
+    {
+      "Id": 121,
+      "From": "talent",
+      "To": "talento"
+    },
+    {
+      "Id": 122,
+      "From": "specialization",
+      "To": "especialização"
+    },
+    {
+      "Id": 123,
+      "From": "Bloodlust",
+      "To": "Sede de Sangue"
+    },
+    {
+      "Id": 124,
+      "From": "Heroism",
+      "To": "Heroísmo"
+    },
+    {
+      "Id": 125,
+      "From": "Strength",
+      "To": "Força"
+    },
+    {
+      "Id": 126,
+      "From": "Agility",
+      "To": "Agilidade"
+    },
+    {
+      "Id": 127,
+      "From": "Stamina",
+      "To": "Vigor"
+    },
+    {
+      "Id": 128,
+      "From": "Intellect",
+      "To": "Intelecto"
+    },
+    {
+      "Id": 129,
+      "From": "Spirit",
+      "To": "Espírito"
+    },
+    {
+      "Id": 130,
+      "From": "armor",
+      "To": "armadura"
+    },
+    {
+      "Id": 131,
+      "From": "spell power",
+      "To": "poder mágico"
+    },
+    {
+      "Id": 132,
+      "From": "attack power",
+      "To": "poder de ataque"
+    },
+    {
+      "Id": 133,
+      "From": "crit",
+      "To": "crítico"
+    },
+    {
+      "Id": 134,
+      "From": "haste",
+      "To": "aceleração"
+    },
+    {
+      "Id": 135,
+      "From": "hit rating",
+      "To": "índice de acerto"
+    },
+    {
+      "Id": 136,
+      "From": "expertise",
+      "To": "perícia"
+    },
+    {
+      "Id": 137,
+      "From": "dodge",
+      "To": "esquiva"
+    },
+    {
+      "Id": 138,
+      "From": "parry",
+      "To": "aparar"
+    },
+    {
+      "Id": 139,
+      "From": "block",
+      "To": "bloqueio"
+    },
+    {
+      "Id": 140,
+      "From": "defense rating",
+      "To": "índice de defesa"
+    },
+    {
+      "Id": 141,
+      "From": "resilience",
+      "To": "resiliência"
+    },
+    {
+      "Id": 142,
+      "From": "mana regen",
+      "To": "regeneração de mana"
+    },
+    {
+      "Id": 143,
+      "From": "health",
+      "To": "vida"
+    },
+    {
+      "Id": 144,
+      "From": "mana",
+      "To": "mana"
+    },
+    {
+      "Id": 145,
+      "From": "rage",
+      "To": "raiva"
+    },
+    {
+      "Id": 146,
+      "From": "energy",
+      "To": "energia"
+    },
+    {
+      "Id": 147,
+      "From": "runic power",
+      "To": "poder rúnico"
+    },
+    {
+      "Id": 148,
+      "From": "armor penetration",
+      "To": "penetração de armadura"
+    },
+    {
+      "Id": 149,
+      "From": "spell penetration",
+      "To": "penetração mágica"
+    },
+    {
+      "Id": 150,
+      "From": "hearthstone",
+      "To": "pedra de regresso"
+    },
+    {
+      "Id": 151,
+      "From": "flight path",
+      "To": "rota de voo"
+    },
+    {
+      "Id": 152,
+      "From": "innkeeper",
+      "To": "estalajadeiro"
+    },
+    {
+      "Id": 153,
+      "From": "vendor",
+      "To": "vendedor"
+    },
+    {
+      "Id": 154,
+      "From": "repair",
+      "To": "reparar"
+    },
+    {
+      "Id": 155,
+      "From": "auction house",
+      "To": "casa de leilões"
+    },
+    {
+      "Id": 156,
+      "From": "mailbox",
+      "To": "caixa de correio"
+    },
+    {
+      "Id": 157,
+      "From": "bank",
+      "To": "banco"
+    },
+    {
+      "Id": 158,
+      "From": "guild bank",
+      "To": "banco da guilda"
+    },
+    {
+      "Id": 159,
+      "From": "guild",
+      "To": "guilda"
+    },
+    {
+      "Id": 160,
+      "From": "party",
+      "To": "grupo"
+    },
+    {
+      "Id": 161,
+      "From": "whisper",
+      "To": "sussurro"
+    },
+    {
+      "Id": 162,
+      "From": "channel",
+      "To": "canal"
+    },
+    {
+      "Id": 163,
+      "From": "trade channel",
+      "To": "canal de comércio"
+    },
+    {
+      "Id": 164,
+      "From": "general channel",
+      "To": "canal geral"
+    },
+    {
+      "Id": 165,
+      "From": "looking for group",
+      "To": "procurando grupo"
+    },
+    {
+      "Id": 166,
+      "From": "farm",
+      "To": "farmar"
+    },
+    {
+      "Id": 167,
+      "From": "grind",
+      "To": "grind"
+    },
+    {
+      "Id": 168,
+      "From": "cap",
+      "To": "cap"
+    },
+    {
+      "Id": 169,
+      "From": "reset",
+      "To": "resetar"
+    },
+    {
+      "Id": 170,
+      "From": "battleground",
+      "To": "campo de batalha"
+    },
+    {
+      "Id": 171,
+      "From": "arena",
+      "To": "arena"
+    },
+    {
+      "Id": 172,
+      "From": "honor",
+      "To": "honra"
+    },
+    {
+      "Id": 173,
+      "From": "arena points",
+      "To": "pontos de arena"
+    },
+    {
+      "Id": 174,
+      "From": "emblem",
+      "To": "emblema"
+    },
+    {
+      "Id": 175,
+      "From": "reputation",
+      "To": "reputação"
+    },
+    {
+      "Id": 176,
+      "From": "exalted",
+      "To": "exaltado"
+    },
+    {
+      "Id": 177,
+      "From": "revered",
+      "To": "reverenciado"
+    },
+    {
+      "Id": 178,
+      "From": "honored",
+      "To": "honrado"
+    },
+    {
+      "Id": 179,
+      "From": "friendly",
+      "To": "amigável"
+    },
+    {
+      "Id": 180,
+      "From": "neutral",
+      "To": "neutro"
+    },
+    {
+      "Id": 181,
+      "From": "mining",
+      "To": "mineração"
+    },
+    {
+      "Id": 182,
+      "From": "herbalism",
+      "To": "herborismo"
+    },
+    {
+      "Id": 183,
+      "From": "skinning",
+      "To": "esfolamento"
+    },
+    {
+      "Id": 184,
+      "From": "blacksmithing",
+      "To": "ferraria"
+    },
+    {
+      "Id": 185,
+      "From": "engineering",
+      "To": "engenharia"
+    },
+    {
+      "Id": 186,
+      "From": "alchemy",
+      "To": "alquimia"
+    },
+    {
+      "Id": 187,
+      "From": "enchanting",
+      "To": "encantamento"
+    },
+    {
+      "Id": 188,
+      "From": "tailoring",
+      "To": "alfaiataria"
+    },
+    {
+      "Id": 189,
+      "From": "leatherworking",
+      "To": "couraria"
+    },
+    {
+      "Id": 190,
+      "From": "jewelcrafting",
+      "To": "joalheria"
+    },
+    {
+      "Id": 191,
+      "From": "inscription",
+      "To": "escrivaninha"
+    },
+    {
+      "Id": 192,
+      "From": "cooking",
+      "To": "culinária"
+    },
+    {
+      "Id": 193,
+      "From": "fishing",
+      "To": "pesca"
+    },
+    {
+      "Id": 194,
+      "From": "first aid",
+      "To": "primeiros socorros"
+    }
+  ]
+}

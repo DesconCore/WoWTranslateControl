@@ -329,12 +329,14 @@ public sealed class ProxyServer : IDisposable
         // 频道标签剥离（无条件）：\1CH\1 前缀由插件 Lua 补丁注入，绝不进模型/缓存
         var channel = MessageFilter.ParseChannelTag(userContent, out var cleanText);
         var ctx = new TranslationContext(cleanText, body, _cfg) { Channel = channel };
-        if (channel == "ZH2EN")
+        // PT2EN = tag atual do DLL pt-BR; ZH2EN = tag antiga, ainda aceita
+        // para DLLs não atualizados (o conteúdo já é tratado como pt→en).
+        if (channel == "PT2EN" || channel == "ZH2EN")
         {
-            // 外发翻译：玩家自己发的中文 → 英文（v24）。跳过 R 规则（中文会被 R6/R8 误杀）、
+            // 外发翻译：玩家自己发的葡语 → 英文。跳过 R 规则（葡语会被 R8 误杀）、
             // 切换翻译方向、缓存 key 按 en 目标语分离。
             ctx.Outgoing = true;
-            ctx.SourceLang = "zh";
+            ctx.SourceLang = "pt";
             ctx.TargetLang = "en";
         }
 
@@ -384,11 +386,28 @@ public sealed class ProxyServer : IDisposable
             // 术语占位符还原（缓存里存还原后的最终译文）
             var (restored, _) = GlossaryApplier.Restore(reply.Translated, ctx.GlossaryMap);
             finalText = string.IsNullOrEmpty(restored) ? ctx.OriginalText : restored;
-            kind = TrafficKind.Model;
-            ruleId = "模型";
-            ruleName = "模型翻译";
-            _cacheStage.Put(ctx, finalText);
-            Interlocked.Increment(ref ModelCount);
+            // Qualidade da saída pt→en: se o modelo devolveu texto ainda em
+            // português (ou CJK/vazio), não envia como "tradução" nem grava
+            // no cache — envia o original, como numa falha do provedor.
+            // Inglês normal com apóstrofos (don't/can't) é aceito.
+            if (ctx.Outgoing &&
+                !MessageFilter.IsAcceptableOutgoingEnglish(finalText, out var qReason))
+            {
+                OnLog?.Invoke($"外发译文质检未通过（{qReason}），发送原文：{ctx.OriginalText}");
+                finalText = ctx.OriginalText;
+                kind = TrafficKind.UpstreamError;
+                ruleId = "Q1";
+                ruleName = "外发质检未通过";
+                Interlocked.Increment(ref ErrorCount);
+            }
+            else
+            {
+                kind = TrafficKind.Model;
+                ruleId = "模型";
+                ruleName = "模型翻译";
+                _cacheStage.Put(ctx, finalText);
+                Interlocked.Increment(ref ModelCount);
+            }
         }
         else
         {

@@ -228,7 +228,7 @@ bool Translator::Queue(const std::string& id, const std::string& textUtf8,
     job.id = id;
     job.text = textUtf8;
     job.from = from.empty() ? "auto" : from;
-    job.to = to.empty() ? "zh" : to;
+    job.to = to.empty() ? "pt" : to;
 
     std::lock_guard<std::mutex> lk(m_qMx);
     if (m_queue.size() > 64)

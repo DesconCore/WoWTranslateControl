@@ -64,7 +64,7 @@ public sealed class OpenAiCompatProvider : ITranslationProvider
     internal byte[] BuildRequest(TranslationContext ctx)
     {
         var systemPrompt = ctx.TargetLang == "en"
-            ? AppConfig.DefaultSystemPromptZh2En
+            ? AppConfig.DefaultSystemPromptPt2En
             : _cfg.SystemPrompt;
         if (ctx.GlossaryApplied)
             systemPrompt += Glossary.GlossaryApplier.PromptAddendum;

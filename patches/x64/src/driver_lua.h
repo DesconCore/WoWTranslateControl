@@ -85,7 +85,7 @@ end
 
 local WTC_CFG = WTC or {}
 local displayMode = tostring(WTC_CFG.displayMode or "replace")
-local dispPrefix = tostring(WTC_CFG.prefix or "[译]")
+local dispPrefix = tostring(WTC_CFG.prefix or "[PT]")
 local outgoingMode = tostring(WTC_CFG.outgoing or "off")
 local outTimeout = tonumber(WTC_CFG.outTimeout or 25)
 -- v48：综合(自定义编号)频道译文颜色——控制台可配置（customR/G/B 0-1，
@@ -120,6 +120,30 @@ local function HasCJK(t)
   for i = 1, string.len(t) do
     if string.byte(t, i) >= 0x81 then return true end
   end
+  return false
+end
+
+-- pt-BR detection (mirrors console MessageFilter.LooksPortuguese):
+-- strong PT word alone, or >=minWords distinct PT words, or 1 PT word
+-- plus a strong accent (ã/õ/ç). Works without accents via word list,
+-- so outgoing "preciso de ajuda" triggers PT->EN.
+local PT_WORDS = { ["você"]=true, ["voce"]=true, ["obrigado"]=true, ["obrigada"]=true, ["não"]=true, ["nao"]=true, ["então"]=true, ["entao"]=true, ["alguém"]=true, ["alguem"]=true, ["amanhã"]=true, ["amanha"]=true, ["missão"]=true, ["missao"]=true, ["guilda"]=true, ["preciso"]=true, ["precisa"]=true, ["precisamos"]=true, ["procurando"]=true, ["procuro"]=true, ["quero"]=true, ["quer"]=true, ["quem"]=true, ["onde"]=true, ["quando"]=true, ["também"]=true, ["tambem"]=true, ["sim"]=true, ["já"]=true, ["isso"]=true, ["esse"]=true, ["essa"]=true, ["esses"]=true, ["essas"]=true, ["agora"]=true, ["hoje"]=true, ["ontem"]=true, ["qualquer"]=true, ["quanto"]=true, ["quantos"]=true, ["muito"]=true, ["pouco"]=true, ["mais"]=true, ["depois"]=true, ["comigo"]=true, ["com"]=true, ["sem"]=true, ["uma"]=true, ["uns"]=true, ["umas"]=true, ["pelo"]=true, ["pela"]=true, ["pelos"]=true, ["pelas"]=true, ["das"]=true, ["mas"]=true, ["vem"]=true, ["vou"]=true, ["vai"]=true, ["tem"]=true, ["têm"]=true, ["foi"]=true, ["fazer"]=true, ["jogar"]=true, ["jogando"]=true, ["curandeiro"]=true, ["masmorra"]=true, ["saque"]=true, ["consegue"]=true, ["posso"]=true, ["pode"]=true, ["valeu"]=true, ["beleza"]=true, ["galera"]=true, ["pessoal"]=true, ["ninguém"]=true, ["ninguem"]=true, ["tudo"]=true, ["bem"]=true, ["bom"]=true, ["boa"]=true, ["noite"]=true, ["estou"]=true, ["estão"]=true, ["estao"]=true, ["são"]=true, ["sao"]=true, ["ter"]=true, ["chegar"]=true, ["sair"]=true, ["ficar"]=true, ["falar"]=true, ["dizer"]=true, ["achar"]=true, ["coisa"]=true, ["vezes"]=true, ["mesmo"]=true, ["mesma"]=true, ["outro"]=true, ["outra"]=true, ["algum"]=true, ["alguma"]=true, ["nenhum"]=true, ["nenhuma"]=true, ["até"]=true, ["ate"]=true, ["perto"]=true, ["longe"]=true, ["fora"]=true, ["cima"]=true, ["baixo"]=true, ["atrás"]=true, ["atras"]=true, ["sozinho"]=true, ["sozinha"]=true, ["pronto"]=true, ["pronta"]=true, ["certo"]=true, ["errado"]=true, ["forte"]=true, ["fraco"]=true, ["pequeno"]=true, ["novo"]=true, ["nova"]=true, ["velho"]=true, ["primeiro"]=true, ["melhor"]=true, ["pior"]=true, ["maior"]=true, ["cheio"]=true, ["vazio"]=true, ["livre"]=true, ["ajuda"]=true, ["grupo"]=true, ["favor"]=true, ["gente"]=true, ["vamos"]=true, ["tanque"]=true, ["hora"]=true }
+local PT_STRONG = { ["você"]=true, ["voce"]=true, ["obrigado"]=true, ["obrigada"]=true, ["não"]=true, ["nao"]=true, ["então"]=true, ["entao"]=true, ["alguém"]=true, ["alguem"]=true, ["amanhã"]=true, ["amanha"]=true, ["missão"]=true, ["missao"]=true, ["guilda"]=true, ["ninguém"]=true, ["ninguem"]=true, ["masmorra"]=true, ["curandeiro"]=true, ["preciso"]=true, ["procurando"]=true }
+local function LooksPortuguese(t, minWords)
+  if not t or t == "" then return false end
+  local lower = string.lower(t)
+  local seen, count, strong = {}, 0, false
+  for w in string.gmatch(lower, "[%a\128-\255']+") do
+    w = string.gsub(w, "^'+", ""); w = string.gsub(w, "'+$", "")
+    if string.len(w) >= 2 and PT_WORDS[w] and not seen[w] then
+      seen[w] = true; count = count + 1
+      if PT_STRONG[w] then strong = true end
+    end
+  end
+  if strong then return true end
+  if count >= (minWords or 2) then return true end
+  if count >= 1 and (string.find(lower, "ã", 1, true) or string.find(lower, "õ", 1, true)
+      or string.find(lower, "ç", 1, true)) then return true end
   return false
 end
 
@@ -268,7 +292,7 @@ local function TryCapture(ch, msg, sender, chanLabel)
                    r = r, g = g, b = b,
                    t = GetTime(), done = false }
   local ok = pcall(function()
-    local rr = WoWTranslate_Translate("\1" .. ch .. "\1" .. msg, "en", "zh", mid)
+    local rr = WoWTranslate_Translate("\1" .. ch .. "\1" .. msg, "en", "pt", mid)
     if rr ~= "ok" then
       WoWTranslate_Diag("WTC_QUEUERR " .. tostring(rr))
     end
@@ -280,15 +304,15 @@ local function TryCapture(ch, msg, sender, chanLabel)
 end
 
 -- 频道显示标签：自定义频道用事件给出的频道名，标准频道用固定中文
-local CHAN_CN = { SAY = "[综合]", YELL = "[喊话]", WHISPER = "[密语]", PARTY = "[小队]",
-  GUILD = "[公会]", RAID = "[团队]", BATTLEGROUND = "[战场]" }
+local CHAN_PT = { SAY = "[Dizer]", YELL = "[Gritar]", WHISPER = "[Sussurrar]", PARTY = "[Grupo]",
+  GUILD = "[Guilda]", RAID = "[Raide]", BATTLEGROUND = "[Campo de Batalha]" }
 local function ChanLabel(ch, ...)
   if ch == "CHANNEL" then
     local nm = select(2, ...)   -- CHAT_MSG_CHANNEL: msg, sender, lang, channelName
     if nm and nm ~= "" then return "[" .. tostring(nm) .. "]" end
-    return "[世界]"
+    return "[Mundo]"
   end
-  return CHAN_CN[ch] or ""
+  return CHAN_PT[ch] or ""
 end
 
 -- v46：自定义频道按编号上报（CHANNEL:编号）——控制台据此归类
@@ -304,7 +328,7 @@ end
 -- 消息是否应送翻（频道已知 + 非空 + 非自己发言 + 非中文 + 非已译标识）
 -- 中文判定（编码无关）：任一字节 >= 0x81 即含 CJK（GBK 双字节首位/UTF-8 首字节均为高位）
 -- ——事件参数是纯正文（无头污染），该判定不再误伤"中文 ID 玩家的英文消息"
-local TRANSLATE_MARK = "[译]"
+local TRANSLATE_MARK = "[PT]"
 -- 外发英文标识：对方软件客户端收到 [TR] 行不应再翻（防双软件二次翻译）
 local OUTGOING_MARK = "[TR]"
 local function ShouldTranslate(event, msg, sender)
@@ -315,7 +339,7 @@ local function ShouldTranslate(event, msg, sender)
   if me and me ~= "" and sender == me then return nil end
   if string.find(msg, TRANSLATE_MARK, 1, true) then return nil end   -- 已译标识防回环
   if string.find(msg, OUTGOING_MARK, 1, true) then return nil end    -- 外发译文标识：已是英文译文
-  if HasCJK(msg) then return nil end   -- 中文消息不送翻（双方都装软件时的重复根源）
+  if LooksPortuguese(msg, 2) then return nil end   -- já em português: não re-traduzir   -- 中文消息不送翻（双方都装软件时的重复根源）
   return ch
 end
 
@@ -423,7 +447,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
       local o = outPending[id]
       if o then
         outPending[id] = nil
-        local trOk = (er == "" and tr ~= "" and not HasCJKUtf8(tr))
+        local trOk = (er == "" and tr ~= "" and not HasCJKUtf8(tr) and not LooksPortuguese(tr, 2))
         if trOk then
           pcall(function() origSend("[TR] " .. tr, o.chatType, o.language, o.channel) end)
         else
@@ -545,7 +569,7 @@ local function ShouldSkipOutgoing(msg)
   return nil
 end
 SendChatMessage = function(msg, chatType, language, channel)
-  if outgoingMode == "off" or not msg or msg == "" or not HasCJK(msg)
+  if outgoingMode == "off" or not msg or msg == "" or not LooksPortuguese(msg, 1)
     or not chatType or not OUT_TYPES[chatType] then
     return origSend(msg, chatType, language, channel)
   end
@@ -565,7 +589,7 @@ SendChatMessage = function(msg, chatType, language, channel)
   WoWTranslate_Diag("WTC_OUTCAPTURE id=" .. oid .. " type=" .. tostring(chatType) ..
     " to=" .. tostring(channel) .. " msg=" .. string.sub(msg, 1, 50))
   local ok = pcall(function()
-    WoWTranslate_Translate("\1ZH2EN\1" .. msg, "zh", "en", oid)
+    WoWTranslate_Translate("\1PT2EN\1" .. msg, "pt", "en", oid)
   end)
   if not ok then
     outPending[oid] = nil

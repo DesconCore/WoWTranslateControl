@@ -1,30 +1,30 @@
 <Window x:Class="WoWTranslateControl.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="WoWTranslate 控制台 — Direct DLL 翻译 · ijnokmsc"
+        Title="WoWTranslate Console — Tradução Direct DLL · ijnokmsc"
         Height="760" Width="1240" MinHeight="620" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BgBrush}"
-        FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="12.5">
+        FontFamily="Segoe UI, Segoe UI" FontSize="12.5">
 
     <Window.Resources>
         <!-- 流量类型着色 -->
         <Style x:Key="KindText" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
             <Style.Triggers>
-                <DataTrigger Binding="{Binding KindName}" Value="已过滤">
+                <DataTrigger Binding="{Binding KindName}" Value="Filtrado">
                     <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding KindName}" Value="缓存">
+                <DataTrigger Binding="{Binding KindName}" Value="Cache">
                     <Setter Property="Foreground" Value="#FF9575CD" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding KindName}" Value="模型">
+                <DataTrigger Binding="{Binding KindName}" Value="Modelo">
                     <Setter Property="Foreground" Value="{StaticResource OkBrush}" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding KindName}" Value="错误">
+                <DataTrigger Binding="{Binding KindName}" Value="Erro">
                     <Setter Property="Foreground" Value="{StaticResource ErrBrush}" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding KindName}" Value="请求异常">
+                <DataTrigger Binding="{Binding KindName}" Value="Pedido inválido">
                     <Setter Property="Foreground" Value="{StaticResource ErrBrush}" />
                 </DataTrigger>
             </Style.Triggers>
@@ -32,7 +32,7 @@
 
         <Style x:Key="RuleChip" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-            <Setter Property="FontFamily" Value="Consolas, Microsoft YaHei UI" />
+            <Setter Property="FontFamily" Value="Consolas, Segoe UI" />
         </Style>
 
         <Style x:Key="StatNum" TargetType="TextBlock">
@@ -77,7 +77,7 @@
                     <Ellipse x:Name="LlamaDot" Width="10" Height="10"
                              Fill="{StaticResource ErrBrush}" VerticalAlignment="Center" />
                     <TextBlock Text="llama-server" Margin="7,0,0,0" FontWeight="SemiBold" />
-                    <TextBlock x:Name="LlamaStateText" Text=" 已停止"
+                    <TextBlock x:Name="LlamaStateText" Text=" parado"
                                Margin="4,0,0,0" Foreground="{StaticResource TextDimBrush}" />
                     <TextBlock x:Name="LlamaPidText" Text="" Margin="8,0,0,0"
                                Foreground="{StaticResource TextDimBrush}" />
@@ -86,8 +86,8 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,22,0">
                     <Ellipse x:Name="ProxyDot" Width="10" Height="10"
                              Fill="{StaticResource ErrBrush}" VerticalAlignment="Center" />
-                    <TextBlock Text="过滤代理" Margin="7,0,0,0" FontWeight="SemiBold" />
-                    <TextBlock x:Name="ProxyStateText" Text=" 已停止"
+                    <TextBlock Text="Proxy de filtro" Margin="7,0,0,0" FontWeight="SemiBold" />
+                    <TextBlock x:Name="ProxyStateText" Text=" parado"
                                Margin="4,0,0,0" Foreground="{StaticResource TextDimBrush}" />
                     <TextBlock x:Name="ProxyPortText" Text="" Margin="8,0,0,0"
                                Foreground="{StaticResource TextDimBrush}" />
@@ -95,11 +95,11 @@
 
                 <TextBlock Grid.Column="2" x:Name="HintText" VerticalAlignment="Center"
                            Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
-                           Text="翻译端点保持 http://127.0.0.1:8080/v1/chat/completions 不变。" />
+                           Text="O endpoint de tradução continua http://127.0.0.1:8080/v1/chat/completions." />
 
                 <TextBlock Grid.Column="3" VerticalAlignment="Center"
                            Foreground="{StaticResource TextDimBrush}">
-                    <Run Text="运行时长 " /><Run x:Name="UptimeText" Text="00:00:00" />
+                    <Run Text="Tempo em execução " /><Run x:Name="UptimeText" Text="00:00:00" />
                 </TextBlock>
             </Grid>
         </Border>
@@ -120,69 +120,69 @@
                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                             Padding="12" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="服务控制" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Controle de serviços" Style="{StaticResource CardTitle}" />
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="翻译服务：" VerticalAlignment="Center" />
+                                <TextBlock Text="Serviço de tradução:" VerticalAlignment="Center" />
                                 <ComboBox x:Name="CmbActiveProvider" Width="168"
                                           VerticalAlignment="Center"
                                           SelectionChanged="CmbActiveProvider_SelectionChanged" />
-                                <Button x:Name="BtnManageProviders" Content="管理…" Margin="6,0,0,0"
+                                <Button x:Name="BtnManageProviders" Content="Gerenciar…" Margin="6,0,0,0"
                                         Padding="8,3" Click="BtnManageProviders_Click"
-                                        ToolTip="添加/编辑/删除自己的 OpenAI 兼容翻译服务（谷歌免费与 B站免费 API 已内置）" />
+                                        ToolTip="Adicionar/editar/excluir seu serviço de tradução compatível com OpenAI (Google grátis e API grátis da Bilibili já inclusos)" />
                             </StackPanel>
                             <StackPanel x:Name="LlamaModelRow" Orientation="Horizontal" Margin="0,0,0,4">
-                                <TextBlock Text="llama 模型：" VerticalAlignment="Center" />
+                                <TextBlock Text="Modelo llama:" VerticalAlignment="Center" />
                                 <ComboBox x:Name="CmbLlamaModel" Width="222"
                                           VerticalAlignment="Center"
                                           SelectionChanged="CmbLlamaModel_SelectionChanged"
-                                          ToolTip="llama 目录里的 .gguf 模型；llama-server 运行中会自动重启生效" />
+                                          ToolTip="Modelos .gguf na pasta llama; com o llama-server em execução, ele reinicia sozinho para aplicar" />
                             </StackPanel>
                             <UniformGrid x:Name="LlamaStartStopRow" Columns="2">
-                                <Button x:Name="BtnStartLlama" Content="启动 llama-server"
+                                <Button x:Name="BtnStartLlama" Content="Iniciar llama-server"
                                         Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0"
                                         Click="BtnStartLlama_Click" />
-                                <Button x:Name="BtnStopLlama" Content="停止 llama-server"
+                                <Button x:Name="BtnStopLlama" Content="Parar llama-server"
                                         Style="{StaticResource DangerBtn}" Margin="4,0,0,0"
                                         Click="BtnStopLlama_Click" IsEnabled="False" />
                             </UniformGrid>
                             <UniformGrid x:Name="LlamaRestartMemRow" Columns="2" Margin="0,6,0,0">
-                                <Button x:Name="BtnRestartLlama" Content="重启 llama-server"
+                                <Button x:Name="BtnRestartLlama" Content="Reiniciar llama-server"
                                         Margin="0,0,4,0" Click="BtnRestartLlama_Click"
                                         IsEnabled="False" />
                                 <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
-                                    <TextBlock Text="内存阈值" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <TextBlock Text="Limite de memória" VerticalAlignment="Center" Margin="0,0,4,0" />
                                     <TextBox x:Name="TxtLlamaMemLimit" Width="56" Text="4096"
                                              LostFocus="TxtLlamaMemLimit_LostFocus" />
                                     <TextBlock Text="MB" VerticalAlignment="Center" Margin="4,0,0,0" />
                                 </StackPanel>
                             </UniformGrid>
                             <CheckBox x:Name="ChkLlamaAutoRestart"
-                                      Content="内存超限/崩溃后自动重启 llama-server"
+                                      Content="Reiniciar llama-server se passar do limite de memória ou travar"
                                       Margin="0,8,0,0"
                                       Checked="ChkLlamaAutoRestart_Changed"
                                       Unchecked="ChkLlamaAutoRestart_Changed" />
                             <UniformGrid Columns="2" Margin="0,6,0,0">
-                                <Button x:Name="BtnStartProxy" Content="启动过滤代理"
+                                <Button x:Name="BtnStartProxy" Content="Iniciar proxy de filtro"
                                         Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0"
                                         Click="BtnStartProxy_Click" />
-                                <Button x:Name="BtnStopProxy" Content="停止过滤代理"
+                                <Button x:Name="BtnStopProxy" Content="Parar proxy de filtro"
                                         Style="{StaticResource DangerBtn}" Margin="4,0,0,0"
                                         Click="BtnStopProxy_Click" IsEnabled="False" />
                             </UniformGrid>
-                            <Button x:Name="BtnStartAll" Content="一键启动全部（服务 + 代理）"
+                            <Button x:Name="BtnStartAll" Content="Iniciar tudo (serviço + proxy)"
                                     Margin="0,8,0,0" Click="BtnStartAll_Click" />
-                            <Button x:Name="BtnWizard" Content="环境检测与下载向导（llama / 模型推荐）"
+                            <Button x:Name="BtnWizard" Content="Assistente de ambiente e download (llama / modelo recomendado)"
                                     Margin="0,6,0,0" Click="BtnWizard_Click" />
-                            <CheckBox x:Name="ChkAutoStart" Content="程序启动时自动拉起全部服务"
+                            <CheckBox x:Name="ChkAutoStart" Content="Iniciar todos os serviços ao abrir o programa"
                                       Margin="0,8,0,0" Checked="ChkAutoStart_Changed"
                                       Unchecked="ChkAutoStart_Changed" />
-                            <CheckBox x:Name="ChkTray" Content="最小化/关闭时缩到托盘（双击还原）"
+                            <CheckBox x:Name="ChkTray" Content="Minimizar/fechar para a bandeja (clique duplo restaura)"
                                       Margin="0,6,0,0" Checked="Tray_Changed"
                                       Unchecked="Tray_Changed" />
-                            <CheckBox x:Name="ChkFileLog" Content="文件日志 proxy_traffic.log（-Debug 启动参数控制）"
-                                      ToolTip="由启动参数 -Debug 统一开启，界面不可勾选" />
-                            <CheckBox x:Name="ChkDllLog" Content="DLL 日志 WoWTranslateDirect.log（-Debug 启动参数控制）"
-                                      ToolTip="由启动参数 -Debug 统一开启，界面不可勾选" />
+                            <CheckBox x:Name="ChkFileLog" Content="Log em arquivo proxy_traffic.log (controlado pelo parâmetro -Debug)"
+                                      ToolTip="Ativado pelo parâmetro -Debug; não dá para marcar aqui" />
+                            <CheckBox x:Name="ChkDllLog" Content="Log da DLL WoWTranslateDirect.log (controlado pelo parâmetro -Debug)"
+                                      ToolTip="Ativado pelo parâmetro -Debug; não dá para marcar aqui" />
                         </StackPanel>
                     </Border>
 
@@ -192,27 +192,27 @@
                             Padding="12" Margin="0,0,0,10">
                         <StackPanel>
 <!-- 频道过滤 C0-C8（设计参照插件内建面板：综合/喊话/密语/队伍/公会/团队/战场/世界本地） -->
-                            <TextBlock Text="按频道过滤（C0-C8）"
+                            <TextBlock Text="Filtro por canal (C0-C8)"
                                        Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
-                                       Text="取消勾选的频道直接回显原文、不进模型。频道标签由驱动 Lua 以 \1频道\1 前缀随消息上报（实时流量视图的「频道」列可核对每条消息的来源）。" />
-                            <CheckBox x:Name="ChkChanEnabled" Content="启用频道过滤"
+                                       Text="Canais desmarcados mostram o texto original, sem passar pelo modelo. A tag do canal vem do Lua com o prefixo \1canal\1 (confira a origem de cada mensagem na coluna “Canal” do tráfego em tempo real)." />
+                            <CheckBox x:Name="ChkChanEnabled" Content="Ativar filtro por canal"
                                       Checked="Channel_Changed" Unchecked="Channel_Changed" />
                             <UniformGrid Columns="3" Margin="0,2,0,0">
-                                <CheckBox x:Name="ChkChanSay" Content="本地" ToolTip="普通说话（/s）" />
-                                <CheckBox x:Name="ChkChanYell" Content="喊话" />
-                                <CheckBox x:Name="ChkChanWhisper" Content="密语" />
-                                <CheckBox x:Name="ChkChanParty" Content="队伍" />
-                                <CheckBox x:Name="ChkChanGuild" Content="公会" />
-                                <CheckBox x:Name="ChkChanRaid" Content="团队" />
-                                <CheckBox x:Name="ChkChanBg" Content="战场" />
-                                <CheckBox x:Name="ChkChanWorld" Content="其他自定义" />
-                                <CheckBox x:Name="ChkChanUntagged" Content="未标记" />
+                                <CheckBox x:Name="ChkChanSay" Content="Local" ToolTip="Fala normal (/s)" />
+                                <CheckBox x:Name="ChkChanYell" Content="Gritar" />
+                                <CheckBox x:Name="ChkChanWhisper" Content="Sussurro" />
+                                <CheckBox x:Name="ChkChanParty" Content="Grupo" />
+                                <CheckBox x:Name="ChkChanGuild" Content="Guilda" />
+                                <CheckBox x:Name="ChkChanRaid" Content="Raide" />
+                                <CheckBox x:Name="ChkChanBg" Content="Campo de batalha" />
+                                <CheckBox x:Name="ChkChanWorld" Content="Outros personalizados" />
+                                <CheckBox x:Name="ChkChanUntagged" Content="Sem tag" />
                             </UniformGrid>
-                            <CheckBox x:Name="ChkChanSynth" Content="综合(含世界) 编号（勾选=翻译该编号频道）："
+                            <CheckBox x:Name="ChkChanSynth" Content="Números do canal geral (inclui mundo) — marcado = traduzir esse número:"
                                       Checked="Channel_Changed" Unchecked="Channel_Changed"
-                                      ToolTip="勾选你的服务器上属于综合类的自定义频道编号；每个服务器编号定义不同" />
+                                      ToolTip="Marque os números de canal personalizado que são “geral” no seu servidor; cada servidor define os números de um jeito" />
                             <UniformGrid Columns="5" Margin="4,2,0,0">
                                 <CheckBox x:Name="ChkChanSynth1" Content="1" Checked="Channel_Changed" Unchecked="Channel_Changed" />
                                 <CheckBox x:Name="ChkChanSynth2" Content="2" Checked="Channel_Changed" Unchecked="Channel_Changed" />
@@ -227,30 +227,30 @@
                             </UniformGrid>
 
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <Button x:Name="BtnChanColor" Content="综合译文颜色…" Padding="8,3"
+                                <Button x:Name="BtnChanColor" Content="Cor da tradução do geral…" Padding="8,3"
                                         Click="BtnChanColor_Click"
-                                        ToolTip="自定义编号频道（综合/世界等）译文颜色；不设置则按编号自动配色" />
+                                        ToolTip="Cor da tradução dos canais numerados (geral/mundo etc.); sem definir, a cor é automática por número" />
                                 <Border x:Name="ChanColorSwatch" Width="18" Height="18" CornerRadius="3"
                                         Margin="6,0,0,0" Background="#FF888888" VerticalAlignment="Center" />
-                                <Button x:Name="BtnChanColorNative" Content="原色显示" Margin="6,0,0,0"
+                                <Button x:Name="BtnChanColorNative" Content="Cor original" Margin="6,0,0,0"
                                         Padding="8,3" Click="BtnChanColorNative_Click"
-                                        ToolTip="按频道原色（经典频道黄）显示" />
-                                <Button x:Name="BtnChanColorReset" Content="按编号配色" Margin="6,0,0,0"
+                                        ToolTip="Mostrar na cor original do canal (amarelo clássico)" />
+                                <Button x:Name="BtnChanColorReset" Content="Cor por número" Margin="6,0,0,0"
                                         Padding="8,3" Click="BtnChanColorReset_Click" />
                             </StackPanel>
 
                             <TextBlock Style="{StaticResource Dim}" Margin="0,4,0,0"
                                        TextWrapping="Wrap"
-                                       Text="开关变更即时生效。" />
+                                       Text="As mudanças valem na hora." />
 
                             <Separator Margin="0,4,0,8" Background="{StaticResource BorderBrush}" />
-                            <CheckBox x:Name="ChkCache" Content="启用响应缓存（吃掉 3.9 倍重复请求）"
+                            <CheckBox x:Name="ChkCache" Content="Ativar cache de respostas (absorve pedidos repetidos)"
                                       Checked="Cache_Changed" Unchecked="Cache_Changed" />
-                            <Button x:Name="BtnClearCache" Content="清空缓存" Margin="0,6,0,0"
+                            <Button x:Name="BtnClearCache" Content="Limpar cache" Margin="0,6,0,0"
                                     Click="BtnClearCache_Click" />
-                            <Button x:Name="BtnGlossary" Content="术语表管理" Margin="0,6,0,0"
+                            <Button x:Name="BtnGlossary" Content="Gerenciar glossário" Margin="0,6,0,0"
                                     Click="BtnGlossary_Click" />
-                            <Button x:Name="BtnResetStats" Content="重置统计计数" Margin="0,6,0,0"
+                            <Button x:Name="BtnResetStats" Content="Zerar contadores" Margin="0,6,0,0"
                                     Click="BtnResetStats_Click" />
                         </StackPanel>
                     </Border>
@@ -260,63 +260,63 @@
                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                             Padding="12" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="Direct DLL 翻译选项（自动部署）" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Opções de tradução Direct DLL (implantação automática)" Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
-                                       Text="下方设置调整显示与外发行为，游戏内 /reload 或重启客户端生效。" />
+                                       Text="Os ajustes abaixo mudam a exibição e o envio; valem após /reload no jogo ou reiniciar o cliente." />
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                <TextBlock Text="Track B 译文显示：" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="Exibição da tradução (Track B):" VerticalAlignment="Center" Margin="0,0,6,0" />
                                 <ComboBox x:Name="CmbDirectDisplay" Width="200"
                                           SelectionChanged="CmbDirectDisplay_SelectionChanged">
-                                    <ComboBoxItem Content="译文替换原文" Tag="replace" />
-                                    <ComboBoxItem Content="原文+译文（前缀追加）" Tag="both" />
+                                    <ComboBoxItem Content="Tradução substitui o original" Tag="replace" />
+                                    <ComboBoxItem Content="Original + tradução (com prefixo)" Tag="both" />
                                 </ComboBox>
-                                <TextBlock Text="前缀" VerticalAlignment="Center" Margin="10,0,4,0" />
-                                <TextBox x:Name="TxtDirectPrefix" Width="90" Text="[译]"
+                                <TextBlock Text="Prefixo" VerticalAlignment="Center" Margin="10,0,4,0" />
+                                <TextBox x:Name="TxtDirectPrefix" Width="90" Text="[PT]"
                                          LostFocus="TxtDirectPrefix_LostFocus" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                <TextBlock Text="外发翻译（中文→英文）：" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="Tradução de envio (pt-BR → inglês):" VerticalAlignment="Center" Margin="0,0,6,0" />
                                 <ComboBox x:Name="CmbDirectOutgoing" Width="200"
                                           SelectionChanged="CmbDirectOutgoing_SelectionChanged">
-                                    <ComboBoxItem Content="关闭" Tag="off" />
-                                    <ComboBoxItem Content="只发英文（失败发原文）" Tag="replace" />
-                                    <ComboBoxItem Content="原文+英文都发" Tag="both" />
+                                    <ComboBoxItem Content="Desligado" Tag="off" />
+                                    <ComboBoxItem Content="Enviar só em inglês (se falhar, envia o original)" Tag="replace" />
+                                    <ComboBoxItem Content="Enviar original + inglês" Tag="both" />
                                 </ComboBox>
                             </StackPanel>
                             <!-- v41 发送消息过滤器：外发频道开关（勾选 = 该频道发言参与翻译） -->
-                            <TextBlock Text="外发频道（勾选 = 翻译该频道的发言）：" Margin="0,10,0,0" />
+                            <TextBlock Text="Canais de envio (marcado = traduzir o que você falar nesse canal):" Margin="0,10,0,0" />
                             <UniformGrid Columns="5" Margin="0,2,0,0">
-                                <CheckBox x:Name="ChkOutSay" Content="说" Tag="SAY"
+                                <CheckBox x:Name="ChkOutSay" Content="Dizer" Tag="SAY"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutYell" Content="喊" Tag="YELL"
+                                <CheckBox x:Name="ChkOutYell" Content="Gritar" Tag="YELL"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutWhisper" Content="密语" Tag="WHISPER"
+                                <CheckBox x:Name="ChkOutWhisper" Content="Sussurro" Tag="WHISPER"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutParty" Content="队伍" Tag="PARTY"
+                                <CheckBox x:Name="ChkOutParty" Content="Grupo" Tag="PARTY"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutGuild" Content="公会" Tag="GUILD"
+                                <CheckBox x:Name="ChkOutGuild" Content="Guilda" Tag="GUILD"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutOfficer" Content="官员" Tag="OFFICER"
+                                <CheckBox x:Name="ChkOutOfficer" Content="Oficiais" Tag="OFFICER"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutRaid" Content="团队" Tag="RAID"
+                                <CheckBox x:Name="ChkOutRaid" Content="Raide" Tag="RAID"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutRaidWarn" Content="团警" Tag="RAID_WARNING"
+                                <CheckBox x:Name="ChkOutRaidWarn" Content="Aviso de raide" Tag="RAID_WARNING"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutBg" Content="战场" Tag="BATTLEGROUND"
+                                <CheckBox x:Name="ChkOutBg" Content="Campo de batalha" Tag="BATTLEGROUND"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
-                                <CheckBox x:Name="ChkOutChannel" Content="世界" Tag="CHANNEL"
+                                <CheckBox x:Name="ChkOutChannel" Content="Mundo" Tag="CHANNEL"
                                           Checked="OutChannel_Changed" Unchecked="OutChannel_Changed" />
                             </UniformGrid>
                             <!-- v41 免翻译前缀规则列表 -->
-                            <TextBlock Text="外发免翻译前缀（每行一条，消息以其开头则原样发送；. 和 。 内置恒生效）："
+                            <TextBlock Text="Prefixos sem tradução no envio (um por linha; mensagem que começa com ele vai como está; . e 。 já valem sempre):"
                                        Margin="0,10,0,0" />
                             <TextBox x:Name="TxtOutgoingFilter" Height="60" AcceptsReturn="True"
                                      VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"
                                      LostFocus="TxtOutgoingFilter_LostFocus" />
                             <TextBlock x:Name="TxtDirectDisplayHint" Style="{StaticResource Dim}"
                                        Margin="0,4,0,0" TextWrapping="Wrap"
-                                       Text="显示模式随 WoWTranslateDirect.json 写入游戏目录，修改后自动更新，重新登录游戏后生效。" />
+                                       Text="O modo de exibição vai no WoWTranslateDirect.json da pasta do jogo, atualiza sozinho ao mudar e vale ao relogar." />
                         </StackPanel>
                     </Border>
 
@@ -326,35 +326,35 @@
                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                             Padding="12" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="游戏目录与部署" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Pasta do jogo e implantação" Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
-                                       Text="填入游戏目录即可自动部署翻译 DLL（不校验 Wow.exe / Data，兼容改名的私服客户端）。首次部署前自动备份现有 DLL 到 wtc_backup，之后直接覆盖。" />
+                                       Text="Informe a pasta do jogo para implantar a DLL de tradução automaticamente (não confere Wow.exe / Data; funciona com cliente de servidor privado renomeado). Na primeira vez, faz backup das DLLs atuais em wtc_backup; depois sobrescreve." />
 <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="游戏目录"
+                                <TextBlock Grid.Column="0" Text="Pasta do jogo"
                                            Style="{StaticResource FieldLabel}" />
                                 <TextBox Grid.Column="1" x:Name="TxtGameDir" Margin="0,3"
                                           LostFocus="TxtGameDir_LostFocus" />
-                                <Button Grid.Column="2" x:Name="BtnBrowseGameDir" Content="浏览…"
+                                <Button Grid.Column="2" x:Name="BtnBrowseGameDir" Content="Procurar…"
                                         Margin="6,3,0,0" Padding="8,3"
                                         Click="BtnBrowseGameDir_Click" />
                             </Grid>
                             <TextBlock x:Name="TxtGameDirStatus" Style="{StaticResource Dim}"
-                                       Margin="0,4,0,0" TextWrapping="Wrap" Text="等待校验…" />
+                                       Margin="0,4,0,0" TextWrapping="Wrap" Text="Aguardando verificação…" />
                             <TextBlock x:Name="TxtDllStatus" Style="{StaticResource Dim}"
-                                       Margin="0,6,0,6" TextWrapping="Wrap" Text="正在检测…" />
+                                       Margin="0,6,0,6" TextWrapping="Wrap" Text="Detectando…" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <Button x:Name="BtnRefreshDll" Content="刷新状态" Padding="14,4"
+                                <Button x:Name="BtnRefreshDll" Content="Atualizar status" Padding="14,4"
                                         Click="BtnRefreshDll_Click" />
 
-                                <Button x:Name="BtnTrackDirect" Content="重新部署 Direct DLL"
+                                <Button x:Name="BtnTrackDirect" Content="Reimplantar Direct DLL"
                                         Margin="8,0,0,0" Padding="14,4" Click="BtnTrackDirect_Click" />
-                                <Button x:Name="BtnUninstallDirect" Content="卸载 Direct DLL"
+                                <Button x:Name="BtnUninstallDirect" Content="Desinstalar Direct DLL"
                                         Style="{StaticResource DangerBtn}"
                                         Margin="8,0,0,0" Padding="14,4"
                                         Click="BtnUninstallDirect_Click" />
@@ -366,7 +366,7 @@
                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                             Padding="12" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="推理参数" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Parâmetros de inferência" Style="{StaticResource CardTitle}" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -382,45 +382,45 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="llama 目录"
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Pasta llama"
                                            Style="{StaticResource FieldLabel}" />
                                 <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtLlamaDir"
                                          Margin="0,3" />
 
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="模型文件"
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Arquivo do modelo"
                                            Style="{StaticResource FieldLabel}" />
                                 <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtModel"
                                          Margin="0,3" />
 
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="线程数 -t"
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Threads -t"
                                            Style="{StaticResource FieldLabel}" />
                                 <TextBox Grid.Row="2" Grid.Column="1" x:Name="TxtThreads"
                                          Margin="0,3" />
 
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="上下文 -c"
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Contexto -c"
                                            Style="{StaticResource FieldLabel}" />
                                 <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtContext"
                                          Margin="0,3" />
 
-                                <TextBlock Grid.Row="4" Grid.Column="0" Text="上游端口"
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Porta upstream"
                                            Style="{StaticResource FieldLabel}" />
                                 <TextBox Grid.Row="4" Grid.Column="1" x:Name="TxtUpstreamPort"
                                          Margin="0,3" />
 
-                                <TextBlock Grid.Row="5" Grid.Column="0" Text="监听端口"
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="Porta de escuta"
                                            Style="{StaticResource FieldLabel}" />
                                 <TextBox Grid.Row="5" Grid.Column="1" x:Name="TxtListenPort"
                                          Margin="0,3" />
 
-                                <TextBlock Grid.Row="6" Grid.Column="0" Text="token 上限"
+                                <TextBlock Grid.Row="6" Grid.Column="0" Text="Limite de tokens"
                                            Style="{StaticResource FieldLabel}" />
                                 <TextBox Grid.Row="6" Grid.Column="1" x:Name="TxtMaxTokens"
                                          Margin="0,3" />
                             </Grid>
                             <TextBlock Style="{StaticResource Dim}" Margin="0,6,0,0"
                                        TextWrapping="Wrap"
-                                       Text="本机为 14 物理核 / 28 逻辑核，-t 20 属合理配置，无需下调。修改后需重启 llama-server 生效。" />
-                            <Button x:Name="BtnSaveCfg" Content="保存配置" Margin="0,8,0,0"
+                                       Text="Mudar aqui exige reiniciar o llama-server para valer." />
+                            <Button x:Name="BtnSaveCfg" Content="Salvar configuração" Margin="0,8,0,0"
                                     Click="BtnSaveCfg_Click" />
                         </StackPanel>
                     </Border>
@@ -430,23 +430,23 @@
                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                             Padding="12" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="翻译服务（Provider）" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Serviço de tradução (Provider)" Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
-                                       Text="插件永远只看到本地端点，切换翻译服务对游戏侧透明。在「服务控制」顶部选择当前服务；谷歌免费与 B站免费 API 已内置，点「管理…」添加/编辑自己的 OpenAI 兼容服务。响应缓存跨服务共享，切换不清空。" />
+                                       Text="O jogo só enxerga o endpoint local; trocar o serviço é transparente para ele. Escolha o serviço atual no topo de “Controle de serviços”; Google grátis e API grátis da Bilibili já vêm inclusos — clique em “Gerenciar…” para adicionar/editar seu serviço compatível com OpenAI. O cache é compartilhado entre serviços e não limpa ao trocar." />
 
-                            <TextBlock Text="系统提示词（送模型的翻译指令，随 settings.json 本地保存）"
+                            <TextBlock Text="Prompt do sistema (instrução de tradução enviada ao modelo; salvo localmente no settings.json)"
                                        Style="{StaticResource Dim}" Margin="0,10,0,2" />
                             <TextBox x:Name="TxtSystemPrompt" AcceptsReturn="True"
                                      TextWrapping="Wrap" Height="88"
                                      VerticalScrollBarVisibility="Auto"
-                                     FontSize="11" ToolTip="修改后点「保存配置」生效" />
+                                     FontSize="11" ToolTip="Depois de mudar, clique em “Salvar configuração”" />
                             <StackPanel Orientation="Horizontal">
-                                <Button x:Name="BtnResetPrompt" Content="恢复默认提示词"
+                                <Button x:Name="BtnResetPrompt" Content="Restaurar prompt padrão"
                                         Margin="0,4,0,0" Click="BtnResetPrompt_Click" />
                             </StackPanel>
 
-                            <Button x:Name="BtnTestProvider" Content="测试当前翻译服务"
+                            <Button x:Name="BtnTestProvider" Content="Testar serviço de tradução atual"
                                     Margin="0,8,0,0" Click="BtnTestProvider_Click" />
                         </StackPanel>
                     </Border>
@@ -456,22 +456,22 @@
                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                             Padding="12" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="更新与项目" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Atualizações e projeto" Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap">
-                                <Run Text="当前版本 " /><Run x:Name="RunLocalVersion" Text="3.2.2" FontWeight="SemiBold" />
+                                <Run Text="Versão atual " /><Run x:Name="RunLocalVersion" Text="3.2.2" FontWeight="SemiBold" />
                             </TextBlock>
                             <TextBlock x:Name="TxtUpdateStatus" Style="{StaticResource Dim}"
                                        Margin="0,0,0,8" TextWrapping="Wrap"
-                                       Text="尚未检查更新。" />
+                                       Text="Ainda não verificou atualizações." />
                             <UniformGrid Columns="2">
-                                <Button x:Name="BtnCheckUpdate" Content="检查更新"
+                                <Button x:Name="BtnCheckUpdate" Content="Verificar atualizações"
                                         Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0"
                                         Click="BtnCheckUpdate_Click"
-                                        ToolTip="以 GitHub Releases 最新版为准" />
-                                <Button x:Name="BtnStar" Content="⭐ 去 GitHub 点 Star"
+                                        ToolTip="Vale a versão mais recente das Releases do GitHub" />
+                                <Button x:Name="BtnStar" Content="⭐ Dar Star no GitHub"
                                         Margin="4,0,0,0" Click="BtnStar_Click"
-                                        ToolTip="打开项目主页，点个 Star 支持一下" />
+                                        ToolTip="Abrir a página do projeto e dar um Star de apoio" />
                             </UniformGrid>
                         </StackPanel>
                     </Border>
@@ -484,7 +484,7 @@
                         BorderBrush="{StaticResource BorderBrush}">
 
                 <!-- 实时流量 -->
-                <TabItem Header="实时流量">
+                <TabItem Header="Tráfego em tempo real">
                     <Grid Margin="6">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -492,24 +492,24 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="2,2,2,8">
-                            <TextBlock Style="{StaticResource Dim}" Text="筛选："
+                            <TextBlock Style="{StaticResource Dim}" Text="Filtro:"
                                        VerticalAlignment="Center" />
                             <ComboBox x:Name="CmbFilter" Width="130" Margin="4,0,10,0"
                                       SelectionChanged="CmbFilter_SelectionChanged">
-                                <ComboBoxItem Content="全部" IsSelected="True" />
-                                <ComboBoxItem Content="已过滤" />
-                                <ComboBoxItem Content="缓存命中" />
-                                <ComboBoxItem Content="模型翻译" />
-                                <ComboBoxItem Content="错误" />
+                                <ComboBoxItem Content="Todos" IsSelected="True" />
+                                <ComboBoxItem Content="Filtrado" />
+                                <ComboBoxItem Content="Cache" />
+                                <ComboBoxItem Content="Modelo" />
+                                <ComboBoxItem Content="Erro" />
                             </ComboBox>
-                            <Button x:Name="BtnClearTraffic" Content="清空列表"
+                            <Button x:Name="BtnClearTraffic" Content="Limpar lista"
                                     Click="BtnClearTraffic_Click" Padding="10,4" />
-                            <CheckBox x:Name="ChkAutoScroll" Content="自动滚动" IsChecked="True"
+                            <CheckBox x:Name="ChkAutoScroll" Content="Rolagem automática" IsChecked="True"
                                       Margin="12,0,0,0" VerticalAlignment="Center" />
-                            <CheckBox x:Name="ChkOnlyChannel" Content="只看频道聊天"
+                            <CheckBox x:Name="ChkOnlyChannel" Content="Só chat de canal"
                                       Checked="ChkOnlyChannel_Changed" Unchecked="ChkOnlyChannel_Changed"
                                       Margin="12,0,0,0" VerticalAlignment="Center"
-                                      ToolTip="只显示带频道标签的聊天消息（说/公会/队伍…），隐藏战斗日志、拾取播报、伤亡播报等系统信息" />
+                                      ToolTip="Mostra só mensagens com tag de canal (dizer/guilda/grupo…); esconde log de combate, saque, mortes e outros avisos do sistema" />
                         </StackPanel>
 
                         <DataGrid Grid.Row="1" x:Name="TrafficGrid" AutoGenerateColumns="False"
@@ -554,31 +554,31 @@
                                 </Style>
                             </DataGrid.CellStyle>
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="时间" Binding="{Binding TimeText}" Width="78" />
-                                <DataGridTextColumn Header="类型" Binding="{Binding KindName}" Width="72">
+                                <DataGridTextColumn Header="Hora" Binding="{Binding TimeText}" Width="78" />
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding KindName}" Width="72">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource KindText}" />
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="规则" Binding="{Binding RuleId}" Width="52">
+                                <DataGridTextColumn Header="Regra" Binding="{Binding RuleId}" Width="52">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource RuleChip}" />
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="频道" Binding="{Binding ChannelText}" Width="72" />
-                                <DataGridTextColumn Header="分类" Binding="{Binding RuleName}" Width="120" />
-                                <DataGridTextColumn Header="耗时ms" Binding="{Binding ElapsedMs}" Width="66" />
-                                <DataGridTextColumn Header="消息内容" Binding="{Binding Content}" Width="*" />
+                                <DataGridTextColumn Header="Canal" Binding="{Binding ChannelText}" Width="72" />
+                                <DataGridTextColumn Header="Categoria" Binding="{Binding RuleName}" Width="120" />
+                                <DataGridTextColumn Header="Tempo ms" Binding="{Binding ElapsedMs}" Width="66" />
+                                <DataGridTextColumn Header="Mensagem" Binding="{Binding Content}" Width="*" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>
                 </TabItem>
 
                 <!-- 统计 -->
-                <TabItem Header="统计">
+                <TabItem Header="Estatísticas">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="12">
-                            <TextBlock Text="流量统计" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Estatísticas de tráfego" Style="{StaticResource CardTitle}" />
 
                             <UniformGrid Columns="5" Margin="0,4,0,14">
                                 <Border Background="{StaticResource PanelAltBrush}" CornerRadius="6"
@@ -586,7 +586,7 @@
                                     <StackPanel>
                                         <TextBlock x:Name="StatTotal" Text="0"
                                                    Style="{StaticResource StatNum}" />
-                                        <TextBlock Text="总请求" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Text="Pedidos" Style="{StaticResource StatLabel}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Background="{StaticResource PanelAltBrush}" CornerRadius="6"
@@ -595,7 +595,7 @@
                                         <TextBlock x:Name="StatFiltered" Text="0"
                                                    Style="{StaticResource StatNum}"
                                                    Foreground="{StaticResource WarnBrush}" />
-                                        <TextBlock Text="已过滤" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Text="Filtrado" Style="{StaticResource StatLabel}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Background="{StaticResource PanelAltBrush}" CornerRadius="6"
@@ -604,7 +604,7 @@
                                         <TextBlock x:Name="StatCache" Text="0"
                                                    Style="{StaticResource StatNum}"
                                                    Foreground="#FF9575CD" />
-                                        <TextBlock Text="缓存命中" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Text="Cache" Style="{StaticResource StatLabel}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Background="{StaticResource PanelAltBrush}" CornerRadius="6"
@@ -613,7 +613,7 @@
                                         <TextBlock x:Name="StatModel" Text="0"
                                                    Style="{StaticResource StatNum}"
                                                    Foreground="{StaticResource OkBrush}" />
-                                        <TextBlock Text="走模型" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Text="Ao modelo" Style="{StaticResource StatLabel}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Background="{StaticResource PanelAltBrush}" CornerRadius="6"
@@ -622,7 +622,7 @@
                                         <TextBlock x:Name="StatError" Text="0"
                                                    Style="{StaticResource StatNum}"
                                                    Foreground="{StaticResource ErrBrush}" />
-                                        <TextBlock Text="错误" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Text="Erro" Style="{StaticResource StatLabel}" />
                                     </StackPanel>
                                 </Border>
                             </UniformGrid>
@@ -630,7 +630,7 @@
                             <Border Background="{StaticResource PanelAltBrush}" CornerRadius="6"
                                     Padding="14" Margin="0,0,0,12">
                                 <StackPanel>
-                                    <TextBlock Text="模型负载削减比例"
+                                    <TextBlock Text="Redução de carga do modelo"
                                                Style="{StaticResource Dim}" />
                                     <TextBlock x:Name="StatSaved" Text="—" FontSize="34"
                                                FontWeight="Bold"
@@ -638,29 +638,29 @@
                                                Margin="0,4,0,2" />
                                     <TextBlock x:Name="StatSavedDetail" Style="{StaticResource Dim}"
                                                TextWrapping="Wrap"
-                                               Text="未走模型的请求占比。日志基线：680 条请求中 609 条(88.6%)为系统噪音。" />
+                                               Text="Parcela dos pedidos que não foram ao modelo. Linha de base do log: 609 de 680 pedidos (88,6%) eram ruído do sistema." />
                                 </StackPanel>
                             </Border>
 
-                                                        <TextBlock Text="缓存状态" Style="{StaticResource CardTitle}"
+                                                        <TextBlock Text="Estado do cache" Style="{StaticResource CardTitle}"
                                        Margin="0,16,0,4" />
                             <TextBlock x:Name="StatCacheInfo" Style="{StaticResource Dim}"
-                                       Text="缓存条目：0" />
+                                       Text="Itens no cache: 0" />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
 
                 <!-- llama 输出 -->
-                <TabItem Header="llama-server 输出">
+                <TabItem Header="Saída do llama-server">
                     <Grid Margin="6">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="2,2,2,8">
-                            <Button x:Name="BtnClearOutput" Content="清空" Padding="10,4"
+                            <Button x:Name="BtnClearOutput" Content="Limpar" Padding="10,4"
                                     Click="BtnClearOutput_Click" />
-                            <CheckBox x:Name="ChkFollowOutput" Content="自动跟随" IsChecked="True"
+                            <CheckBox x:Name="ChkFollowOutput" Content="Seguir automaticamente" IsChecked="True"
                                       Margin="12,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBox Grid.Row="1" x:Name="TxtOutput" IsReadOnly="True"
@@ -672,13 +672,13 @@
                 </TabItem>
 
                 <!-- 事件日志 -->
-                <TabItem Header="事件日志">
+                <TabItem Header="Log de eventos">
                     <Grid Margin="6">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <Button Grid.Row="0" x:Name="BtnClearLog" Content="清空" Padding="10,4"
+                        <Button Grid.Row="0" x:Name="BtnClearLog" Content="Limpar" Padding="10,4"
                                 Margin="2,2,2,8" HorizontalAlignment="Left"
                                 Click="BtnClearLog_Click" />
                         <TextBox Grid.Row="1" x:Name="TxtLog" IsReadOnly="True"
@@ -702,23 +702,23 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Dim}" Text="总计 " />
+                    <TextBlock Style="{StaticResource Dim}" Text="Total " />
                     <TextBlock x:Name="BarTotal" Text="0" FontWeight="SemiBold" Margin="0,0,12,0" />
-                    <TextBlock Style="{StaticResource Dim}" Text="已过滤 " />
+                    <TextBlock Style="{StaticResource Dim}" Text="Filtrados " />
                     <TextBlock x:Name="BarFiltered" Text="0" FontWeight="SemiBold"
                                Foreground="{StaticResource WarnBrush}" Margin="0,0,12,0" />
-                    <TextBlock Style="{StaticResource Dim}" Text="缓存 " />
+                    <TextBlock Style="{StaticResource Dim}" Text="Cache " />
                     <TextBlock x:Name="BarCache" Text="0" FontWeight="SemiBold"
                                Foreground="#FF9575CD" Margin="0,0,12,0" />
-                    <TextBlock Style="{StaticResource Dim}" Text="走模型 " />
+                    <TextBlock Style="{StaticResource Dim}" Text="Modelo " />
                     <TextBlock x:Name="BarModel" Text="0" FontWeight="SemiBold"
                                Foreground="{StaticResource OkBrush}" Margin="0,0,12,0" />
-                    <TextBlock Style="{StaticResource Dim}" Text="错误 " />
+                    <TextBlock Style="{StaticResource Dim}" Text="Erros " />
                     <TextBlock x:Name="BarError" Text="0" FontWeight="SemiBold"
                                Foreground="{StaticResource ErrBrush}" />
                 </StackPanel>
                 <TextBlock Grid.Column="2" x:Name="BarSaved" Style="{StaticResource Dim}"
-                           Text="模型负载削减 —" />
+                           Text="Redução de carga —" />
             </Grid>
         </Border>
     </Grid>

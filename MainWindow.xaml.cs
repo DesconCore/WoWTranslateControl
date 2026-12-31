@@ -29,17 +29,17 @@ public sealed class TrafficRow
         get
         {
             if (string.IsNullOrEmpty(Channel)) return "-";
-            if (Channel == "ZH2EN") return "外发";
+            if (Channel == "ZH2EN") return "Envio";
             if (Channel.StartsWith("CHANNEL"))
             {
                 var n = Channel.Length > 7 ? Channel[8..] : "";
-                return string.IsNullOrEmpty(n) ? "自定义" : $"自定义{n}";
+                return string.IsNullOrEmpty(n) ? "Personalizado" : $"Personalizado {n}";
             }
             return Channel switch
             {
-                "SAY" => "本地", "YELL" => "喊话", "WHISPER" => "密语",
-                "PARTY" => "队伍", "GUILD" => "公会", "RAID" => "团队",
-                "BATTLEGROUND" => "战场", _ => Channel
+                "SAY" => "Local", "YELL" => "Gritar", "WHISPER" => "Sussurro",
+                "PARTY" => "Grupo", "GUILD" => "Guilda", "RAID" => "Raide",
+                "BATTLEGROUND" => "Campo de batalha", _ => Channel
             };
         }
     }
@@ -72,15 +72,15 @@ public partial class MainWindow : Window
     private readonly Queue<string> _pendingOutput = new();
     private readonly object _outputSync = new();
 
-    private string _filterKind = "全部";
+    private string _filterKind = "Todos";
 
     public MainWindow()
     {
         InitializeComponent();
 
         // 标题版本号取自程序集版本（随 csproj <Version> 变化），避免 XAML 硬编码漂移
-        Title = $"WoWTranslate 控制台 v{System.Reflection.Assembly.GetEntryAssembly()!.GetName().Version!.ToString(3)}" +
-                " — Direct DLL 翻译 · ijnokmsc";
+        Title = $"WoWTranslate Console v{System.Reflection.Assembly.GetEntryAssembly()!.GetName().Version!.ToString(3)}" +
+                " — Tradução Direct DLL · ijnokmsc";
         _baseTitle = Title;
         UpdateTitleWithService();
 
@@ -124,7 +124,7 @@ public partial class MainWindow : Window
 
         var orphans = LlamaServerManager.KillOrphans();
         if (orphans > 0)
-            Log($"已清理上次会话残留的 llama-server 孤儿进程 × {orphans}");
+            Log($"Processos órfãos do llama-server da sessão anterior limpos × {orphans}");
         _llama = new LlamaServerManager(_cfg);
         _llama.OnStateChanged += OnLlamaStateChanged;
         _llama.OnLog += Log;
@@ -137,11 +137,11 @@ public partial class MainWindow : Window
             }
         };
 
-        Log($"已加载配置：llama 目录 {_cfg.LlamaDir}，模型 {_cfg.ModelFile}，" +
-            $"监听 {_cfg.ListenPort} → 上游 {_cfg.UpstreamPort}");
+        Log($"Configuração carregada: pasta llama {_cfg.LlamaDir}, modelo {_cfg.ModelFile}, " +
+            $"escuta {_cfg.ListenPort} → upstream {_cfg.UpstreamPort}");
         Log(App.DebugMode
-            ? "调试模式：已由 -Debug 启动参数开启全部日志（DLL 日志 / proxy_traffic.log / llama_mem.csv）"
-            : "调试模式：未开启（日志一概不写；需要排错时加 -Debug 启动参数）");
+            ? "Modo debug: todos os logs ligados pelo parâmetro -Debug (log da DLL / proxy_traffic.log / llama_mem.csv)"
+            : "Modo debug: desligado (nenhum log é gravado; para diagnosticar, inicie com -Debug)");
 
         // 便携化：运行目录下生成 llama.cpp 目录（新用户把下载/解压的文件放这里即可）
         try { Directory.CreateDirectory(_cfg.LlamaDir); } catch { }
@@ -161,21 +161,21 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 // 首次使用（还没装 llama.cpp）不自动启动 llama-server——
-                // 空跑只会报"未找到可执行文件"，应引导走向导
+                // 空跑只会报"executável não encontrado"，应引导走向导
                 var needsLlama = new Core.Providers.ProviderManager(_cfg).NeedsLlama;
                 if (_cfg.AutoStartLlama && !needsLlama)
-                    Log("当前翻译服务为远程 API，跳过 llama-server 自动启动");
+                    Log("O serviço atual é uma API remota; pulando a inicialização automática do llama-server");
                 else if (_cfg.AutoStartLlama)
                 {
                     if (File.Exists(Path.Combine(_cfg.LlamaDir, "llama-server.exe")))
                         StartLlama();
                     else
-                        Log("未检测到 llama.cpp（缺 llama-server.exe），已跳过 llama-server 自动启动。" +
-                            "请打开「环境检测与下载向导」完成下载，或把文件放入 llama 目录后手动启动。");
+                        Log("llama.cpp não detectado (falta llama-server.exe); inicialização automática do llama-server pulada. " +
+                            "Abra o “Assistente de ambiente e download” para baixar, ou coloque os arquivos na pasta llama e inicie manualmente.");
                 }
                 if (_cfg.ProxyAutoStart) StartProxy();
                 // 启动过程禁用/启用按钮会移动键盘焦点，WPF 顺链 BringIntoView
-                // 把左栏滚到底部（用户误以为"过滤规则盖住了其他卡片"）——
+                // 把左栏滚到底部（用户误以为"as regras de filtro cobriram os outros cartões"）——
                 // 全部服务就绪后滚回顶部；仅未设置游戏目录时才聚焦该输入框引导填写
                 LeftScroll.ScrollToTop();
                 if (string.IsNullOrWhiteSpace(TxtGameDir.Text))
@@ -295,11 +295,11 @@ public partial class MainWindow : Window
         _cfg.LlamaDir = TxtLlamaDir.Text.Trim();
         _cfg.ModelFile = TxtModel.Text.Trim();
 
-        if (!TryParseInt(TxtThreads.Text, 1, 128, v => _cfg.Threads = v, "线程数")) ok = false;
-        if (!TryParseInt(TxtContext.Text, 256, 131072, v => _cfg.ContextSize = v, "上下文")) ok = false;
-        if (!TryParseInt(TxtUpstreamPort.Text, 1, 65535, v => _cfg.UpstreamPort = v, "上游端口")) ok = false;
-        if (!TryParseInt(TxtListenPort.Text, 1, 65535, v => _cfg.ListenPort = v, "监听端口")) ok = false;
-        if (!TryParseInt(TxtMaxTokens.Text, 16, 8192, v => _cfg.MaxTokensCeil = v, "token 上限")) ok = false;
+        if (!TryParseInt(TxtThreads.Text, 1, 128, v => _cfg.Threads = v, "threads")) ok = false;
+        if (!TryParseInt(TxtContext.Text, 256, 131072, v => _cfg.ContextSize = v, "contexto")) ok = false;
+        if (!TryParseInt(TxtUpstreamPort.Text, 1, 65535, v => _cfg.UpstreamPort = v, "Porta upstream")) ok = false;
+        if (!TryParseInt(TxtListenPort.Text, 1, 65535, v => _cfg.ListenPort = v, "Porta de escuta")) ok = false;
+        if (!TryParseInt(TxtMaxTokens.Text, 16, 8192, v => _cfg.MaxTokensCeil = v, "Limite de tokens")) ok = false;
 
         return ok;
     }
@@ -311,7 +311,7 @@ public partial class MainWindow : Window
             apply(v);
             return true;
         }
-        Log($"参数「{label}」无效：{text}（有效范围 {min}～{max}），已保留原值");
+        Log($"Parâmetro “{label}” inválido: {text} (faixa válida {min}–{max}); valor anterior mantido");
         return false;
     }
 
@@ -320,15 +320,15 @@ public partial class MainWindow : Window
         if (!ReadConfigFromUi()) return;
         _cfg.Save();
         ProxyPortText.Text = $" :{_cfg.ListenPort} → :{_cfg.UpstreamPort}";
-        Log("配置已保存到 settings.json（端口与参数改动需重启对应服务生效）");
-        MessageBox.Show(this, "配置已保存。\n\n端口、线程数等改动需重启 llama-server / 过滤代理后生效。",
-            "已保存", MessageBoxButton.OK, MessageBoxImage.Information);
+        Log("Configuração salva no settings.json (mudanças de porta/parâmetro exigem reiniciar o serviço)");
+        MessageBox.Show(this, "Configuração salva.\n\nMudanças de porta, threads etc. valem após reiniciar o llama-server / proxy de filtro.",
+            "Salvo", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void BtnResetPrompt_Click(object sender, RoutedEventArgs e)
     {
         TxtSystemPrompt.Text = AppConfig.DefaultSystemPrompt;
-        Log("已恢复默认系统提示词，点「保存配置」后生效。");
+        Log("Prompt padrão restaurado; clique em “Salvar configuração” para valer.");
     }
 
     // ==================== 服务控制 ====================
@@ -345,7 +345,7 @@ public partial class MainWindow : Window
         if (manager.NeedsLlama)
             StartLlama();
         else
-            Log($"当前翻译服务为 {manager.ActiveDisplayName}，跳过 llama-server（切回「本地 llama」后一键启动会带起它）");
+            Log($"Serviço atual: {manager.ActiveDisplayName}; pulando o llama-server (volte para “llama local” para o iniciar-tudo incluí-lo)");
         // 代理不依赖模型就绪（未命中过滤时会等上游），可立即启动
         StartProxy();
     }
@@ -387,16 +387,16 @@ public partial class MainWindow : Window
             }
             if (LlamaServerManager.IsPortListening(port))
             {
-                var msg = "端口 " + originalPort + " 起连续 20 个端口均被占用，无法启动过滤代理。" +
-                          "请检查是否有其他程序占用，或手动在设置里指定端口。";
+                var msg = "Porta " + originalPort + " e as 20 seguintes estão ocupadas; não dá para iniciar o proxy de filtro." +
+                          "Veja se outro programa está usando, ou defina a porta manualmente nas configurações.";
                 Log(msg);
-                MessageBox.Show(this, msg, "端口冲突", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, msg, "Conflito de porta", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             _cfg.ListenPort = port;
             _cfg.Save();
             TxtListenPort.Text = port.ToString();
-            Log("端口 " + originalPort + " 已被占用（可能是其他代理/旧实例），已自动切换到 " + port + " 并保存。");
+            Log("Porta " + originalPort + " estava ocupada (outro proxy/instância antiga?); trocou automaticamente para " + port + " e salvou.");
         }
 
         _glossary ??= Core.Glossary.GlossaryStore.Load(
@@ -437,16 +437,16 @@ public partial class MainWindow : Window
                             outFilter: _cfg.OutgoingFilterRules,
                             outOff: _cfg.DirectOutgoingOffChannels,
                             customColor: _cfg.CustomChannelColor);
-                        Log("已同步游戏目录 WoWTranslateDirect.json——游戏内 /reload 或重启游戏生效");
+                        Log("WoWTranslateDirect.json da pasta do jogo sincronizado — vale com /reload no jogo ou reiniciando o jogo");
                     }
                 }
-                catch (Exception ex) { Log("同步游戏目录配置失败：" + ex.Message); }
+                catch (Exception ex) { Log("Falha ao sincronizar a configuração da pasta do jogo: " + ex.Message); }
             }
         }
         catch (Exception ex)
         {
-            Log($"代理启动失败：{ex.Message}");
-            MessageBox.Show(this, $"代理启动失败：{ex.Message}", "错误",
+            Log($"Falha ao iniciar o proxy: {ex.Message}");
+            MessageBox.Show(this, $"Falha ao iniciar o proxy: {ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -519,7 +519,7 @@ public partial class MainWindow : Window
         _cfg.Save();
         UpdateChanColorSwatch();
         SyncDirectConfigToGameDir();
-        Log($"综合频道译文颜色已设置为 {_cfg.CustomChannelColor}（游戏内 /reload 生效）");
+        Log($"Cor da tradução do canal geral definida como {_cfg.CustomChannelColor} (vale com /reload no jogo)");
     }
 
     private void BtnChanColorNative_Click(object sender, RoutedEventArgs e)
@@ -528,7 +528,7 @@ public partial class MainWindow : Window
         _cfg.Save();
         UpdateChanColorSwatch();
         SyncDirectConfigToGameDir();
-        Log("综合频道译文已切换原色显示：频道标签着色、正文白色（游戏内 /reload 生效）");
+        Log("Tradução do canal geral na cor original: tag do canal colorida, texto branco (vale com /reload no jogo)");
     }
 
     private void BtnChanColorReset_Click(object sender, RoutedEventArgs e)
@@ -537,7 +537,7 @@ public partial class MainWindow : Window
         _cfg.Save();
         UpdateChanColorSwatch();
         SyncDirectConfigToGameDir();
-        Log("综合频道译文颜色已恢复按编号配色（游戏内 /reload 生效）");
+        Log("Cor da tradução do canal geral voltou a ser por número (vale com /reload no jogo)");
     }
 
 
@@ -548,7 +548,7 @@ public partial class MainWindow : Window
 
     /// <summary>服务下拉条目。ToString 直接给 Label——不能用 KeyValuePair+DisplayMemberPath：
     /// 先设 ItemsSource 后设 DisplayMemberPath 时，WPF 关闭态选择框不刷新模板，
-    /// 会把 ToString 的 "[Id, 名称]" 截断显示成一串乱码 ID。</summary>
+    /// 会把 ToString 的 "[Id, Nome]" 截断显示成一串乱码 ID。</summary>
     private sealed record SvcItem(string Id, string Label)
     {
         public override string ToString() => Label;
@@ -561,7 +561,7 @@ public partial class MainWindow : Window
         {
             var items = new List<SvcItem>
             {
-                new(Core.Providers.ProviderManager.LocalId, "本地 llama-server（本地 AI）"),
+                new(Core.Providers.ProviderManager.LocalId, "llama-server local (IA local)"),
             };
             items.AddRange(_cfg.Providers.Select(p => new SvcItem(p.Id, p.Name)));
             CmbActiveProvider.ItemsSource = items;
@@ -577,7 +577,7 @@ public partial class MainWindow : Window
     private void UpdateTitleWithService()
     {
         var svc = new Core.Providers.ProviderManager(_cfg).ActiveDisplayName;
-        Title = _baseTitle + " ｜ 翻译服务：" + svc;
+        Title = _baseTitle + " | Serviço de tradução: " + svc;
     }
 
     /// <summary>
@@ -604,8 +604,8 @@ public partial class MainWindow : Window
         _cfg.ActiveProviderId = (CmbActiveProvider.SelectedItem as SvcItem)?.Id ?? "local";
         _cfg.Save();
         var manager = new Core.Providers.ProviderManager(_cfg);
-        Log($"翻译服务已切换：{manager.ActiveDisplayName}" +
-            (manager.NeedsLlama ? "" : "（无需 llama-server，一键启动将跳过它）"));
+        Log($"Serviço de tradução trocado: {manager.ActiveDisplayName}" +
+            (manager.NeedsLlama ? "" : " (não precisa do llama-server; o iniciar-tudo pula ele)"));
         RefreshLlamaUiVisibility();
     }
 
@@ -619,9 +619,9 @@ public partial class MainWindow : Window
             _cfg.ActiveProviderId = Core.Providers.ProviderManager.LocalId;
         _cfg.Save();
         ReloadActiveProviderCombo();
-        Log("翻译服务列表已更新：" +
+        Log("Lista de serviços atualizada: " +
             (_cfg.Providers.Count == 0
-                ? "仅本地 llama"
+                ? "só llama local"
                 : string.Join("、", _cfg.Providers.Select(p => p.Name))));
     }
 
@@ -655,12 +655,12 @@ public partial class MainWindow : Window
         _cfg.Save();
         if (_llama is { State: LlamaState.Running or LlamaState.Starting })
         {
-            Log($"已切换模型：{model}，重启 llama-server 生效…");
-            Task.Run(() => _llama?.Restart("切换模型"));
+            Log($"Modelo trocado: {model}; reiniciando o llama-server para valer…");
+            Task.Run(() => _llama?.Restart("troca de modelo"));
         }
         else
         {
-            Log($"已选择模型：{model}（下次启动 llama-server 生效）");
+            Log($"Modelo selecionado: {model} (vale na próxima inicialização do llama-server)");
         }
     }
 
@@ -676,7 +676,7 @@ public partial class MainWindow : Window
         SyncSystemPromptFromUi();
         _cfg.Save();
         BtnTestProvider.IsEnabled = false;
-        Log("正在测试当前翻译服务…");
+        Log("Testando o serviço de tradução atual…");
         try
         {
             var manager = new Core.Providers.ProviderManager(_cfg);
@@ -685,9 +685,9 @@ public partial class MainWindow : Window
             var reply = await manager.TranslateAsync(ctx, CancellationToken.None);
             sw.Stop();
             Log(reply.Ok
-                ? $"✅ 翻译服务测试通过（{manager.ActiveDisplayName}，{sw.ElapsedMilliseconds}ms）：{reply.Translated}"
-                : $"❌ 翻译服务测试失败：{reply.Error}");
-            Log($"翻译服务测试：{(reply.Ok ? "成功" : "失败")} {reply.Error}");
+                ? $"✅ Teste do serviço OK ({manager.ActiveDisplayName}, {sw.ElapsedMilliseconds}ms): {reply.Translated}"
+                : $"❌ Teste do serviço falhou: {reply.Error}");
+            Log($"Teste do serviço de tradução: {(reply.Ok ? "sucesso" : "falha")} {reply.Error}");
         }
         finally
         {
@@ -701,7 +701,7 @@ public partial class MainWindow : Window
     {
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
-            Title = "选择游戏客户端根目录",
+            Title = "Escolher a pasta raiz do cliente do jogo",
         };
         if (dlg.ShowDialog(this) == true)
         {
@@ -732,7 +732,7 @@ public partial class MainWindow : Window
     private void BtnClearCache_Click(object sender, RoutedEventArgs e)
     {
         _proxy?.ClearCache();
-        Log("已手动清空响应缓存");
+        Log("Cache de respostas limpo manualmente");
     }
 
     private void BtnGlossary_Click(object sender, RoutedEventArgs e)
@@ -756,7 +756,7 @@ public partial class MainWindow : Window
         _allRows.Clear();
         _view.Clear();
         UpdateStats();
-        Log("统计计数已重置");
+        Log("Contadores zerados");
     }
 
     // ==================== 流量列表 ====================
@@ -765,7 +765,7 @@ public partial class MainWindow : Window
         System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (CmbFilter.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
-        _filterKind = item.Content?.ToString() ?? "全部";
+        _filterKind = item.Content?.ToString() ?? "Todos";
         RebuildView();
     }
 
@@ -777,21 +777,21 @@ public partial class MainWindow : Window
 
     private static string KindToName(TrafficKind k) => k switch
     {
-        TrafficKind.Filtered => "已过滤",
-        TrafficKind.CacheHit => "缓存",
-        TrafficKind.Model => "模型",
-        TrafficKind.UpstreamError => "错误",
-        TrafficKind.BadRequest => "请求异常",
+        TrafficKind.Filtered => "Filtrado",
+        TrafficKind.CacheHit => "Cache",
+        TrafficKind.Model => "Modelo",
+        TrafficKind.UpstreamError => "Erro",
+        TrafficKind.BadRequest => "Pedido inválido",
         _ => k.ToString()
     };
 
     private bool MatchesFilter(string kindName) => _filterKind switch
     {
-        "全部" => true,
-        "已过滤" => kindName == "已过滤",
-        "缓存命中" => kindName == "缓存",
-        "模型翻译" => kindName == "模型",
-        "错误" => kindName is "错误" or "请求异常",
+        "Todos" => true,
+        "Filtrado" => kindName == "Filtrado",
+        "Cache" => kindName == "Cache",
+        "Modelo" => kindName == "Modelo",
+        "Erro" => kindName is "Erro" or "Pedido inválido",
         _ => true
     };
 
@@ -922,19 +922,19 @@ public partial class MainWindow : Window
         if (total > 0)
         {
             var pct = 100.0 * notModel / total;
-            BarSaved.Text = $"模型负载削减 {pct:F1}%";
+            BarSaved.Text = $"Redução de carga {pct:F1}%";
             StatSaved.Text = $"{pct:F1}%";
             StatSavedDetail.Text =
-                $"{notModel} / {total} 条请求未进入模型（过滤 {filtered} + 缓存 {cache}）。" +
-                "日志基线：680 条请求中 609 条(88.6%)为系统噪音。";
+                $"{notModel} / {total} pedidos não foram ao modelo (filtrados {filtered} + cache {cache})." +
+                "Linha de base: 609 de 680 pedidos (88,6%) eram ruído do sistema.";
         }
         else
         {
-            BarSaved.Text = "模型负载削减 —";
+            BarSaved.Text = "Redução de carga —";
             StatSaved.Text = "—";
         }
 
-        StatCacheInfo.Text = $"缓存条目：{_proxy.CacheCount}（热层 {_proxy.CacheHotCount}）";
+        StatCacheInfo.Text = $"Itens no cache: {_proxy.CacheCount} (camada quente {_proxy.CacheHotCount})";
 
     }
 
@@ -991,10 +991,10 @@ public partial class MainWindow : Window
         {
             var (text, brush) = s switch
             {
-                LlamaState.Running => ("运行中", OkBrush()),
-                LlamaState.Starting => ("启动中…", WarnBrush()),
-                LlamaState.Crashed => ("异常退出", ErrBrush()),
-                _ => ("已停止", ErrBrush())
+                LlamaState.Running => ("em execução", OkBrush()),
+                LlamaState.Starting => ("iniciando…", WarnBrush()),
+                LlamaState.Crashed => ("saiu com erro", ErrBrush()),
+                _ => ("parado", ErrBrush())
             };
             LlamaStateText.Text = " " + text;
             LlamaDot.Fill = brush;
@@ -1009,7 +1009,7 @@ public partial class MainWindow : Window
 
     private void UpdateProxyDot(bool on)
     {
-        ProxyStateText.Text = on ? " 运行中" : " 已停止";
+        ProxyStateText.Text = on ? " em execução" : " parado";
         ProxyDot.Fill = on ? OkBrush() : ErrBrush();
     }
 
@@ -1052,28 +1052,28 @@ public partial class MainWindow : Window
         if (_tray != null) return;
         _tray = new System.Windows.Forms.NotifyIcon
         {
-            Text = "WoWTranslate 控制台",
+            Text = "WoWTranslate Console",
             Icon = CreateTrayIcon(),
             Visible = _cfg.MinimizeToTray,
         };
         _tray.DoubleClick += (_, _) => RestoreFromTray();
 
         var menu = new System.Windows.Forms.ContextMenuStrip();
-        menu.Items.Add("显示主窗口", null, (_, _) => RestoreFromTray());
+        menu.Items.Add("Mostrar janela principal", null, (_, _) => RestoreFromTray());
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
-        menu.Items.Add("启动全部服务（llama + 代理）", null,
+        menu.Items.Add("Iniciar todos os serviços (llama + proxy)", null,
             (_, _) => Dispatcher.BeginInvoke(new Action(() => { StartLlama(); StartProxy(); })));
-        menu.Items.Add("停止全部服务", null,
+        menu.Items.Add("Parar todos os serviços", null,
             (_, _) => Dispatcher.BeginInvoke(new Action(() => { StopLlama(); StopProxy(); })));
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
-        menu.Items.Add("术语表管理", null,
+        menu.Items.Add("Gerenciar glossário", null,
             (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Normal,
                 new Action(() => BtnGlossary_Click(this, new RoutedEventArgs()))));
-        menu.Items.Add("环境检测与下载向导", null,
+        menu.Items.Add("Assistente de ambiente e download", null,
             (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Normal,
                 new Action(() => BtnWizard_Click(this, new RoutedEventArgs()))));
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
-        menu.Items.Add("退出", null, (_, _) => ExitFromTray());
+        menu.Items.Add("Sair", null, (_, _) => ExitFromTray());
         _tray.ContextMenuStrip = menu;
     }
 
@@ -1111,10 +1111,10 @@ public partial class MainWindow : Window
             path.AddArc(0, 20, 12, 12, 90, 90);
             path.CloseFigure();
             g.FillPath(bg, path);
-            using var font = new System.Drawing.Font("Microsoft YaHei UI", 15f, System.Drawing.FontStyle.Bold);
+            using var font = new System.Drawing.Font("Segoe UI", 15f, System.Drawing.FontStyle.Bold);
             using var fg = System.Drawing.Brushes.White;
-            var sz = g.MeasureString("译", font);
-            g.DrawString("译", font, fg, (32 - sz.Width) / 2f, (32 - sz.Height) / 2f);
+            var sz = g.MeasureString("T", font);
+            g.DrawString("T", font, fg, (32 - sz.Width) / 2f, (32 - sz.Height) / 2f);
         }
         return System.Drawing.Icon.FromHandle(bmp.GetHicon());
     }
@@ -1134,13 +1134,13 @@ public partial class MainWindow : Window
         {
             var status = Core.DllSwitcher.Probe(gameDir, assets);
             _lastDllStatus = status;
-            TxtDllStatus.Text = $"当前：{status.CurrentText}\n" + string.Join("\n", status.Details);
+            TxtDllStatus.Text = $"Atual: {status.CurrentText}\n" + string.Join("\n", status.Details);
 
             UpdateDirectConfigHint();
         }
         catch (Exception ex)
         {
-            TxtDllStatus.Text = $"检测失败：{ex.Message}";
+            TxtDllStatus.Text = $"Falha na detecção: {ex.Message}";
         }
     }
 
@@ -1151,7 +1151,7 @@ public partial class MainWindow : Window
         {
             _cfg.SkipAutoDeploy = false;
             _cfg.Save();
-            Log("已解除卸载标记，恢复自动部署。");
+            Log("Marca de desinstalação removida; implantação automática restaurada.");
         }
         // 走统一入口：黑名单会弹窗拒绝部署；否则执行部署
         ApplyGameDirChange();
@@ -1176,12 +1176,12 @@ public partial class MainWindow : Window
                     outFilter: _cfg.OutgoingFilterRules,
                     outOff: _cfg.DirectOutgoingOffChannels,
                     customColor: _cfg.CustomChannelColor);
-                Log($"已更新游戏目录 WoWTranslateDirect.json（displayMode={_cfg.DirectDisplayMode}，outgoing={_cfg.DirectOutgoingMode}，log={App.DebugMode}，游戏内 /reload 生效）");
+                Log($"WoWTranslateDirect.json da pasta do jogo atualizado (displayMode={_cfg.DirectDisplayMode}, outgoing={_cfg.DirectOutgoingMode}, log={App.DebugMode}; vale com /reload no jogo)");
             }
         }
         catch (Exception ex)
         {
-            Log("同步 Track B 显示配置失败：" + ex.Message);
+            Log("Falha ao sincronizar a configuração de exibição Track B: " + ex.Message);
         }
         UpdateDirectConfigHint();
     }
@@ -1197,13 +1197,13 @@ public partial class MainWindow : Window
         {
             if (_lastDllStatus?.Current != Core.DllSwitcher.TrackDirect)
             {
-                TxtDirectDisplayHint.Text = "Direct DLL 未部署；修改上方设置时会自动写入游戏目录配置。";
+                TxtDirectDisplayHint.Text = "Direct DLL não implantada; ao mudar os ajustes acima, a configuração é gravada na pasta do jogo automaticamente.";
                 return;
             }
             var jsonPath = Path.Combine(TxtGameDir.Text.Trim(), "WoWTranslateDirect.json");
             if (!File.Exists(jsonPath))
             {
-                TxtDirectDisplayHint.Text = "⚠ 游戏目录还没有 WoWTranslateDirect.json，修改任一设置即可自动写入；游戏内 /reload 或重启客户端生效。";
+                TxtDirectDisplayHint.Text = "⚠ A pasta do jogo ainda não tem WoWTranslateDirect.json; mude qualquer ajuste para gravar automaticamente; vale com /reload no jogo ou reiniciando o cliente.";
                 return;
             }
             using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(jsonPath));
@@ -1216,12 +1216,12 @@ public partial class MainWindow : Window
                          Get("outFilter") == (_cfg.OutgoingFilterRules ?? "") &&
                          Get("outOff") == (_cfg.DirectOutgoingOffChannels ?? "");
             TxtDirectDisplayHint.Text = synced
-                ? "✔ 已与游戏目录配置同步；游戏内 /reload 或重启客户端生效。"
-                : "⚠ 界面配置与游戏目录不一致，改动任一设置即可自动写入；游戏内 /reload 或重启客户端生效。";
+                ? "✔ Sincronizado com a configuração da pasta do jogo; vale com /reload no jogo ou reiniciando o cliente."
+                : "⚠ A configuração da interface difere da pasta do jogo; mude qualquer ajuste para gravar automaticamente; vale com /reload no jogo ou reiniciando o cliente.";
         }
         catch
         {
-            TxtDirectDisplayHint.Text = "⚠ 游戏目录 WoWTranslateDirect.json 读取失败（可能已损坏），改动任一设置即可重写。";
+            TxtDirectDisplayHint.Text = "⚠ Falha ao ler o WoWTranslateDirect.json da pasta do jogo (pode estar corrompido); mude qualquer ajuste para regravar.";
         }
     }
 
@@ -1237,7 +1237,7 @@ public partial class MainWindow : Window
     private void TxtDirectPrefix_LostFocus(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded) return;
-        var prefix = string.IsNullOrWhiteSpace(TxtDirectPrefix.Text) ? "[译]" : TxtDirectPrefix.Text;
+        var prefix = string.IsNullOrWhiteSpace(TxtDirectPrefix.Text) ? "[PT]" : TxtDirectPrefix.Text;
         TxtDirectPrefix.Text = prefix;
         if (prefix == _cfg.DirectDisplayPrefix) return;
         _cfg.DirectDisplayPrefix = prefix;
@@ -1254,15 +1254,15 @@ public partial class MainWindow : Window
         var ok = false;
         Core.DllSwitcher.BlacklistHit? hit = null;
 
-        if (dir.Length == 0) status = "⚠ 未填写游戏目录——填写后自动部署翻译 DLL";
-        else if (!Directory.Exists(dir)) status = "⚠ 目录不存在：" + dir;
+        if (dir.Length == 0) status = "⚠ Pasta do jogo não informada — informe para implantar a DLL de tradução automaticamente";
+        else if (!Directory.Exists(dir)) status = "⚠ Pasta não existe: " + dir;
         else if ((hit = Core.DllSwitcher.DetectBlacklist(dir)) != null)
         {
             status = hit.BanRisk
-                ? $"❌ {hit.Server}：{hit.Reason}——本工具在该服务器会导致账号被封，已拒绝部署！"
-                : $"❌ {hit.Server}：{hit.Reason}，已拒绝部署。";
+                ? $"❌ {hit.Server}: {hit.Reason} — esta ferramenta causa banimento da conta nesse servidor; implantação recusada!"
+                : $"❌ {hit.Server}: {hit.Reason}; implantação recusada.";
         }
-        else { status = "✔ 目录有效"; ok = true; }
+        else { status = "✔ Pasta válida"; ok = true; }
 
         if (report)
         {
@@ -1291,9 +1291,9 @@ public partial class MainWindow : Window
         {
             _lastWarnedBlacklistDir = dir;
             var msg = hit.BanRisk
-                ? $"你选择的游戏目录属于 {hit.Server}。\n\n{hit.Reason}！\n本工具在该服务器会导致账号被封，已拒绝部署，请立即停止使用。"
-                : $"你选择的游戏目录属于 {hit.Server}。\n\n{hit.Reason}，已拒绝部署。";
-            MessageBox.Show(this, msg, "不支持的客户端", MessageBoxButton.OK,
+                ? $"A pasta do jogo escolhida é do {hit.Server}.\n\n{hit.Reason}!\nEsta ferramenta causa banimento da conta nesse servidor; implantação recusada, pare de usar imediatamente."
+                : $"A pasta do jogo escolhida é do {hit.Server}.\n\n{hit.Reason}; implantação recusada.";
+            MessageBox.Show(this, msg, "Cliente não suportado", MessageBoxButton.OK,
                 hit.BanRisk ? MessageBoxImage.Error : MessageBoxImage.Warning);
             Log("❌ " + msg.Replace("\n", " "));
         }
@@ -1311,7 +1311,7 @@ public partial class MainWindow : Window
         // 用户卸载后不再悄悄重装；点「重新部署 Direct DLL」可恢复（会清掉该标记）
         if (_cfg.SkipAutoDeploy)
         {
-            Log("ℹ 已跳过自动部署（此前卸载过 Direct DLL）；需要重装请点「重新部署 Direct DLL」。");
+            Log("ℹ Implantação automática pulada (Direct DLL foi desinstalada antes); para reinstalar, clique em “Reimplantar Direct DLL”.");
             return;
         }
         try
@@ -1329,7 +1329,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Log("自动部署失败：" + ex.Message);
+            Log("Falha na implantação automática: " + ex.Message);
         }
     }
 
@@ -1348,9 +1348,9 @@ public partial class MainWindow : Window
     {
         var gameDir = TxtGameDir.Text.Trim();
         if (MessageBox.Show(this,
-                "将从游戏目录卸载 Direct DLL（dinput8.dll / WoWTranslateDirect.dll / dlls.txt / WoWTranslateDirect.json）。\n\n" +
-                "部署前的原有文件会自动从 wtc_backup 还原；卸载后控制台不再自动重装，点「重新部署 Direct DLL」可恢复。\n\n继续卸载？",
-                "卸载 Direct DLL", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                "A Direct DLL será desinstalada da pasta do jogo (dinput8.dll / WoWTranslateDirect.dll / dlls.txt / WoWTranslateDirect.json).\n\n" +
+                "Os arquivos originais de antes da implantação serão restaurados do wtc_backup; depois de desinstalar, o console não reinstala sozinho — clique em “Reimplantar Direct DLL” para restaurar.\n\nContinuar a desinstalação?",
+                "Desinstalar Direct DLL", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
         var assets = System.IO.Path.Combine(AppContext.BaseDirectory, "assets", "direct-dll");
@@ -1371,7 +1371,7 @@ public partial class MainWindow : Window
     {
         if (_llama == null) return;
         // Stop 最长等 3 秒退出，放后台避免卡 UI；状态经 OnStateChanged 回 UI
-        System.Threading.Tasks.Task.Run(() => _llama.Restart("手动重启"));
+        System.Threading.Tasks.Task.Run(() => _llama.Restart("reinício manual"));
     }
 
     private void TxtLlamaMemLimit_LostFocus(object sender, RoutedEventArgs e)
@@ -1383,7 +1383,7 @@ public partial class MainWindow : Window
         if (mb == _cfg.LlamaMemLimitMB) return;
         _cfg.LlamaMemLimitMB = mb;
         _cfg.Save();
-        Log($"llama 内存阈值已设为 {mb} MB（持续超限 60 秒自动重启，重启后 10 分钟冷却）");
+        Log($"Limite de memória do llama definido em {mb} MB (60s acima do limite reinicia sozinho; 10 min de espera após reiniciar)");
     }
 
     private void ChkLlamaAutoRestart_Changed(object sender, RoutedEventArgs e)
@@ -1391,7 +1391,7 @@ public partial class MainWindow : Window
         if (!IsLoaded) return;
         _cfg.LlamaAutoRestart = ChkLlamaAutoRestart.IsChecked == true;
         _cfg.Save();
-        Log($"llama 自动重启（内存超限/崩溃拉起）已{(_cfg.LlamaAutoRestart ? "开启" : "关闭")}");
+        Log($"Reinício automático do llama (limite de memória/travamento): {(_cfg.LlamaAutoRestart ? "ligado" : "desligado")}");
     }
 
     // ==================== 发送消息过滤器（v41） ====================
@@ -1433,17 +1433,17 @@ public partial class MainWindow : Window
 
     private async Task RefreshUpdateStatusAsync(bool silent)
     {
-        if (!silent) TxtUpdateStatus.Text = "正在检查 GitHub Releases…";
+        if (!silent) TxtUpdateStatus.Text = "Verificando as Releases do GitHub…";
         var result = await Core.UpdateChecker.CheckAsync().ConfigureAwait(true);
         _latestReleaseUrl = result.HasUpdate ? result.ReleaseUrl : null;
-        BtnCheckUpdate.Content = result.HasUpdate ? "前往下载新版" : "检查更新";
+        BtnCheckUpdate.Content = result.HasUpdate ? "Baixar nova versão" : "Verificar atualizações";
         if (result.HasUpdate)
-            TxtUpdateStatus.Text = $"🎉 发现新版本 {result.LatestVersion}（当前 {result.LocalVersion}）——点「前往下载新版」获取";
+            TxtUpdateStatus.Text = $"🎉 Nova versão {result.LatestVersion} (atual {result.LocalVersion}) — clique em “Baixar nova versão”";
         else if (silent)
             TxtUpdateStatus.Text = result.LocalVersion.Length > 0
-                ? $"✔ 已是最新版本（{result.LocalVersion}）" : "尚未检查更新。";
+                ? $"✔ Já está na versão mais recente ({result.LocalVersion})" : "Ainda não verificou atualizações.";
         else
-            TxtUpdateStatus.Text = $"✔ 已是最新版本（{result.LocalVersion}）";
+            TxtUpdateStatus.Text = $"✔ Já está na versão mais recente ({result.LocalVersion})";
     }
 
     private async void BtnCheckUpdate_Click(object sender, RoutedEventArgs e)
@@ -1468,6 +1468,6 @@ public partial class MainWindow : Window
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url)
             { UseShellExecute = true });
         }
-        catch (Exception ex) { MessageBox.Show("无法打开浏览器：" + ex.Message, "打开失败", MessageBoxButton.OK, MessageBoxImage.Warning); }
+        catch (Exception ex) { MessageBox.Show("Não foi possível abrir o navegador: " + ex.Message, "Falha ao abrir", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 }

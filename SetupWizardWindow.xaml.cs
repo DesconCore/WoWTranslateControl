@@ -29,7 +29,7 @@ public partial class SetupWizardWindow : Window
             if (_busy)
             {
                 _cts?.Cancel();
-                Log("窗口已关闭：下载已停止，临时文件已清理");
+                Log("Janela fechada: download parado, arquivos temporários limpos");
             }
         };
         Loaded += async (_, _) => await InitializeAsync().ConfigureAwait(false);
@@ -46,14 +46,14 @@ public partial class SetupWizardWindow : Window
 
         await Dispatcher.InvokeAsync(() =>
         {
-            TxtHardware.Text = $"GPU：{gpu.Name}（显存 {(gpu.VramMb > 0 ? gpu.VramMb + "MB" : "未知")}）    " +
-                               $"内存：{ram}GB    逻辑核：{HardwareDetector.GetLogicalCores()}";
+            TxtHardware.Text = $"GPU: {gpu.Name} (VRAM {(gpu.VramMb > 0 ? gpu.VramMb + "MB" : "desconhecida")}）    " +
+                               $"RAM: {ram}GB núcleos lógicos: {HardwareDetector.GetLogicalCores()}";
             TxtAdvice.Text = rec.Summary;
-            Log($"推荐：{rec.LlamaAssetContains} 构建 + {rec.Model.FileName}");
+            Log($"Recomendado: build {rec.LlamaAssetContains} + {rec.Model.FileName}");
 
             CmbModel.ItemsSource = ModelAdvisor.Models;
             CmbModel.SelectedItem = rec.Model;
-            TxtStatus.Text = "检测完成";
+            TxtStatus.Text = "Detecção concluída";
         });
 
         await RefreshBuildsAsync().ConfigureAwait(false);
@@ -64,7 +64,7 @@ public partial class SetupWizardWindow : Window
         await Dispatcher.InvokeAsync(() =>
         {
             BtnRefreshBuilds.IsEnabled = false;
-            TxtBuildNote.Text = "正在获取 llama.cpp 最新 Release 资产清单…";
+            TxtBuildNote.Text = "Buscando a lista de arquivos da Release mais recente do llama.cpp…";
         });
         var (builds, error) = await ModelAdvisor.FetchLlamaBuilds(_cts?.Token ?? CancellationToken.None)
             .ConfigureAwait(false);
@@ -75,7 +75,7 @@ public partial class SetupWizardWindow : Window
             // 手动部署支持：已放好 llama-server.exe 的用户无需再下载构建
             if (File.Exists(Path.Combine(LlamaDir, "llama-server.exe")))
             {
-                TxtBuildNote.Text = $"✔ 检测到 {LlamaDir}\\llama-server.exe 已存在——llama.cpp 已就绪，无需重复下载；如需更换版本再选下方构建下载覆盖。";
+                TxtBuildNote.Text = $"✔ {LlamaDir}\\llama-server.exe já existe — llama.cpp pronto, sem precisar baixar de novo; para trocar de versão, escolha um build abaixo e baixe por cima.";
                 if (builds.Count > 0)
                 {
                     _builds = ModelAdvisor.OrderBuilds(builds, _recommendation!);
@@ -88,7 +88,7 @@ public partial class SetupWizardWindow : Window
             if (builds.Count == 0)
             {
                 TxtBuildNote.Text = string.IsNullOrEmpty(error)
-                    ? "GitHub 最近 30 个 release 中未找到 Windows 构建（发布方式可能又变了），请到 llama.cpp Releases 页手动下载 zip，解压到 llama 目录（保留 llama-server.exe）。"
+                    ? "Nenhum build Windows nas últimas 30 releases do GitHub (o formato pode ter mudado); baixe o zip manualmente na página de Releases do llama.cpp e extraia na pasta llama (mantenha o llama-server.exe)."
                     : error;
                 return;
             }
@@ -96,8 +96,8 @@ public partial class SetupWizardWindow : Window
             CmbBuild.ItemsSource = _builds;
             // 默认选中推荐的第一个
             CmbBuild.SelectedIndex = 0;
-            TxtBuildNote.Text = $"共 {_builds.Count} 个可用构建。推荐 {(_recommendation!.LlamaAssetContains.Contains("cuda") ? "CUDA" : "CPU")} 版" +
-                                "；CUDA 版还需下载 cudart 运行库一并解压。下载慢也可手动下载 zip 放入 llama 目录，重新点「刷新」即可识别。";
+            TxtBuildNote.Text = $"{_builds.Count} builds disponíveis. Recomendado: {(_recommendation!.LlamaAssetContains.Contains("cuda") ? "CUDA" : "CPU")}" +
+                                "; a versão CUDA também precisa do runtime cudart extraído junto. Se o download estiver lento, baixe o zip manualmente, coloque na pasta llama e clique em “Atualizar” para reconhecer.";
         });
     }
 
@@ -120,7 +120,7 @@ public partial class SetupWizardWindow : Window
         // 手动下载支持：zip 已放入 llama 目录 → 跳过下载，直接解压
         if (File.Exists(dest))
         {
-            Log($"检测到 {build.AssetName} 已存在，跳过下载，直接解压…");
+            Log($"{build.AssetName} já existe; pulando o download e extraindo direto…");
             ExtractBuildZip(dest);
             return;
         }
@@ -130,22 +130,22 @@ public partial class SetupWizardWindow : Window
     /// <summary>解压 llama.cpp / cudart 构建包到 llama 目录（阻塞几秒，UI 线程可接受）。</summary>
     private void ExtractBuildZip(string zipPath)
     {
-        Log($"正在解压 {Path.GetFileName(zipPath)} 到 {LlamaDir} …");
+        Log($"Extraindo {Path.GetFileName(zipPath)} para {LlamaDir} …");
         try
         {
             // 后台线程解压（数秒），完成后回 UI 报告
             Task.Run(() => System.IO.Compression.ZipFile.ExtractToDirectory(
                 zipPath, LlamaDir, overwriteFiles: true)).GetAwaiter().GetResult();
-            TxtStatus.Text = "llama.cpp 构建已解压完成";
-            Log($"解压完成：{LlamaDir}\\llama-server.exe 应已就绪，返回主窗口即可启动 llama-server");
+            TxtStatus.Text = "Build do llama.cpp extraído";
+            Log($"Extração concluída: {LlamaDir}\\llama-server.exe deve estar pronto; volte à janela principal para iniciar o llama-server");
             try { System.IO.File.Delete(zipPath); } catch { }
-            TxtStatus.Text = "llama.cpp 构建已解压完成（安装包已删除以释放空间）";
+            TxtStatus.Text = "Build do llama.cpp extraído (instalador apagado para liberar espaço)";
             ReportLlamaDirUsage();
         }
         catch (Exception ex)
         {
-            TxtStatus.Text = "自动解压失败，请手动解压";
-            Log($"自动解压失败：{ex.Message}。请手动将 {zipPath} 解压到 {LlamaDir}（需保留 llama-server.exe）");
+            TxtStatus.Text = "Extração automática falhou; extraia manualmente";
+            Log($"Extração automática falhou: {ex.Message}. Extraia {zipPath} manualmente para {LlamaDir} (mantenha o llama-server.exe)");
         }
     }
 
@@ -155,18 +155,18 @@ public partial class SetupWizardWindow : Window
         var dest = Path.Combine(LlamaDir, model.FileName);
         if (File.Exists(dest))
         {
-            Log($"模型已存在：{dest}，跳过下载（也支持手动下载 gguf 放到此路径）");
+            Log($"Modelo já existe: {dest}; pulando o download (também dá para baixar o gguf manualmente para esse caminho)");
             _downloadedModelFile = model.FileName;
             BtnApplyModel.IsEnabled = true;
-            TxtStatus.Text = "模型已就绪，可点「应用此模型」写入配置";
+            TxtStatus.Text = "Modelo pronto; clique em “Usar este modelo” para gravar na configuração";
             return;
         }
         await RunDownload(model.Url, dest, () =>
         {
             _downloadedModelFile = model.FileName;
             BtnApplyModel.IsEnabled = true;
-            TxtStatus.Text = "模型下载完成，可点「应用此模型」写入配置";
-            Log("模型下载完成");
+            TxtStatus.Text = "Download do modelo concluído; clique em “Usar este modelo” para gravar na configuração";
+            Log("Download do modelo concluído");
             ReportLlamaDirUsage();
         }).ConfigureAwait(false);
     }
@@ -188,8 +188,8 @@ public partial class SetupWizardWindow : Window
         });
         try
         {
-            Log($"开始下载：{url}");
-            TxtStatus.Text = $"下载中：{Path.GetFileName(dest)}";
+            Log($"Iniciando download: {url}");
+            TxtStatus.Text = $"Baixando: {Path.GetFileName(dest)}";
             // 不带 ConfigureAwait(false)：下载完成后回到 UI 线程，
             // 使 catch/finally 里的 UI 操作与 onDone 回调线程安全
             //（v25 崩溃根因：threadpool 续体上调 SetBusy/Progress 抛跨线程异常）
@@ -201,17 +201,17 @@ public partial class SetupWizardWindow : Window
         catch (OperationCanceledException)
         {
             TryDeletePartial(tmp);
-            Log("下载已停止，未完成的临时文件已清理（原文件不受影响）");
-            TxtStatus.Text = "下载已停止";
+            Log("Download parado; temporários incompletos limpos (arquivo original intacto)");
+            TxtStatus.Text = "Download parado";
         }
         catch (Exception ex)
         {
             TryDeletePartial(tmp);
-            Log($"下载失败：{ex.Message}（未完成的临时文件已清理）");
-            Log($"可手动下载（地址见上方「开始下载」日志行），放到 {Path.GetDirectoryName(dest)} 后重试：" +
-                "llama.cpp 的 zip 放入后在向导重新下载同文件会触发自动解压，或自行解压到 llama 目录；" +
-                "模型 gguf 放入即视为就绪。");
-            TxtStatus.Text = "下载失败（详见日志）";
+            Log($"Download falhou: {ex.Message} (temporários incompletos limpos)");
+            Log($"Dá para baixar manualmente (endereço na linha “Iniciando download” acima), colocar em {Path.GetDirectoryName(dest)} e tentar de novo: " +
+                "com o zip do llama.cpp no lugar, baixar o mesmo arquivo no assistente dispara a extração automática, ou extraia você mesmo na pasta llama; " +
+                "o gguf do modelo no lugar já conta como pronto.");
+            TxtStatus.Text = "Download falhou (veja o log)";
         }
         finally
         {
@@ -230,7 +230,7 @@ public partial class SetupWizardWindow : Window
     {
         if (_cts == null) return;
         _cts.Cancel();
-        Log("正在停止下载…");
+        Log("Parando o download…");
         BtnCancelDownload.IsEnabled = false;
     }
 
@@ -252,16 +252,16 @@ public partial class SetupWizardWindow : Window
                 string kind;
                 var reclaimable = false;
                 if (string.Equals(f.Name, "llama-server.exe", StringComparison.OrdinalIgnoreCase))
-                    kind = "程序";
+                    kind = "Programa";
                 else if (string.Equals(f.Name, _cfg.ModelFile, StringComparison.OrdinalIgnoreCase))
-                    kind = "使用中模型";
+                    kind = "Modelo em uso";
                 else if (f.Name.EndsWith(".gguf", StringComparison.OrdinalIgnoreCase))
-                { kind = "未使用模型"; reclaimable = true; }
+                { kind = "Modelo sem uso"; reclaimable = true; }
                 else if (f.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-                { kind = "遗留安装包"; reclaimable = true; }
+                { kind = "Instalador antigo"; reclaimable = true; }
                 else if (f.Name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
-                { kind = "残留临时文件"; reclaimable = true; }
-                else kind = "其他大文件";
+                { kind = "Temporário residual"; reclaimable = true; }
+                else kind = "Outro arquivo grande";
                 list.Add(new LargeFile(f.Name, f.Length, kind, reclaimable));
             }
         }
@@ -273,13 +273,13 @@ public partial class SetupWizardWindow : Window
     {
         var items = ScanLlamaDir();
         if (items.Count == 0) return;
-        Log("llama 目录大文件检测（>50MB）：");
+        Log("Arquivos grandes na pasta llama (>50MB):");
         foreach (var it in items)
             Log($"  [{it.Kind}] {it.Name}  {it.Size / 1048576.0:F0} MB" +
-                (it.Reclaimable ? "  ← 冗余，可清理" : ""));
+                (it.Reclaimable ? " ← redundante, pode limpar" : ""));
         var reclaim = items.Where(i => i.Reclaimable).Sum(i => i.Size);
         if (reclaim > 0)
-            Log($"  共 {reclaim / 1048576.0:F0} MB 可释放：点「清理未使用大文件」按钮处理");
+            Log($" Total liberável: {reclaim / 1048576.0:F0} MB — clique em “Limpar arquivos grandes sem uso”");
     }
 
     private void BtnCleanLlamaDir_Click(object sender, RoutedEventArgs e)
@@ -287,15 +287,15 @@ public partial class SetupWizardWindow : Window
         var targets = ScanLlamaDir().Where(i => i.Reclaimable).ToList();
         if (targets.Count == 0)
         {
-            Log("llama 目录没有可清理的冗余大文件");
-            TxtStatus.Text = "没有可清理的冗余大文件";
+            Log("Sem arquivos grandes redundantes para limpar na pasta llama");
+            TxtStatus.Text = "Nada redundante para limpar";
             return;
         }
         var bs = Convert.ToChar(92);
-        var msg = "将删除以下文件（使用中的模型和 llama-server.exe 不会被动）:" + bs.ToString() + "n" + bs.ToString() + "n" +
+        var msg = "Estes arquivos serão apagados (o modelo em uso e o llama-server.exe não são tocados):" + bs.ToString() + "n" + bs.ToString() + "n" +
                   string.Join(bs.ToString() + "n", targets.Select(t => $"[{t.Kind}] {t.Name}  {t.Size / 1048576.0:F0} MB")) +
-                  bs + 'n' + bs + $"共可释放 {targets.Sum(t => t.Size) / 1048576.0:F0} MB。确认删除？";
-        if (MessageBox.Show(msg, "清理确认", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                  bs + 'n' + bs + $"Total liberável: {targets.Sum(t => t.Size) / 1048576.0:F0} MB. Confirmar exclusão?";
+        if (MessageBox.Show(msg, "Confirmar limpeza", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
         var freed = 0L;
         var failed = 0;
@@ -309,12 +309,12 @@ public partial class SetupWizardWindow : Window
             catch (Exception ex)
             {
                 failed++;
-                Log($"删除失败 [{t.Name}]：{ex.Message}（文件可能被占用）");
+                Log($"Falha ao apagar [{t.Name}]: {ex.Message} (arquivo pode estar em uso)");
             }
         }
-        Log($"清理完成：删除 {targets.Count - failed} 个文件，释放 {freed / 1048576.0:F0} MB" +
-            (failed > 0 ? $"；{failed} 个删除失败（详见日志）" : ""));
-        TxtStatus.Text = $"清理完成，释放 {freed / 1048576.0:F0} MB";
+        Log($"Limpeza concluída: {targets.Count - failed} arquivos apagados, {freed / 1048576.0:F0} MB liberados" +
+            (failed > 0 ? $"; {failed} exclusões falharam (veja o log)" : ""));
+        TxtStatus.Text = $"Limpeza concluída, {freed / 1048576.0:F0} MB liberados";
         ReportLlamaDirUsage();
     }
 
@@ -333,7 +333,7 @@ public partial class SetupWizardWindow : Window
         _cfg.LlamaDir = LlamaDir;
         _cfg.ModelFile = _downloadedModelFile;
         _cfg.Save();
-        Log($"已写入配置：llama 目录 {LlamaDir}，模型 {_downloadedModelFile}。重启 llama-server 生效。");
-        TxtStatus.Text = "配置已应用（重启 llama-server 生效）";
+        Log($"Gravado na configuração: pasta llama {LlamaDir}, modelo {_downloadedModelFile}. Vale ao reiniciar o llama-server.");
+        TxtStatus.Text = "Configuração aplicada (vale ao reiniciar o llama-server)";
     }
 }
