@@ -420,7 +420,9 @@ public sealed class ProxyServer : IDisposable
         if (reply.Ok)
         {
             // 术语占位符还原（缓存里存还原后的最终译文）
-            var (restored, _) = GlossaryApplier.Restore(reply.Translated, ctx.GlossaryMap);
+            var (restored, allRestored) = GlossaryApplier.Restore(reply.Translated, ctx.GlossaryMap);
+            if (!allRestored)
+                OnLog?.Invoke($"Modelo mexeu nos placeholders; link/marca recuperado na tradução: {ctx.OriginalText}");
             // Remove prefixo vazado ("Aqui está a tradução:") e colapsa
             // linhas repetidas do loop do modelo antes de exibir/cachear.
             finalText = TranslationOutputCleaner.Clean(restored);

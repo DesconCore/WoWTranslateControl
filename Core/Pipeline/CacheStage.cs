@@ -122,10 +122,15 @@ public sealed class CacheStage : IMessageStage, IDisposable
 
     internal string BuildKey(TranslationContext ctx)
     {
-        // kv4：v50 缓存键移除 ProviderId（切翻译服务共享缓存），kv3 旧条目自然废弃，不清文件。
+        // kv5：chave pelo texto ORIGINAL, não pelo texto com placeholders.
+        // Com ctx.Text, "roll ⟦P0⟧" de itens diferentes colidia na mesma
+        // chave e reaproveitava a tradução (com o link do item anterior,
+        // ou sem link nenhum se a primeira tradução o perdeu) — /rw de
+        // loot repetido ficava sem o item certo pra sempre. kv4 entries
+        // ficam órfãs e são ignoradas, sem limpar o arquivo.
         var raw = string.Join('\x1f',
-            "kv4",
-            ctx.Text,
+            "kv5",
+            ctx.OriginalText,
             ctx.TargetLang ?? ctx.Config.InTargetLang,
             _glossary.Version.ToString(),
             _promptHash);

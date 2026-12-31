@@ -17,7 +17,9 @@ namespace WoWTranslateControl.Core.Glossary;
 ///      把系统标签 [HC] 翻成 [英雄模式]）。模型只应看到 ⟦P0⟧ ya。
 ///   2. 占位符使用 ⟦ ⟧ (U+27E6/27E7)，与游戏文本几乎不可能撞车；
 ///   3. 长术语优先替换（"Dragon's Breath" 不能被 "Dragon" 先吃掉）；
-///   4. 模型若吞掉占位符，Restore 找不到时静默放弃该条，不影响其余内容。
+///   4. 模型若吞掉 ⟦Pn⟧ 保护段，Restore 把缺失的 link/标记 recoloca no
+///      início da tradução（/rw 的 item link 不能 sumir）；⟦Gn⟧ 术语吞掉
+///      则放弃该条，不影响其余内容。
 /// </summary>
 public static class GlossaryApplier
 {
@@ -98,16 +100,14 @@ public static class GlossaryApplier
                 translated = translated.Replace(kv.Key, kv.Value);
         }
 
-        // 兜底：模型篡改了 ⟦ ⟧ 字符时按编号正则救回（容忍占位符内多余空格；
-        // 查表 key 按编号归一化，匹配 map 里的规范形式）
-        if (translated.Contains('⟦'))
-        {
-            translated = Regex.Replace(
-                translated,
-                @"⟦\s*([GP])\s*(\d+)\s*⟧",
-                m => map.TryGetValue("⟦" + m.Groups[1].Value + m.Groups[2].Value + "⟧",
-                    out var v) ? v : m.Value);
-        }
+        // 兜底：模型篡改了 ⟦ ⟧ 字符时按编号正则救回（容忍占位符内多余空格
+        // 与 【P0】/[P0] 这类改写；查表 key 按编号归一化，只替换 map 里
+        // 真实存在的占位符，正文里偶然的 [P0] 不受影响）
+        translated = Regex.Replace(
+            translated,
+            @"(?:⟦|【|\[)\s*([GP])\s*(\d+)\s*(?:⟧|】|\])",
+            m => map.TryGetValue("⟦" + m.Groups[1].Value + m.Groups[2].Value + "⟧",
+                out var v) ? v : m.Value);
 
         // 终审：模型无中生有的占位符（map 里没有对应项，如从提示词示例抄来的 ⟦G12⟧，
         // v24 实测）对玩家是纯噪音，直接删除并压缩产生的连续空格
@@ -118,7 +118,32 @@ public static class GlossaryApplier
                 translated = Regex.Replace(cleaned, @"  +", " ").Trim();
         }
 
-        var allRestored = !translated.Contains('⟦');
+        // 模型直接吞掉 ⟦Pn⟧ 时（小模型常见，/rw 里 link de item sumia
+        // sem deixar rastro）：保护段是 link/标记，丢了就没法 clicar —
+        // 把缺失的保护段 recoloca no início da tradução (início, não fim:
+        // mensagem de saída longa pode ser cortada no limite do chat e o
+        // link no fim seria o primeiro a cair). Termos ⟦Gn⟧ não são
+        // recolocados: termo solto no início só poluiria a frase.
+        var missing = new List<string>();
+        foreach (var group in map
+                     .Where(kv => kv.Key.StartsWith("⟦P", StringComparison.Ordinal))
+                     .GroupBy(kv => kv.Value))
+        {
+            var present = 0;
+            var at = 0;
+            while ((at = translated.IndexOf(group.Key, at,
+                       StringComparison.Ordinal)) >= 0)
+            {
+                present++;
+                at += group.Key.Length;
+            }
+            for (var i = present; i < group.Count(); i++)
+                missing.Add(group.Key);
+        }
+        if (missing.Count > 0)
+            translated = string.Join(" ", missing) + " " + translated.TrimStart();
+
+        var allRestored = !translated.Contains('⟦') && missing.Count == 0;
         return (translated, allRestored);
     }
 
