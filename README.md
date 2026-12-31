@@ -3,6 +3,13 @@
 Tradutor de chat em tempo real para WoW 3.3.5: o chat em inglês aparece em
 português brasileiro e o que você escreve em português sai em inglês.
 
+## Tutorial
+
+Novo por aqui? Siga o passo a passo completo em
+[`docs/TUTORIAL.md`](docs/TUTORIAL.md): baixar, instalar o modelo,
+iniciar os serviços, implantar a DLL, usar no jogo, modo leve/FPS,
+problemas comuns e como remover.
+
 ## Como funciona
 
 - Console WPF sobe o serviço de tradução local (llama.cpp + modelo gguf);
