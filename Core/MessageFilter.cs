@@ -59,6 +59,7 @@ public static class MessageFilter
         "sozinha", "pronto", "pronta", "certo", "errado", "forte", "fraco",
         "pequeno", "novo", "nova", "velho", "primeiro", "melhor", "pior",
         "maior", "cheio", "vazio", "livre",
+        "eai", "eae", "opa", "salve", "falae", "blz", "vlw", "obg", "pfv", "pq", "tbm", "hj", "agr", "dps", "qnd", "mt", "mto", "brigado", "brigada", "valeuu", "boraa", "oii", "oiii", "simm", "naoo", "ajudaa", "esperaa", "vemmm", "obrigadoo", "tchauu", "flw", "falou", "tmj", "show", "top", "massa", "legal", "tranquilo", "suave", "demorou", "fechou", "combinado", "entendido", "perfeito", "otimo", "ótimo", "excelente", "maravilha", "parabéns", "felicidades", "saudade", "saudades", "abraço", "abraco", "beijo", "beijos", "oi", "ola", "olá", "bora", "valeu", "obrigado", "obrigada", "sim", "nao", "não", "espera", "esperem", "vem", "venham", "vamos", "ajuda", "ajudem", "socorro", "cura", "puxa", "puxem", "mata", "matem", "convida", "chama", "tchau", "desculpa", "desculpe", "calma", "beleza", "galera", "pessoal", "pronto", "pronta", "cuidado", "parabens", "feliz", "entendi", "favor", "licenca", "licença",
     };
 
     // Palavras que sozinhas já denunciam português (não existem em EN/ES).
@@ -67,6 +68,9 @@ public static class MessageFilter
         "você", "voce", "obrigado", "obrigada", "não", "nao", "então", "entao",
         "alguém", "alguem", "amanhã", "amanha", "missão", "missao", "guilda",
         "ninguém", "ninguem", "masmorra", "curandeiro",
+        // Curtas/saudação/gíria: sozinhas já são pt-BR (oi, bora, valeu...).
+        // Fora de propósito as ambíguas com inglês (a, no, do, me, as, ai).
+        "oi", "oii", "oiii", "ola", "olá", "eai", "eae", "opa", "salve", "falae", "bora", "boraa", "valeu", "vlw", "obrigado", "obrigada", "obrigadoo", "brigado", "brigada", "obg", "sim", "simm", "nao", "não", "naoo", "espera", "esperaa", "esperem", "vem", "venham", "vamos", "ajuda", "ajudaa", "ajudem", "socorro", "cura", "puxa", "puxem", "mata", "matem", "convida", "chama", "tchau", "tchauu", "flw", "falou", "desculpa", "desculpe", "calma", "beleza", "blz", "galera", "pessoal", "pronto", "pronta", "cuidado", "parabens", "parabéns", "feliz", "entendi", "entendido", "combinado", "fechou", "demorou", "tmj", "pfv", "favor", "licenca", "licença", "saudade", "saudades",
     };
 
     /// <summary>
