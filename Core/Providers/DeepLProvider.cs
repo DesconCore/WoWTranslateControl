@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -50,36 +51,45 @@ public sealed class DeepLProvider : ITranslationProvider
             ? "https://api-free.deepl.com/v2/translate"
             : "https://api.deepl.com/v2/translate";
 
+    /// <summary>Remove espaços/aspas colados junto com a chave (cópia da
+    /// página da conta). Nunca registra a chave em log.</summary>
+    public static string CleanKey(string apiKey) =>
+        new string((apiKey ?? "").Where(c => !char.IsWhiteSpace(c) && c != '"' && c != '\'').ToArray());
+
     public static string PlanLabel(string apiKey) =>
         string.IsNullOrWhiteSpace(apiKey) ? "sem chave"
         : IsFreeKey(apiKey) ? "DeepL Free" : "DeepL Pro";
 
     public async Task<ProviderReply> TranslateAsync(TranslationContext ctx, CancellationToken ct)
     {
-        var key = _entry.ApiKey.Trim();
+        var key = CleanKey(_entry.ApiKey);
         if (key.Length == 0)
             return new ProviderReply(false, "", ctx.OriginalText,
                 "DeepL sem chave de API: abra Gerenciar serviços e cole sua chave DeepL");
 
         try
         {
-            var body = BuildRequest(ctx);
-            using var content = new ByteArrayContent(body);
-            content.Headers.ContentType = new("application/json");
-            using var req = new HttpRequestMessage(HttpMethod.Post, EndpointFor(key))
+            // 1ª tentativa: pedido completo (tags XML pros placeholders).
+            var (status, text) = await SendAsync(key, EndpointFor(key), BuildRequest(ctx, xml: true), ct).ConfigureAwait(false);
+            if (status == 403)
             {
-                Content = content
-            };
-            req.Headers.Authorization = new("DeepL-Auth-Key", key);
-
-            using var resp = await ProxyServer.SharedHttp
-                .SendAsync(req, _cfg.UpstreamTimeoutSec, ct).ConfigureAwait(false);
-            var text = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-
-            if (!resp.IsSuccessStatusCode)
-                return new ProviderReply(false, text, ctx.OriginalText,
-                    DescribeError((int)resp.StatusCode, text));
-
+                // Chave Developer/Free nova pode morar no outro host:
+                // tenta o endpoint alternativo uma vez antes de desistir.
+                var alt = IsFreeKey(key) ? "https://api.deepl.com/v2/translate" : "https://api-free.deepl.com/v2/translate";
+                var (s2, t2) = await SendAsync(key, alt, BuildRequest(ctx, xml: true), ct).ConfigureAwait(false);
+                if (s2 >= 200 && s2 < 300) { status = s2; text = t2; }
+                else if (s2 != 403) { status = s2; text = t2; }
+            }
+            if (status == 400)
+            {
+                // 400 costuma ser o tag_handling=xml recusando algo do
+                // texto do chat. Repete simples, sem XML: placeholders
+                // vão como texto e o Restore continua funcionando.
+                var (s3, t3) = await SendAsync(key, EndpointFor(key), BuildRequest(ctx, xml: false), ct).ConfigureAwait(false);
+                status = s3; text = t3;
+            }
+            if (status < 200 || status >= 300)
+                return new ProviderReply(false, text, ctx.OriginalText, DescribeError(status, text));
             var translated = ExtractText(text);
             if (string.IsNullOrWhiteSpace(translated))
                 return new ProviderReply(false, text, ctx.OriginalText,
@@ -95,7 +105,17 @@ public sealed class DeepLProvider : ITranslationProvider
         }
     }
 
-    internal byte[] BuildRequest(TranslationContext ctx)
+    private async Task<(int Status, string Body)> SendAsync(string key, string url, byte[] body, CancellationToken ct)
+    {
+        using var content = new ByteArrayContent(body);
+        content.Headers.ContentType = new("application/json");
+        using var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = content };
+        req.Headers.Authorization = new("DeepL-Auth-Key", key);
+        using var resp = await ProxyServer.SharedHttp.SendAsync(req, _cfg.UpstreamTimeoutSec, ct).ConfigureAwait(false);
+        return ((int)resp.StatusCode, await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+    }
+
+    internal byte[] BuildRequest(TranslationContext ctx, bool xml = true)
     {
         // Saída (jogador falando português): PT → EN-US.
         // Entrada: EN → PT-BR. SourceLang/TargetLang do contexto mandam.
@@ -109,11 +129,11 @@ public sealed class DeepLProvider : ITranslationProvider
             w.WriteStartObject();
             w.WritePropertyName("text");
             w.WriteStartArray();
-            w.WriteStringValue(ProtectPlaceholders(ctx.Text));
+            w.WriteStringValue(xml ? ProtectPlaceholders(ctx.Text) : ctx.Text);
             w.WriteEndArray();
             w.WriteString("source_lang", source);
             w.WriteString("target_lang", target);
-            w.WriteString("tag_handling", "xml");
+            if (xml) w.WriteString("tag_handling", "xml");
             w.WriteBoolean("preserve_formatting", true);
             w.WriteEndObject();
         }
@@ -146,17 +166,34 @@ public sealed class DeepLProvider : ITranslationProvider
         return null;
     }
 
-    private static string DescribeError(int status, string body) => status switch
+    private static string DescribeError(int status, string body)
     {
-        400 => $"DeepL recusou o pedido (400): {Trunc(body)}",
-        403 => "DeepL recusou a chave (403): chave inválida ou de outro plano — confira em Gerenciar serviços",
-        404 => "DeepL não achou o recurso (404): confira se a chave é Free (:fx) ou Pro",
-        413 => "DeepL: mensagem grande demais (413)",
-        429 => "DeepL: muitas requisições, aguarde um pouco (429)",
-        456 => "DeepL: cota do plano esgotada (456) — o fallback local assume",
-        503 => "DeepL indisponível no momento (503)",
-        _ => $"DeepL respondeu HTTP {status}: {Trunc(body)}",
-    };
+        var detail = ExtractMessage(body);
+        var suffix = detail.Length > 0 ? $" Motivo do DeepL: {detail}" : "";
+        return status switch
+        {
+            400 => $"DeepL recusou o pedido (HTTP 400, parâmetro inválido).{suffix}",
+            401 or 403 => $"DeepL recusou a chave (HTTP {status}): chave inválida, apagada ou de outro plano (Free/Developer termina em :fx). Gere outra em deepl.com e cole em Gerenciar serviços.{suffix}",
+            404 => $"DeepL não achou o recurso (HTTP 404): confira o plano da chave.{suffix}",
+            413 => "DeepL: mensagem grande demais (HTTP 413)",
+            429 or 529 => $"DeepL: muitas requisições, aguarde um pouco (HTTP {status})",
+            456 => "DeepL: cota do plano esgotada (HTTP 456) — a reserva local assume",
+            503 => "DeepL indisponível no momento (HTTP 503)",
+            _ => $"DeepL respondeu HTTP {status}.{suffix}",
+        };
+    }
+
+    private static string ExtractMessage(string body)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("message", out var m))
+                return Trunc(m.GetString() ?? "");
+        }
+        catch { }
+        return Trunc(body.Trim());
+    }
 
     /// <summary>
     /// Teste da chave pela janela de serviços: traduz uma frase curta e
@@ -164,7 +201,7 @@ public sealed class DeepLProvider : ITranslationProvider
     /// </summary>
     public static async Task<string> TestKeyAsync(string apiKey, int timeoutSec)
     {
-        var key = apiKey.Trim();
+        var key = CleanKey(apiKey);
         if (key.Length == 0) return "Cole a chave de API do DeepL primeiro.";
         try
         {

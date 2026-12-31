@@ -103,7 +103,12 @@ public sealed class ProviderManager
 
         OnLog?.Invoke($"{externalName} falhou ({reply.Error}); tentando o llama local");
         var fallback = await _llama.TranslateAsync(ctx, ct).ConfigureAwait(false);
-        if (fallback.Ok) return fallback;
+        if (fallback.Ok)
+        {
+            // Reserva funcionou: mensagem traduzida, sem linha ERR.
+            OnLog?.Invoke($"Reserva local traduziu no lugar do {externalName}");
+            return fallback;
+        }
         OnLog?.Invoke("llama local também não respondeu (ligue o llama-server para ter fallback)");
         // Motivo completo na linha do log: provedor + causa + fallback.
         return new ProviderReply(false, reply.RawBody, ctx.OriginalText,
@@ -117,7 +122,7 @@ public sealed class ProviderManager
         if (string.IsNullOrEmpty(error)) return false;
         foreach (var marker in new[]
         {
-            "403", "456", "sem chave", "sem endereço", "sem nome do modelo",
+            "400", "401", "403", "456", "sem chave", "sem endereço", "sem nome do modelo",
             "chave inválida", "cota",
         })
             if (error.Contains(marker, StringComparison.OrdinalIgnoreCase))
