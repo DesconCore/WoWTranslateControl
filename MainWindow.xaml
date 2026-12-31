@@ -61,12 +61,19 @@
             </Setter>
         </Style>
 
-        <!-- Botão com texto longo quebra em duas linhas em vez de cortar ("Reimplantar Dire…") -->
-        <Style x:Key="WrapBtn" TargetType="Button">
+        <!-- Botão com texto longo quebra em duas linhas em vez de cortar ("Reimplantar Dire…").
+             BasedOn no estilo implícito: sem isso o estilo explícito substitui o tema
+             escuro do botão e ele volta ao padrão branco do Windows com texto claro
+             herdado (branco no branco, ilegível). Cores explícitas como garantia. -->
+        <Style x:Key="WrapBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{StaticResource PanelAltBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
             <Setter Property="ContentTemplate">
                 <Setter.Value>
                     <DataTemplate>
-                        <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
@@ -477,7 +484,8 @@
                                         <Setter Property="ContentTemplate">
                                             <Setter.Value>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center" />
+                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"
+                                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                                 </DataTemplate>
                                             </Setter.Value>
                                         </Setter>
