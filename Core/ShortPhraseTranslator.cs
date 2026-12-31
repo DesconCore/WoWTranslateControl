@@ -22,6 +22,14 @@ public static class ShortPhraseTranslator
     // Chaves sem acento, minúsculas, espaços simples.
     private static readonly Dictionary<string, string> Map = new(StringComparer.Ordinal)
     {
+        // sobre o tradutor (pergunta real do Alan que caiu no Q1)
+        ["que uso para traduzir o que voce fala"] = "what do I use to translate what you say",
+        ["o que uso para traduzir o que voce fala"] = "what do I use to translate what you say",
+        ["que programa uso para traduzir"] = "what program do I use to translate",
+        ["e um programa"] = "it's a program",
+        ["e um programa de traducao"] = "it's a translation program",
+        ["uso um programa para traduzir"] = "I use a program to translate",
+        ["uso um tradutor"] = "I use a translator",
         // saudações
         ["oi"] = "hi", ["oii"] = "hi", ["oiii"] = "hi", ["ola"] = "hello",
         ["eai"] = "hey", ["eae"] = "hey", ["opa"] = "hey", ["salve"] = "hey",

@@ -31,6 +31,17 @@ public sealed class OpenAiCompatProvider : ITranslationProvider
 
     public async Task<ProviderReply> TranslateAsync(TranslationContext ctx, CancellationToken ct)
     {
+        // Serviço criado e não preenchido (endereço/modelo vazios) falhava
+        // depois de segundos com erro genérico. Falha rápido e claro, pro
+        // fallback local assumir na hora.
+        if (string.IsNullOrWhiteSpace(_entry.Endpoint) ||
+            !Uri.TryCreate(_entry.Endpoint.Trim(), UriKind.Absolute, out var uri) ||
+            (uri.Scheme != "http" && uri.Scheme != "https"))
+            return new ProviderReply(false, "", ctx.OriginalText,
+                $"serviço '{_entry.Name}' sem endereço de API válido: abra Gerenciar serviços e preencha o endereço (ou exclua o serviço)");
+        if (string.IsNullOrWhiteSpace(_entry.Model))
+            return new ProviderReply(false, "", ctx.OriginalText,
+                $"serviço '{_entry.Name}' sem nome do modelo: abra Gerenciar serviços e preencha o modelo");
         try
         {
             var body = BuildRequest(ctx);
@@ -46,6 +57,9 @@ public sealed class OpenAiCompatProvider : ITranslationProvider
             using var resp = await ProxyServer.SharedHttp
                 .SendAsync(req, _cfg.UpstreamTimeoutSec, ct).ConfigureAwait(false);
             var text = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+            if (!resp.IsSuccessStatusCode)
+                return new ProviderReply(false, text, ctx.OriginalText,
+                    $"serviço '{_entry.Name}' respondeu HTTP {(int)resp.StatusCode}: {Trunc(text)}");
             var translated = ExtractContent(text);
             if (translated == null)
                 return new ProviderReply(false, text, ctx.OriginalText,

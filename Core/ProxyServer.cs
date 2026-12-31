@@ -430,11 +430,35 @@ public sealed class ProxyServer : IDisposable
             // português (ou CJK/vazio), não envia como "tradução" nem grava
             // no cache — envia o original, como numa falha do provedor.
             // Inglês normal com apóstrofos (don't/can't) é aceito.
+            var qReason = "";
             if (finalText.Length == 0 ||
                 (ctx.Outgoing &&
-                !MessageFilter.IsAcceptableOutgoingEnglish(finalText, out var qReason)))
+                !MessageFilter.IsAcceptableOutgoingEnglish(finalText, out qReason)))
             {
-                OnLog?.Invoke($"Tradução reprovada na qualidade (vazia/só prefixo ou saída ainda em português), enviando o original: {ctx.OriginalText}");
+                // Antes o motivo (qReason) e o texto reprovado não iam pro
+                // log: a linha Q1 não dizia POR QUE reprovou. Agora diz, e
+                // tenta traduzir mais uma vez antes de enviar o original.
+                OnLog?.Invoke($"Tradução reprovada na qualidade ({(finalText.Length == 0 ? "vazia/só prefixo" : qReason)}): '{finalText}' de '{ctx.OriginalText}'; tentando de novo");
+                var (retry, retryShed) = await TranslateQueuedAsync(ctx, ct).ConfigureAwait(false);
+                if (!retryShed && retry.Ok)
+                {
+                    var (restored2, _) = GlossaryApplier.Restore(retry.Translated, ctx.GlossaryMap);
+                    var retryText = TranslationOutputCleaner.Clean(restored2);
+                    if (retryText.Length > 0 &&
+                        (!ctx.Outgoing ||
+                         MessageFilter.IsAcceptableOutgoingEnglish(retryText, out qReason)))
+                    {
+                        finalText = retryText;
+                        kind = TrafficKind.Model;
+                        ruleId = "M1";
+                        ruleName = "tradução do modelo (2ª tentativa)";
+                        _cacheStage.Put(ctx, finalText);
+                        Interlocked.Increment(ref ModelCount);
+                        goto QualityDone;
+                    }
+                    OnLog?.Invoke($"2ª tentativa também reprovada ({qReason}): '{retryText}'");
+                }
+                OnLog?.Invoke($"Enviando o original sem traduzir: {ctx.OriginalText}");
                 finalText = ctx.OriginalText;
                 kind = TrafficKind.UpstreamError;
                 ruleId = "Q1";
@@ -449,6 +473,7 @@ public sealed class ProxyServer : IDisposable
                 _cacheStage.Put(ctx, finalText);
                 Interlocked.Increment(ref ModelCount);
             }
+            QualityDone: ;
         }
         else
         {
@@ -456,7 +481,8 @@ public sealed class ProxyServer : IDisposable
             finalText = ctx.OriginalText;
             kind = TrafficKind.UpstreamError;
             ruleId = "ERR";
-            ruleName = "falha do serviço";
+            ruleName = "falha do serviço: " + ShortReason(reply.Error);
+            OnLog?.Invoke($"Falha do serviço ({channel ?? "-"}): {reply.Error}");
             Interlocked.Increment(ref ErrorCount);
         }
 
@@ -480,6 +506,15 @@ public sealed class ProxyServer : IDisposable
             .ConfigureAwait(false);
     }
 
+
+    /// <summary>Motivo curto pra caber na coluna do log (o completo vai
+    /// na linha de log e no texto da linha de tráfego).</summary>
+    private static string ShortReason(string? error)
+    {
+        if (string.IsNullOrWhiteSpace(error)) return "sem motivo informado";
+        var e = error.Trim();
+        return e.Length <= 70 ? e : e[..70] + "…";
+    }
 
     // ==================== fila do modelo: prioridade + coalescência ====================
     // O llama-server roda com --parallel 1: sem fila aqui, um flood do World

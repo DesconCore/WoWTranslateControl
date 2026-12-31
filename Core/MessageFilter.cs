@@ -120,6 +120,23 @@ public static class MessageFilter
     /// aqui faz o ProxyServer enviar o original em vez de uma "tradução"
     /// que continua em português — e não grava isso no cache.
     /// </summary>
+    // Palavras inglesas comuns: presença forte indica saída já em inglês.
+    private static readonly HashSet<string> EnglishWords = new(StringComparer.Ordinal)
+    {
+        "the","you","your","what","do","does","did","use","using","used","to",
+        "translate","say","says","said","speak","speaking","program","how",
+        "why","when","where","who","is","are","was","were","i","me","my",
+        "we","they","he","she","it","this","that","with","for","and","or",
+        "not","can","could","would","should","please","thanks","thank","need",
+        "want","go","going","come","here","there","now","just","like","know",
+    };
+    // Existem em inglês E português: sozinhas não denunciam português.
+    private static readonly HashSet<string> AmbiguousEnPt = new(StringComparer.Ordinal)
+    {
+        "via","show","top","legal","sim","para","dano","cura","normal","morte",
+        "casa","come","luta","fala","data","base","area","solo","total","final",
+    };
+
     public static bool IsAcceptableOutgoingEnglish(string? translated, out string reason)
     {
         var plain = RePlaceholder.Replace(StripWoWMarkup(translated ?? string.Empty),
@@ -136,7 +153,22 @@ public static class MessageFilter
         }
         if (LooksPortuguese(plain, minWords: 2, out var detail))
         {
-            reason = $"tradução ainda parece português ({detail})";
+            // Inglês dominante com 1 palavra ambígua (via/show/top/legal/sim/
+            // para existem nos dois idiomas) não é português: ex. "what do
+            // you use to translate what you say" não pode cair no Q1.
+            var enHits = 0; var ptHits = 0;
+            foreach (Match m in ReWord.Matches(plain))
+            {
+                var w = m.Value.Trim('\'').ToLowerInvariant();
+                if (EnglishWords.Contains(w)) enHits++;
+                if (PtWords.Contains(w) && !AmbiguousEnPt.Contains(w)) ptHits++;
+            }
+            if (enHits >= 3 && ptHits <= 1)
+            {
+                reason = "";
+                return true;
+            }
+            reason = $"tradução ainda parece português ({detail}, inglês={enHits})";
             return false;
         }
         reason = "";

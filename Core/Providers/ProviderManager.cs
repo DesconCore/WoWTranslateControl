@@ -67,30 +67,61 @@ public sealed class ProviderManager
             return await _llama.TranslateAsync(ctx, ct).ConfigureAwait(false);
         }
 
+        // Provedor externo (DeepL ou compatível com OpenAI): uma nova
+        // tentativa em falha passageira (rede/429/5xx), depois fallback
+        // pro llama local. Antes só o DeepL tinha fallback: serviço
+        // personalizado falhando virava "falha do serviço" e a mensagem
+        // saía sem tradução, sem o motivo aparecer na linha do log.
+        Func<Task<ProviderReply>> callExternal;
+        string externalName;
         if (entry.Type == "deepl")
         {
             if (!_deepl.TryGetValue(entry.Id, out var deepl))
                 _deepl[entry.Id] = deepl = new DeepLProvider(_cfg, entry);
-
-            var dreply = await deepl.TranslateAsync(ctx, ct).ConfigureAwait(false);
-            if (dreply.Ok) return dreply;
-
-            // Fallback local: DeepL sem chave/cota/rede não pode travar o
-            // chat. Se o llama-server estiver ligado, ele traduz; se não
-            // estiver, devolve a falha do DeepL e o代理 mostra o original.
-            OnLog?.Invoke($"DeepL falhou ({dreply.Error}); tentando o llama local");
-            var fallback = await _llama.TranslateAsync(ctx, ct).ConfigureAwait(false);
-            if (fallback.Ok) return fallback;
-            OnLog?.Invoke("llama local também não respondeu (ligue o llama-server para ter fallback)");
-            return dreply;
+            externalName = "DeepL";
+            callExternal = () => deepl.TranslateAsync(ctx, ct);
+        }
+        else
+        {
+            if (!_openai.TryGetValue(entry.Id, out var provider))
+                _openai[entry.Id] = provider = new OpenAiCompatProvider(_cfg, entry);
+            externalName = entry.Name;
+            callExternal = () => provider.TranslateAsync(ctx, ct);
         }
 
-        if (!_openai.TryGetValue(entry.Id, out var provider))
-            _openai[entry.Id] = provider = new OpenAiCompatProvider(_cfg, entry);
+        var reply = await callExternal().ConfigureAwait(false);
+        if (reply.Ok) return reply;
 
-        var reply = await provider.TranslateAsync(ctx, ct).ConfigureAwait(false);
-        if (!reply.Ok)
-            OnLog?.Invoke($"Provider {entry.Name} falhou: {reply.Error}");
-        return reply;
+        if (IsTransient(reply.Error))
+        {
+            OnLog?.Invoke($"{externalName} falhou ({reply.Error}); tentando de novo uma vez");
+            try { await Task.Delay(800, ct).ConfigureAwait(false); }
+            catch (OperationCanceledException) { return reply; }
+            reply = await callExternal().ConfigureAwait(false);
+            if (reply.Ok) return reply;
+        }
+
+        OnLog?.Invoke($"{externalName} falhou ({reply.Error}); tentando o llama local");
+        var fallback = await _llama.TranslateAsync(ctx, ct).ConfigureAwait(false);
+        if (fallback.Ok) return fallback;
+        OnLog?.Invoke("llama local também não respondeu (ligue o llama-server para ter fallback)");
+        // Motivo completo na linha do log: provedor + causa + fallback.
+        return new ProviderReply(false, reply.RawBody, ctx.OriginalText,
+            $"{externalName}: {reply.Error} | llama local: {fallback.Error}");
+    }
+
+    /// <summary>Falha passageira vale uma nova tentativa; chave inválida,
+    /// cota esgotada e serviço mal configurado, não.</summary>
+    private static bool IsTransient(string error)
+    {
+        if (string.IsNullOrEmpty(error)) return false;
+        foreach (var marker in new[]
+        {
+            "403", "456", "sem chave", "sem endereço", "sem nome do modelo",
+            "chave inválida", "cota",
+        })
+            if (error.Contains(marker, StringComparison.OrdinalIgnoreCase))
+                return false;
+        return true;
     }
 }
