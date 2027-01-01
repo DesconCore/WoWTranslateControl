@@ -137,6 +137,10 @@ public partial class MainWindow : Window
                 new System.Windows.Interop.WindowInteropHelper(this).Handle);
             if (src?.CompositionTarget != null)
                 src.CompositionTarget.RenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+            // Bloqueio de cliques rapidos nos botoes da barra de titulo
+            // (minimizar/maximizar/restaurar/fechar) e no duplo clique
+            // no titulo: ver WindowCommandHook.
+            src?.AddHook(WindowCommandHook);
             // Fundo solido garantido: nunca depender so do recurso do tema.
             if (Background == null)
                 Background = new System.Windows.Media.SolidColorBrush(
@@ -225,6 +229,53 @@ public partial class MainWindow : Window
     private int _stateGeneration;
     private DispatcherTimer? _settleTimer;
     private bool _hideToTrayPending;
+
+    // ===== Bloqueio de cliques rapidos (pedido do Alan) =====
+    // Mesmo com a serializacao acima, clicar varias vezes seguidas nos
+    // botoes minimizar/maximizar/restaurar/fechar (ou duplo clique no
+    // titulo, ou restaurar pela bandeja/taskbar) ainda podia deixar a
+    // janela preta: o Windows comeca a animacao de uma transicao e o
+    // clique seguinte chega no meio dela, com a janela ainda tratada
+    // como segundo plano. Entao: aceita UMA transicao e bloqueia as
+    // proximas por 700ms (tempo da animacao + assentamento de 350ms).
+    // Clique bloqueado e ignorado por completo, nao enfileirado: vale
+    // o primeiro clique, e depois de 700ms pode clicar de novo normal.
+    private const int WindowCommandLockMs = 700;
+    private DateTime _windowCommandLockUntilUtc = DateTime.MinValue;
+
+    private bool TryAcquireWindowCommandLock()
+    {
+        var now = DateTime.UtcNow;
+        if (now < _windowCommandLockUntilUtc) return false;
+        _windowCommandLockUntilUtc = now.AddMilliseconds(WindowCommandLockMs);
+        return true;
+    }
+
+    // Intercepta WM_SYSCOMMAND: e por ele que passam os botoes da barra
+    // de titulo, o duplo clique no titulo (maximizar/restaurar), o menu
+    // da janela e o clique na taskbar pra restaurar. Retornar handled
+    // sem chamar o DefWindowProc cancela o comando antes de o Windows
+    // comecar a transicao.
+    private IntPtr WindowCommandHook(IntPtr hwnd, int msg, IntPtr wParam,
+        IntPtr lParam, ref bool handled)
+    {
+        const int WM_SYSCOMMAND = 0x0112;
+        if (msg == WM_SYSCOMMAND)
+        {
+            // Os 4 bits baixos de wParam sao uso interno do Windows.
+            var command = wParam.ToInt32() & 0xFFF0;
+            const int SC_MINIMIZE = 0xF020;
+            const int SC_MAXIMIZE = 0xF030;
+            const int SC_RESTORE = 0xF120;
+            const int SC_CLOSE = 0xF060;
+            if (command is SC_MINIMIZE or SC_MAXIMIZE or SC_RESTORE or SC_CLOSE)
+            {
+                if (!TryAcquireWindowCommandLock())
+                    handled = true; // clique rapido demais: ignora
+            }
+        }
+        return IntPtr.Zero;
+    }
 
     private void OnWindowStateEvent()
     {
@@ -1081,6 +1132,10 @@ public partial class MainWindow : Window
     // Esconder imediato: so pelo X (Closing) ou pelo assentamento.
     private void HideToTrayNow()
     {
+        // Estende o bloqueio: restaurar pela bandeja logo em seguida
+        // (clique rapido) e ignorado ate a transicao assentar.
+        _windowCommandLockUntilUtc =
+            DateTime.UtcNow.AddMilliseconds(WindowCommandLockMs);
         InitTray();
         if (_tray != null) _tray.Visible = _cfg.MinimizeToTray;
         Hide();
@@ -1088,6 +1143,10 @@ public partial class MainWindow : Window
 
     private void RestoreFromTray()
     {
+        // Mesmo bloqueio dos botoes da barra de titulo: duplo clique na
+        // bandeja / "Mostrar janela" repetido em menos de 700ms nao
+        // dispara Show()/Activate() de novo no meio da transicao.
+        if (!TryAcquireWindowCommandLock()) return;
         // Cancela um esconder pendente: clique rapido de restore vence o
         // minimizar anterior, sem corrida Hide()/Show().
         _hideToTrayPending = false;
