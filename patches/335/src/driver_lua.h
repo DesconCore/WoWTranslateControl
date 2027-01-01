@@ -567,7 +567,73 @@ end
 
 -- ---- 译文显示：统一走 DEFAULT_CHAT_FRAME（带玩家链接头，显示期拼装）----
 local EnsureLinks  -- definido abaixo (links); EchoOriginal usa via upvalue
-local function DisplayLine(text, r, g, b)
+-- Roteamento por frame: a traducao tem que aparecer na MESMA janela de
+-- chat onde o original apareceria (guilda/raide em janela separada nao
+-- pode cair no General/DEFAULT_CHAT_FRAME). O filtro de supressao e
+-- chamado por frame (chatFrame) para cada janela que exibiria a
+-- mensagem; registramos esses frames na entrada pendente e exibimos
+-- neles. Sem registro (captura pelo frame de eventos), calculamos as
+-- janelas pelo tipo de mensagem/canal configurados (GetChatWindow*).
+local function RecordFrame(p, frame)
+  if not p or not frame then return end
+  p.frames = p.frames or {}
+  p.frameSet = p.frameSet or {}
+  if not p.frameSet[frame] then
+    p.frameSet[frame] = true
+    table.insert(p.frames, frame)
+  end
+end
+local function FramesForMessage(tag, chatType, chanName)
+  local frames = {}
+  if not GetChatWindowMessages then return frames end
+  local want = chatType or CHAT_TYPE[tag] or tag
+  if tag and string.sub(tag, 1, 8) == "CHANNEL:" then want = "CHANNEL" end
+  local chanNum = tag and tonumber(string.match(tag, "^CHANNEL:(%d+)"))
+  local chanBase = chanName and string.match(tostring(chanName), "^%d+%.%s*(.+)$")
+    or chanName
+  for i = 1, (NUM_CHAT_WINDOWS or 10) do
+    local frame = getglobal("ChatFrame" .. i)
+    if frame then
+      local match = false
+      for _, mt in ipairs({ GetChatWindowMessages(i) }) do
+        if mt == want then match = true end
+        -- Aviso de raide tambem mora na janela da raide
+        if want == "RAID_WARNING" and mt == "RAID" then match = true end
+      end
+      if match and want == "CHANNEL" and GetChatWindowChannels then
+        match = false
+        local chans = { GetChatWindowChannels(i) }
+        for j = 1, #chans do
+          local v = chans[j]
+          if type(v) == "number" and chanNum and v == chanNum then
+            match = true
+          elseif type(v) == "string" and chanBase
+              and string.lower(v) == string.lower(tostring(chanBase)) then
+            match = true
+          end
+        end
+      end
+      if match then table.insert(frames, frame) end
+    end
+  end
+  return frames
+end
+local function ResolveFrames(p)
+  if p and p.frames and #p.frames > 0 then return p.frames end
+  if p then
+    local frames = FramesForMessage(p.tag, p.chatType, p.chanName)
+    if #frames > 0 then p.frames = frames return frames end
+  end
+  return nil
+end
+local function DisplayLine(text, r, g, b, p)
+  local frames = ResolveFrames(p)
+  if frames and #frames > 0 then
+    for _, frame in ipairs(frames) do
+      frame:AddMessage(text, r, g, b)
+    end
+    return
+  end
   if DEFAULT_CHAT_FRAME then
     DEFAULT_CHAT_FRAME:AddMessage(text, r, g, b)
   end
@@ -583,7 +649,7 @@ local function EchoOriginal(p)
   if p.sender ~= "" then
     line = line .. "|Hplayer:" .. p.sender .. "|h[" .. p.sender .. "]|h： "
   end
-  DisplayLine(line .. p.text, lr, lg, lb)
+  DisplayLine(line .. p.text, lr, lg, lb, p)
 end
 
 -- ---- 捕获去重查询：只查不标（标记由 TryCapture 负责）----
@@ -608,7 +674,7 @@ local function ChanNumColor(num)
   return c[1], c[2], c[3]
 end
 
-local function TryCapture(ch, msg, sender, chanLabel, isRaidWarning)
+local function TryCapture(ch, msg, sender, chanLabel, isRaidWarning, chatType, chanName)
   local keyCh = (ch == "RAID_WARNING") and "RAID" or ch
   local key = keyCh .. "|" .. tostring(sender) .. "|" .. msg
   if seen[key] and GetTime() - seen[key] < 4 then
@@ -646,7 +712,8 @@ local function TryCapture(ch, msg, sender, chanLabel, isRaidWarning)
   end
   pending[mid] = { sender = tostring(sender or ""), text = msg, rw = isRaidWarning or false,
                    chanLabel = chanLabel or "", suppressed = false,
-                   tag = ch,
+                   tag = ch, chatType = chatType, chanName = chanName,
+                   frames = {}, frameSet = {},
                    r = r, g = g, b = b,
                    t = GetTime(), done = false }
   local ok = pcall(function()
@@ -717,9 +784,9 @@ local suppressCount = 0
 local function WTCSuppressFilter(chatFrame, event, msg, sender, ...)
   local ch = ShouldTranslate(event, msg, sender)
   if not ch then return false end
-  TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, event, ...), event == "CHAT_MSG_RAID_WARNING")
-  -- 仅 replace 模式压制原文；both 模式放行（原文照显，译文由轮询追加）
-  if DisplayMode() ~= "replace" then return false end
+  TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, event, ...),
+    event == "CHAT_MSG_RAID_WARNING", string.sub(event, 10),
+    ch == "CHANNEL" and select(2, ...) or nil)
   -- queued 与 dup 统一处理：dup = 事件帧先入队（派发顺序竞争），条目已在
   -- pending 里——匹配同发送者最新未完成条目标记压制。只处理 queued 会让
   -- dup 时过滤器放行 → 原文漏网 + 译文追加 = 双行显示（小队/团队漏替根因）。
@@ -731,6 +798,11 @@ local function WTCSuppressFilter(chatFrame, event, msg, sender, ...)
     end
   end
   if not newest then return false end   -- 无条目（风暴丢弃）→ 放行原文
+  -- Este frame exibiria o original: a traducao vai para ele (mesma
+  -- janela de guilda/raide/grupo), nao para o General.
+  RecordFrame(newest, chatFrame)
+  -- 仅 replace 模式压制原文；both 模式放行（原文照显，译文由轮询追加）
+  if DisplayMode() ~= "replace" then return false end
   newest.suppressed = true
   suppressCount = suppressCount + 1
   if suppressCount <= 3 then
@@ -771,7 +843,9 @@ ef:SetScript("OnEvent", function(self, event, msg, sender, ...)
 
   -- 过滤器已捕获过的（60s 窗口）→ 跳过
   if SeenCheck(ch, tostring(sender or ""), msg) then return end
-  TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, event, ...), event == "CHAT_MSG_RAID_WARNING")
+  TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, event, ...),
+    event == "CHAT_MSG_RAID_WARNING", string.sub(event, 10),
+    ch == "CHANNEL" and select(2, ...) or nil)
 end)
 
 -- v33 探针：包装前 3 个聊天框的 OnEvent 脚本（EUI/巨龙UI 若替换了脚本，
@@ -923,9 +997,9 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
           local inPrefix = IncomingPrefix(p.text)
           line = line .. inPrefix .. " " .. tr
           if DisplayMode() == "both" then
-            DisplayLine(inPrefix .. line, lr, lg, lb)
+            DisplayLine(inPrefix .. line, lr, lg, lb, p)
           else
-            DisplayLine(line, lr, lg, lb)
+            DisplayLine(line, lr, lg, lb, p)
           end
         end
       end
