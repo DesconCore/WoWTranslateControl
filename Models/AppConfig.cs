@@ -268,7 +268,7 @@ public sealed class AppConfig
         ServerLanguage = LanguageCatalog.ServerOrDefault(ServerLanguage).Code;
         MyLanguage = LanguageCatalog.MineOrDefault(MyLanguage).Code;
         if (ServerLanguage == MyLanguage)
-            ServerLanguage = MyLanguage == "en" ? "pt-BR" : "en";
+            ServerLanguage = MyLanguage.StartsWith("en-") ? "pt-BR" : "en-US";
         InTargetLang = MyLanguage;
         if (LanguageCatalog.IsAutoPrefix(DirectDisplayPrefix))
             DirectDisplayPrefix = LanguageCatalog.MineOrDefault(MyLanguage).Prefix;

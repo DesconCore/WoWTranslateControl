@@ -172,7 +172,7 @@ public sealed class DllSwitcher
     public static string WriteDirectConfig(string gameDir, int listenPort,
         string displayMode, string displayPrefix, string outgoingMode = "off",
         bool dllLog = false, string outFilter = "", string outOff = "",
-        string customColor = "", string serverLanguage = "en",
+        string customColor = "", string serverLanguage = "en-US",
         string myLanguage = "pt-BR")
     {
         if (displayMode != "replace" && displayMode != "both") displayMode = "replace";
@@ -193,7 +193,7 @@ public sealed class DllSwitcher
             $"  \"displayMode\": \"{displayMode}\",\n" +
             $"  \"displayPrefix\": \"{EscapeJson(displayPrefix ?? "[译]")}\",\n" +
             $"  \"outgoingMode\": \"{outgoingMode}\",\n" +
-            $"  \"serverLanguage\": \"{EscapeJson(serverLanguage ?? "en")}\",\n" +
+            $"  \"serverLanguage\": \"{EscapeJson(serverLanguage ?? "en-US")}\",\n" +
             $"  \"myLanguage\": \"{EscapeJson(myLanguage ?? "pt-BR")}\",\n" +
             $"  \"outFilter\": \"{EscapeJson(outFilter ?? "")}\",\n" +
             $"  \"outOff\": \"{EscapeJson(outOff ?? "")}\",\n" +
@@ -278,7 +278,7 @@ public sealed class DllSwitcher
         string outFilter = "",
         string outOff = "",
         string customColor = "",
-        string serverLanguage = "en",
+        string serverLanguage = "en-US",
         string myLanguage = "pt-BR")
     {
         var lines = new List<string>();
@@ -363,7 +363,7 @@ public sealed class DllSwitcher
         string displayMode, string displayPrefix, string outgoingMode,
         int listenPort = 8080, bool dllLog = false,
         string outFilter = "", string outOff = "", string customColor = "",
-        string serverLanguage = "en", string myLanguage = "pt-BR")
+        string serverLanguage = "en-US", string myLanguage = "pt-BR")
     {
         var status = Probe(gameDir, directAssetsDir);
         if (status.Current == TrackDirect)

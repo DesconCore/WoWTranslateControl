@@ -11,44 +11,54 @@ public sealed record LanguageOption(
 
 /// <summary>
 /// Catálogo de idiomas do seletor (idioma do servidor × meu idioma).
-/// Padrão continua inglês → português (Brasil), igual ao fork pt-BR.
-/// DeepL: source sem variante (PT, EN, ZH), target com variante quando
-/// existe (PT-BR, EN-US, ZH-HANS). MyMemory: pt-BR/zh-CN com região.
+/// Só locales que o cliente WoW 3.3.5 aceita. Padrão continua inglês
+/// (EUA) → português (Brasil). DeepL: source sem variante, target com
+/// variante quando existe. MyMemory: código com região.
 /// </summary>
 public static class LanguageCatalog
 {
-    public const string DefaultServer = "en";
+    public const string DefaultServer = "en-US";
     public const string DefaultMine = "pt-BR";
 
     public static readonly IReadOnlyList<LanguageOption> All = new[]
     {
-        new LanguageOption("en",    "Inglês",              "EN", "EN-US",   "en",    "[EN]"),
+        new LanguageOption("en-US", "Inglês (EUA)",        "EN", "EN-US",   "en-US", "[EN]"),
+        new LanguageOption("en-GB", "Inglês (Reino Unido)","EN", "EN-GB",   "en-GB", "[EN]"),
+        new LanguageOption("de-DE", "Alemão",              "DE", "DE",      "de-DE", "[DE]"),
+        new LanguageOption("es-ES", "Espanhol (Espanha)",  "ES", "ES",      "es-ES", "[ES]"),
+        new LanguageOption("es-MX", "Espanhol (México)",   "ES", "ES-419",  "es-MX", "[ES]"),
+        new LanguageOption("fr-FR", "Francês",             "FR", "FR",      "fr-FR", "[FR]"),
+        new LanguageOption("it-IT", "Italiano",            "IT", "IT",      "it-IT", "[IT]"),
+        new LanguageOption("ko-KR", "Coreano",             "KO", "KO",      "ko-KR", "[KO]"),
         new LanguageOption("pt-BR", "Português (Brasil)",  "PT", "PT-BR",   "pt-BR", "[PT]"),
-        new LanguageOption("es",    "Espanhol",            "ES", "ES",      "es",    "[ES]"),
-        new LanguageOption("fr",    "Francês",             "FR", "FR",      "fr",    "[FR]"),
-        new LanguageOption("de",    "Alemão",              "DE", "DE",      "de",    "[DE]"),
-        new LanguageOption("it",    "Italiano",            "IT", "IT",      "it",    "[IT]"),
-        new LanguageOption("ru",    "Russo",               "RU", "RU",      "ru",    "[RU]"),
-        new LanguageOption("zh",    "Chinês simplificado", "ZH", "ZH-HANS", "zh-CN", "[ZH]"),
-        new LanguageOption("ja",    "Japonês",             "JA", "JA",      "ja",    "[JA]"),
-        new LanguageOption("ko",    "Coreano",             "KO", "KO",      "ko",    "[KO]"),
-        new LanguageOption("nl",    "Holandês",            "NL", "NL",      "nl",    "[NL]"),
-        new LanguageOption("pl",    "Polonês",             "PL", "PL",      "pl",    "[PL]"),
-        new LanguageOption("tr",    "Turco",               "TR", "TR",      "tr",    "[TR]"),
-        new LanguageOption("uk",    "Ucraniano",           "UK", "UK",      "uk",    "[UK]"),
-        new LanguageOption("ar",    "Árabe",               "AR", "AR",      "ar",    "[AR]"),
+        new LanguageOption("ru-RU", "Russo",               "RU", "RU",      "ru-RU", "[RU]"),
+        new LanguageOption("zh-CN", "Chinês simplificado", "ZH", "ZH-HANS", "zh-CN", "[ZH]"),
+        new LanguageOption("zh-TW", "Chinês tradicional",  "ZH", "ZH-HANT", "zh-TW", "[ZH]"),
     };
 
-    /// <summary>Acha pelo código interno (aceita "pt", "zh-CN", caixa alta...).</summary>
+    /// <summary>Acha pelo locale do jogo; aceita códigos antigos
+    /// ("en", "es", "zh") migrando pra variante padrão do cliente.</summary>
     public static LanguageOption? Find(string? code)
     {
         if (string.IsNullOrWhiteSpace(code)) return null;
         var c = code.Trim();
-        return All.FirstOrDefault(l =>
+        var exact = All.FirstOrDefault(l =>
             string.Equals(l.Code, c, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(l.MyMemoryCode, c, StringComparison.OrdinalIgnoreCase) ||
-            (c.Equals("pt", StringComparison.OrdinalIgnoreCase) && l.Code == "pt-BR") ||
-            (c.StartsWith("zh", StringComparison.OrdinalIgnoreCase) && l.Code == "zh"));
+            string.Equals(l.MyMemoryCode, c, StringComparison.OrdinalIgnoreCase));
+        if (exact != null) return exact;
+        return c.ToLowerInvariant() switch
+        {
+            "en" => Find("en-US"),
+            "de" => Find("de-DE"),
+            "es" => Find("es-ES"),
+            "fr" => Find("fr-FR"),
+            "it" => Find("it-IT"),
+            "ko" => Find("ko-KR"),
+            "pt" => Find("pt-BR"),
+            "ru" => Find("ru-RU"),
+            "zh" => Find("zh-CN"),
+            _ => null,
+        };
     }
 
     public static LanguageOption ServerOrDefault(string? code) =>
@@ -57,10 +67,10 @@ public static class LanguageCatalog
     public static LanguageOption MineOrDefault(string? code) =>
         Find(code) ?? Find(DefaultMine)!;
 
-    /// <summary>Par padrão do fork: servidor inglês, meu idioma pt-BR.
+    /// <summary>Par padrão do fork: servidor inglês (EUA ou Reino Unido), meu idioma pt-BR.
     /// Atalhos/detecção pt-BR só valem neste par.</summary>
     public static bool IsPtEnPair(string? server, string? mine) =>
-        ServerOrDefault(server).Code == "en" && MineOrDefault(mine).Code == "pt-BR";
+        ServerOrDefault(server).Code.StartsWith("en-") && MineOrDefault(mine).Code == "pt-BR";
 
     /// <summary>Prefixo automático tipo [PT]/[ES] (prefixo personalizado
     /// do usuário não é mexido).</summary>

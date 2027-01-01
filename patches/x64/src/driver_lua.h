@@ -87,10 +87,10 @@ local WTC_CFG = WTC or {}
 local displayMode = tostring(WTC_CFG.displayMode or "replace")
 local dispPrefix = tostring(WTC_CFG.prefix or "[PT]")
 local outgoingMode = tostring(WTC_CFG.outgoing or "off")
-local serverLanguage = tostring(WTC_CFG.serverLanguage or "en")
+local serverLanguage = tostring(WTC_CFG.serverLanguage or "en-US")
 local myLanguage = tostring(WTC_CFG.myLanguage or "pt-BR")
 local isPtMine = (myLanguage == "pt-BR" or myLanguage == "pt")
-local isEnServer = (serverLanguage == "en")
+local isEnServer = (serverLanguage == "en" or serverLanguage:sub(1, 3) == "en-")
 local outTimeout = tonumber(WTC_CFG.outTimeout or 25)
 -- v48：综合(自定义编号)频道译文颜色——控制台可配置（customR/G/B 0-1，
 -- <0 = 未配置，按编号调色板取色）
