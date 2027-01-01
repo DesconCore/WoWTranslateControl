@@ -107,12 +107,17 @@ if errorlevel 1 (
     exit /b 1
 )
 
-rem ---------- Scripts folder of this Python (where pip puts .exe) ----------
-set "SCRIPTS="
-for /f "usebackq delims=" %%I in (`"%PYEXE%" -c "import sysconfig;print(sysconfig.get_path('scripts'))"`) do set "SCRIPTS=%%I"
-set "LTEXE=%SCRIPTS%\libretranslate.exe"
-
-if exist "%LTEXE%" goto :run_server
+rem ---------- Find libretranslate.exe wherever pip put it ----------
+rem Python Manager runtimes often install packages into the user
+rem site, so the .exe lands in %APPDATA%\Python\Python312\Scripts
+rem instead of the runtime's own Scripts folder. Search both, the
+rem Manager bin folder and PATH; if no .exe exists at all, run the
+rem installed module directly (libretranslate.main:main is exactly
+rem what the console script calls).
+call :find_lt_exe
+if defined LTEXE goto :run_server
+"%PYEXE%" -c "import libretranslate.main" >nul 2>&1
+if not errorlevel 1 goto :run_module
 
 echo.
 echo LibreTranslate nao instalado ainda. Instalando com pip...
@@ -129,14 +134,35 @@ if errorlevel 1 (
     exit /b 1
 )
 
-if not exist "%LTEXE%" (
-    echo.
-    echo [ERRO] Instalou, mas nao achei %LTEXE%
-    echo Feche e abra este arquivo de novo; se continuar,
-    echo rode manualmente:  "%PYEXE%" -m pip install libretranslate
-    pause
-    exit /b 1
-)
+call :find_lt_exe
+if defined LTEXE goto :run_server
+"%PYEXE%" -c "import libretranslate.main" >nul 2>&1
+if not errorlevel 1 goto :run_module
+echo.
+echo [ERRO] Instalou, mas nao achei o libretranslate.exe nem o modulo.
+echo Rode manualmente:  "%PYEXE%" -m pip install libretranslate
+pause
+exit /b 1
+
+:find_lt_exe
+set "LTEXE="
+for /f "usebackq delims=" %%I in (`"%PYEXE%" -c "import sysconfig;print(sysconfig.get_path('scripts'))" 2^>nul`) do if not defined LTEXE if exist "%%I\libretranslate.exe" set "LTEXE=%%I\libretranslate.exe"
+for /f "usebackq delims=" %%I in (`"%PYEXE%" -c "import sys;print(sys.prefix)" 2^>nul`) do if not defined LTEXE if exist "%%I\Scripts\libretranslate.exe" set "LTEXE=%%I\Scripts\libretranslate.exe"
+for /f "usebackq delims=" %%I in (`"%PYEXE%" -c "import site,sys;print(site.getuserbase()+'\\Python'+str(sys.version_info[0])+str(sys.version_info[1])+'\\Scripts')" 2^>nul`) do if not defined LTEXE if exist "%%I\libretranslate.exe" set "LTEXE=%%I\libretranslate.exe"
+if not defined LTEXE if exist "%APPDATA%\Python\Python312\Scripts\libretranslate.exe" set "LTEXE=%APPDATA%\Python\Python312\Scripts\libretranslate.exe"
+if not defined LTEXE if exist "%LocalAppData%\Python\bin\libretranslate.exe" set "LTEXE=%LocalAppData%\Python\bin\libretranslate.exe"
+if not defined LTEXE for /f "delims=" %%I in ('where libretranslate 2^>nul') do if not defined LTEXE set "LTEXE=%%I"
+goto :eof
+
+:run_module
+echo.
+echo Abrindo o servidor em http://localhost:5000 ...
+echo Na primeira vez ele baixa os modelos de idioma (demora um pouco).
+echo Depois, no WoWTranslateControl: Gerenciar servicos ^>
+echo LibreTranslate ^> Testar LibreTranslate.
+echo.
+"%PYEXE%" -c "from libretranslate.main import main; main()" --host 127.0.0.1 --port 5000 --load-only en,pt,es,de,fr,it,ko,ru,zh,zt,tr %*
+goto :server_closed
 
 :run_server
 echo.
@@ -149,6 +175,7 @@ rem Only the languages WoWTranslateControl supports, so the first
 rem download stays smaller. Extra arguments are passed through.
 "%LTEXE%" --host 127.0.0.1 --port 5000 --load-only en,pt,es,de,fr,it,ko,ru,zh,zt,tr %*
 
+:server_closed
 echo.
 echo Servidor fechado. Se ele fechou sozinho, veja o erro acima
 echo (a porta 5000 pode ja estar em uso por outro LibreTranslate).
