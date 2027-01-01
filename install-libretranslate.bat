@@ -28,6 +28,8 @@ shift
 goto :parse_args
 :args_done
 if not defined WTC_UI_LANG if defined WTC_LANG set "WTC_UI_LANG=%WTC_LANG%"
+rem Identify program beside this file: settings.json UiLanguage, then MyLanguage.
+if not defined WTC_UI_LANG if exist "%~dp0settings.json" for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "try{$s=Get-Content -Raw '%~dp0settings.json'|ConvertFrom-Json; if($s.UiLanguage){$s.UiLanguage}elseif($s.MyLanguage){$s.MyLanguage}}catch{}" 2^>nul`) do set "WTC_UI_LANG=%%I"
 if /i "%WTC_UI_LANG%"=="menu" goto :lang_menu
 if defined WTC_UI_LANG goto :lang_chosen
 for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "[Globalization.CultureInfo]::CurrentUICulture.Name" 2^>nul`) do set "WTC_UI_LANG=%%I"
@@ -65,24 +67,29 @@ for %%V in (3.12 3.13 3.11 3.10 3.9 3.8) do (
         for /f "usebackq delims=" %%I in (`py -%%V -c "import sys;print(sys.executable)" 2^>nul`) do set "PYEXE=%%I"
     )
 )
+if not defined PYEXE for %%P in ("%LocalAppData%\Python\pythoncore-3.12-64\python.exe" "%LocalAppData%\Python\pythoncore-3.13-64\python.exe") do if not defined PYEXE if exist %%P set "PYEXE=%%~P"
 if defined PYEXE goto :have_python
 
 rem No compatible Python yet: ask the Python Manager for 3.12
 rem specifically, before touching plain "python" (which would
 rem fetch the newest runtime, 3.15, and break numpy).
 if defined TRIED_PYINSTALL goto :plain_python
-where py >nul 2>&1
-if not errorlevel 1 goto :py_install_312
-where pymanager >nul 2>&1
-if not errorlevel 1 goto :py_install_312
+call :find_manager
+if defined PYMANAGER goto :py_install_312
 goto :plain_python
+
+:find_manager
+set "PYMANAGER="
+for %%P in ("%LocalAppData%\Python\bin\py.exe" "%ProgramFiles%\Python\py.exe" "%ProgramFiles%\Python\bin\py.exe" "%LocalAppData%\Python\bin\pymanager.exe" "%ProgramFiles%\Python\pymanager.exe" "%SystemRoot%\py.exe") do if not defined PYMANAGER if exist %%P set "PYMANAGER=%%~P"
+if not defined PYMANAGER for /f "delims=" %%I in ('where py 2^>nul') do if not defined PYMANAGER set "PYMANAGER=%%I"
+if not defined PYMANAGER for /f "delims=" %%I in ('where pymanager 2^>nul') do if not defined PYMANAGER set "PYMANAGER=%%I"
+goto :eof
 
 :py_install_312
 set "TRIED_PYINSTALL=1"
 echo !MSG_ASK312!
-echo py install 3.12
-py install 3.12
-if errorlevel 1 pymanager install 3.12
+echo "%PYMANAGER%" install 3.12
+"%PYMANAGER%" install 3.12
 goto :find_python
 
 :plain_python
@@ -111,7 +118,7 @@ start /wait msiexec /i "%PYMSI%"
 rem PATH of this window is stale after install: add known locations.
 rem Do NOT run plain "python" here: that would fetch the newest
 rem runtime (3.15), which breaks numpy. Ask for 3.12 instead.
-set "PATH=%ProgramFiles%\Python;%LocalAppData%\Python\bin;%PATH%"
+set "PATH=%ProgramFiles%\Python;%ProgramFiles%\Python\bin;%LocalAppData%\Python\bin;%PATH%"
 set "TRIED_PYINSTALL="
 goto :find_python
 
