@@ -14,6 +14,8 @@ echo Deixe esta janela aberta enquanto joga. Ctrl+C para parar.
 echo.
 
 rem ---------- Find Python: py launcher first, then python ----------
+set "TRIED_PYMSI="
+:find_python
 set "PYEXE="
 for /f "usebackq delims=" %%I in (`py -3 -c "import sys;print(sys.executable)" 2^>nul`) do set "PYEXE=%%I"
 if defined PYEXE goto :have_python
@@ -22,12 +24,41 @@ if defined PYEXE goto :have_python
 for /f "usebackq delims=" %%I in (`python3 -c "import sys;print(sys.executable)" 2^>nul`) do set "PYEXE=%%I"
 if defined PYEXE goto :have_python
 
-echo [ERRO] Python nao encontrado neste PC.
-echo Instale o Python em https://www.python.org/downloads/
-echo marcando a opcao "Add python.exe to PATH" e rode este
-echo arquivo de novo.
+if defined TRIED_PYMSI goto :python_still_missing
+set "TRIED_PYMSI=1"
+echo Python nao encontrado. Baixando o Python Manager oficial...
+echo https://www.python.org/ftp/python/pymanager/python-manager-26.5.msi
 echo.
-start "" "https://www.python.org/downloads/"
+set "PYMSI=%TEMP%\python-manager-26.5.msi"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/pymanager/python-manager-26.5.msi' -OutFile '%PYMSI%'"
+if errorlevel 1 goto :python_download_failed
+if not exist "%PYMSI%" goto :python_download_failed
+echo Instalando o Python Manager (pode pedir permissao de administrador)...
+start /wait msiexec /i "%PYMSI%"
+rem PATH of this window is stale after install: add known locations,
+rem then running python makes the manager fetch the latest runtime.
+set "PATH=%ProgramFiles%\Python;%LocalAppData%\Python\bin;%PATH%"
+python -c "import sys" >nul 2>&1
+goto :find_python
+
+:python_download_failed
+echo.
+echo [ERRO] Nao consegui baixar o Python Manager.
+echo Baixe e instale manualmente:
+echo https://www.python.org/ftp/python/pymanager/python-manager-26.5.msi
+echo Depois rode este arquivo de novo.
+echo.
+start "" "https://www.python.org/ftp/python/pymanager/python-manager-26.5.msi"
+pause
+exit /b 1
+
+:python_still_missing
+echo.
+echo [ERRO] Python ainda nao encontrado depois do Python Manager.
+echo Feche esta janela, abra o arquivo de novo; se continuar,
+echo instale em https://www.python.org/downloads/ marcando
+echo "Add python.exe to PATH".
+echo.
 pause
 exit /b 1
 
