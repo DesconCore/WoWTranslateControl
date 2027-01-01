@@ -46,7 +46,8 @@ public partial class App : System.Windows.Application
                 $"  OS: {Environment.OSVersion.VersionString}\n" +
                 $"  exe: {Environment.ProcessPath}\n" +
                 $"  64bit: {Environment.Is64BitProcess}\n" +
-                $"  debug: {DebugMode}\n");
+                $"  debug: {DebugMode}\n" +
+                $"  render: {RenderOptions.ProcessRenderMode} (repaint2)\n");
         }
         catch { }
 

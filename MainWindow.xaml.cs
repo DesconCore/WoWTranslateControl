@@ -125,6 +125,7 @@ public partial class MainWindow : Window
         {
             if (IsVisible) ForceRepaintAfterRestore();
         };
+        Activated += (_, _) => ForceRepaintAfterRestore();
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -194,27 +195,68 @@ public partial class MainWindow : Window
             ForceRepaintAfterRestore();
     }
 
-    // Ao voltar de minimizado/bandeja/maximizado, alguns drivers deixam a
-    // janela preta: a superficie nao redesenha sozinha. Invalida a arvore
-    // inteira em duas passadas (Render + ContextIdle) apos a restauracao.
+    // Ao voltar de minimizado/bandeja/maximizado (segundo plano), alguns
+    // drivers deixam a janela preta: a superficie nao redesenha sozinha e
+    // InvalidateVisual sozinho nao bastou. Forca redesenho completo:
+    // ciclo de visibilidade do conteudo, nudge de tamanho, RedrawWindow
+    // Win32 com erase+filhos e DwmFlush, em passadas imediatas e atrasadas.
+    private bool _repainting;
     private void ForceRepaintAfterRestore()
     {
-        foreach (var priority in new[] { DispatcherPriority.Render, DispatcherPriority.ContextIdle })
+        if (_repainting || !IsVisible || WindowState == WindowState.Minimized) return;
+        _repainting = true;
+        try
         {
-            Dispatcher.BeginInvoke(priority, new Action(() =>
+            foreach (var delayMs in new[] { 0, 120, 350 })
             {
-                if (!IsVisible || WindowState == WindowState.Minimized) return;
-                InvalidateVisual();
-                if (Content is UIElement root)
+                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delayMs) };
+                timer.Tick += (_, _) =>
                 {
-                    root.InvalidateMeasure();
-                    root.InvalidateArrange();
-                    root.InvalidateVisual();
-                }
-                UpdateLayout();
-            }));
+                    timer.Stop();
+                    if (!IsVisible || WindowState == WindowState.Minimized) return;
+                    try
+                    {
+                        if (Content is UIElement root)
+                        {
+                            root.Visibility = Visibility.Hidden;
+                            root.Visibility = Visibility.Visible;
+                            root.InvalidateMeasure();
+                            root.InvalidateArrange();
+                            root.InvalidateVisual();
+                        }
+                        InvalidateVisual();
+                        UpdateLayout();
+
+                        var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+                        if (hwnd != IntPtr.Zero)
+                        {
+                            // SWP_FRAMECHANGED forca o DWM a recompor a janela
+                            SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0,
+                                0x0001 | 0x0002 | 0x0004 | 0x0020); // NOSIZE|NOMOVE|NOZORDER|FRAMECHANGED
+                            RedrawWindow(hwnd, IntPtr.Zero, IntPtr.Zero,
+                                0x0001 | 0x0004 | 0x0080 | 0x0100); // INVALIDATE|ERASE|ALLCHILDREN|UPDATENOW
+                            DwmFlush();
+                        }
+                    }
+                    catch { /* redesenho e melhor esforco */ }
+                };
+                timer.Start();
+            }
+        }
+        finally
+        {
+            var release = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            release.Tick += (_, _) => { release.Stop(); _repainting = false; };
+            release.Start();
         }
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmFlush();
 
     // ==================== 配置读写 ====================
 
