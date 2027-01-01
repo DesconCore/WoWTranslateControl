@@ -11,195 +11,24 @@ namespace WoWTranslateControl.Models;
 /// </summary>
 public sealed class AppConfig
 {
-    // ---------- llama-server ----------
-    /// <summary>llama.cpp 目录。默认 = 运行目录\llama.cpp（便携化：新用户解压即用，向导也会自动生成此目录）。</summary>
-    public string LlamaDir { get; set; } = Path.Combine(AppContext.BaseDirectory, "llama.cpp");
-    public string ModelFile { get; set; } = "Hy-MT2-1.8B-Q4_K_M.gguf";
-
-    private int _threads;
-    /// <summary>推理线程数。默认 = 逻辑核心数的一半（夹取 1..16），适配通用机器；老配置显式值优先。</summary>
-    public int Threads
-    {
-        get => _threads > 0 ? _threads : Math.Clamp(Environment.ProcessorCount / 4, 2, 4);
-        set => _threads = value;
-    }
-
-    public int ContextSize { get; set; } = 1024;
-
-    /// <summary>Camadas do modelo na GPU (-ngl). -1 = automático: 99 (modelo
-    /// todo na VRAM) se o build CUDA estiver na pasta llama, 0 (só CPU) se
-    /// não estiver. 0 força CPU; valor positivo força aquele nº de camadas.
-    /// O padrão antigo era -ngl 0 fixo: mesmo com GPU NVIDIA e build CUDA,
-    /// a tradução rodava 100% no processador e derrubava o FPS do jogo.</summary>
-    public int GpuLayers { get; set; } = -1;
-
-    // ---------- FPS v2: processo do llama-server ----------
-    /// <summary>Prioridade BelowNormal: o jogo sempre ganha a CPU quando
-    /// disputa; a tradução atrasa milissegundos em vez de derrubar frame.</summary>
-    public bool LlamaBelowNormalPriority { get; set; } = true;
-    /// <summary>Amarra o llama-server na metade superior dos núcleos
-    /// lógicos, deixando os primeiros livres pra thread principal do WoW.</summary>
-    public bool LlamaCpuAffinityUpperHalf { get; set; } = true;
-    /// <summary>Batch/ubatch menores que o padrão 512: prompt de chat é
-    /// curto; fatias menores suavizam picos de GPU/CPU por mensagem.</summary>
-    public int LlamaBatchSize { get; set; } = 256;
-    public int LlamaUBatchSize { get; set; } = 128;
-    /// <summary>Obsoleto, ignorado: o llama-server b13852 rejeita
-    /// --no-mmap ("invalid argument", saída 1), então o argumento não é
-    /// mais enviado. A propriedade fica só pra settings.json antigos
-    /// continuarem carregando sem erro.</summary>
-    public bool LlamaNoMmap { get; set; } = false;
-    /// <summary>Quantização do KV cache (q8_0). Desligado por padrão:
-    /// cache V quantizado exige flash-attn, arriscado/lento em Pascal
-    /// (GTX 1060). Ligar só testando.</summary>
-    public bool LlamaKvCacheQuant { get; set; } = false;
     /// <summary>Espera curta antes de traduzir canal de baixa prioridade
     /// (World), pra frases repetidas do flood coalescerem numa só chamada.</summary>
     public int LowPriorityDebounceMs { get; set; } = 120;
-    public int UpstreamPort { get; set; } = 8081;
-    public bool AutoStartLlama { get; set; } = true;
+    
 
-    /// <summary>
-    /// llama-server 工作集内存阈值（MB），持续超限约 60 秒自动重启回收。
-    /// 1.8B Q4 模型基线约 1.5-2 GB，长跑增长（碎片/KV 缓存）超 4 GB 即视为泄漏。
-    /// </summary>
-    public int LlamaMemLimitMB { get; set; } = 4096;
-
-    /// <summary>总开关：内存超限自动重启 + 崩溃后自动拉起 llama-server。</summary>
-    public bool LlamaAutoRestart { get; set; } = true;
 
     // ---------- 代理 ----------
     public int ListenPort { get; set; } = 8080;
     public bool ProxyAutoStart { get; set; } = true;
 
-    /// <summary>
-    /// 注入的翻译系统提示词。
-    /// 插件的 WoWTranslate335.dll 不发 system 内容（请求模板里 system 为空串），
-    /// 所以必须由代理补上，否则模型不知道这是翻译任务。
-    /// 实测有效：126 组玩家聊天中 81 组成功翻译。
-    /// </summary>
-    /// <summary>
-    /// Prompt padrão de entrada (qualquer idioma, principalmente inglês → pt-BR).
-    /// Instrução em português: o destino é pt-BR e a instrução no idioma de
-    /// destino reduz a chance de o modelo responder no idioma de origem.
-    /// </summary>
-    /// <summary>Prompt padrão atual: proíbe explicitamente prefixos do tipo
-    /// "Aqui está a tradução:" — o modelo pequeno vazava esse prefixo e às
-    /// vezes repetia só ele. A limpeza de saída no proxy é a segunda defesa.</summary>
-    public const string DefaultSystemPrompt =
-        "Você é um tradutor de chat do World of Warcraft. Traduza a mensagem " +
-        "de chat abaixo para português brasileiro (pt-BR), seja qual for o " +
-        "idioma original (inglês, espanhol, russo etc.). " +
-        "Responda SOMENTE com a tradução, em uma única linha, sem explicações, " +
-        "sem aspas ao redor e SEM nenhum prefixo: nunca comece com " +
-        "\"Aqui está a tradução\", \"Tradução:\" ou qualquer frase parecida. " +
-        "Mantenha como estão as abreviações de grupo/comércio do WoW " +
-        "(LFM, LF, LF1M, WTS, WTB, WTT, pst, dps, tank, healer, gs, ilvl, " +
-        "ms/os, sr, hr, gdkp, pug), nomes de personagens, nomes de masmorras " +
-        "e raides (ICC, ToC, Ulduar, Naxx, VoA, RS), números, links de item " +
-        "|H...|h...|h (inclusive o nome dentro do link), marcações de cor " +
-        "|c...|r e placeholders. Gírias de chat: traduza o sentido, não a " +
-        "letra (loot ninja = ninja de loot; wing de raide = ala, ex. spider " +
-        "wing = ala da aranha; saved = já salvo na trava da instância; " +
-        "full clear = limpar tudo; fresh = run nova; carry/boost mantenha). " +
-        "Use português brasileiro natural e informal, como um jogador " +
-        "brasileiro escreveria no chat.";
 
-    /// <summary>Prompt pt-BR anterior (com gírias, sem a proibição de prefixo) — sentinela de migração.</summary>
-    public const string LegacyPtBrV2SystemPrompt =
-        "Você é um tradutor de chat do World of Warcraft. Traduza a mensagem " +
-        "de chat abaixo para português brasileiro (pt-BR), seja qual for o " +
-        "idioma original (inglês, espanhol, russo etc.). " +
-        "Responda SOMENTE com a tradução, sem explicações e sem aspas ao redor. " +
-        "Mantenha como estão as abreviações de grupo/comércio do WoW " +
-        "(LFM, LF, LF1M, WTS, WTB, WTT, pst, dps, tank, healer, gs, ilvl, " +
-        "ms/os, sr, hr, gdkp, pug), nomes de personagens, nomes de masmorras " +
-        "e raides (ICC, ToC, Ulduar, Naxx, VoA, RS), números, links de item " +
-        "|H...|h...|h (inclusive o nome dentro do link), marcações de cor " +
-        "|c...|r e placeholders. Gírias de chat: traduza o sentido, não a " +
-        "letra (loot ninja = ninja de loot; wing de raide = ala, ex. spider " +
-        "wing = ala da aranha; saved = já salvo na trava da instância; " +
-        "full clear = limpar tudo; fresh = run nova; carry/boost mantenha). " +
-        "Use português brasileiro natural e informal, como um jogador " +
-        "brasileiro escreveria no chat.";
-
-    /// <summary>Prompt pt-BR anterior (sem as gírias) — sentinela de
-    /// migração: settings.json com esse valor exato recebe o novo padrão;
-    /// prompt customizado pelo usuário não é tocado.</summary>
-    public const string LegacyPtBrSystemPrompt =
-        "Você é um tradutor de chat do World of Warcraft. Traduza a mensagem " +
-        "de chat abaixo para português brasileiro (pt-BR), seja qual for o " +
-        "idioma original (inglês, espanhol, russo etc.). " +
-        "Responda SOMENTE com a tradução, sem explicações e sem aspas ao redor. " +
-        "Mantenha como estão as abreviações de grupo/comércio do WoW " +
-        "(LFM, LF, WTS, WTB, pst, dps, tank, healer, gs, ilvl), nomes de " +
-        "personagens, números, links de item |H...|h...|h, marcações de cor " +
-        "|c...|r e placeholders. Use português brasileiro natural e informal, " +
-        "como um jogador brasileiro escreveria no chat.";
-
-    /// <summary>Prompt padrão antigo (destino chinês, qualquer idioma → zh) —
-    /// mantido só como sentinela de migração: settings.json com esse valor
-    /// exato (não customizado) é atualizado para o novo padrão pt-BR.</summary>
-    public const string LegacyChineseSystemPrompt =
-        "你是魔兽世界游戏聊天翻译器。把下面的聊天消息翻译成简体中文，" +
-        "无论原文是哪种语言（英语/西班牙语/俄语/葡语等均可）。" +
-        "只输出译文，不要解释，不要加引号。" +
-        "组队/交易黑话缩写（LFM、WTS、pst 等）保留原样或用国服习惯说法；" +
-        "人名、数字、|H...|h...|h 链接、|c...|r 颜色标记与占位符原样保留。";
-
-    /// <summary>Prompt padrão ainda mais antigo (3.1.x, só inglês → chinês) —
-    /// mesma sentinela de migração do LegacyChineseSystemPrompt.</summary>
-    public const string LegacySystemPrompt =
-        "You are a World of Warcraft translator. Translate the given game chat " +
-        "from English (or mixed EN/ZH) into Chinese. Output ONLY the Chinese " +
-        "translation, no explanation, no surrounding quotes. Preserve WoW " +
-        "hyperlink tags (|H...|h...|h, |c...|r) and placeholders like " +
-        "http://ph.wt/1 exactly as-is.";
-
-    public string SystemPrompt { get; set; } = DefaultSystemPrompt;
-
-    /// <summary>
-    /// Prompt de saída (pt-BR → inglês). Instrução em português (idioma de
-    /// origem do jogador) pedindo a tradução em inglês natural de servidor
-    /// internacional, mantendo as abreviações usuais do WoW.
-    /// </summary>
-    public const string DefaultSystemPromptPt2En =
-        "Traduza a mensagem de chat do World of Warcraft abaixo, escrita em " +
-        "português brasileiro, para inglês natural, como um jogador de servidor " +
-        "internacional escreveria. Mantenha as abreviações usuais do WoW " +
-        "(LFM, LF, LF1M, WTS, WTB, WTT, pst, dps, tank, healer, gs, ilvl, " +
-        "ms/os, sr, hr, gdkp, pug), nomes de personagens, nomes de masmorras " +
-        "e raides (ICC, ToC, Ulduar, Naxx, VoA, RS), números, links de item " +
-        "|H...|h...|h (inclusive o nome dentro do link), marcações de cor " +
-        "|c...|r e placeholders exatamente como estão. Gírias brasileiras: " +
-        "valeu = thanks, galera = guys, masmorra = dungeon, guilda = guild, " +
-        "saque = loot, curandeiro = healer quando for a função. " +
-        "Tom informal de chat. " +
-        "Responda SOMENTE com a tradução em inglês, em uma única linha, sem " +
-        "explicações, sem aspas e SEM nenhum prefixo: nunca comece com " +
-        "\"Here is the translation\" ou \"Translation:\".";
-
-    /// <summary>
-    /// 单次请求的 token 上限。DLL 不发 max_tokens，不设上限时模型可能一直生成到耗尽上下文。
-    /// 翻译结果通常很短，实测 128 足够，这里放宽到 256 留余量。
-    /// </summary>
-    public int MaxTokensCeil { get; set; } = 128;
-
-    /// <summary>转发到 llama-server 的超时（秒）。</summary>
-    public int UpstreamTimeoutSec { get; set; } = 60;
+    /// <summary>Tempo limite de cada serviço (DeepL/MyMemory), em segundos.</summary>
+    public int ProviderTimeoutSec { get; set; } = 30;
 
     /// <summary>是否启用响应缓存。日志显示请求重复率达 3.9 倍，缓存可直接吃掉大部分负载。</summary>
     public bool CacheEnabled { get; set; } = true;
 
-    /// <summary>响应缓存条目上限，超出后按最久未使用淘汰。</summary>
-    public int CacheMaxEntries { get; set; } = 2000;
 
-    /// <summary>
-    /// 缓存是否持久化到 cache.json（重启不丢）。
-    /// 注意：持久化缓存与插件端 WoWTranslateCache 是两层独立缓存，
-    /// 术语表变更由版本号机制自动失效本层；插件层需 /wt clearcache 手动清（ADR-003）。
-    /// </summary>
-    public bool CachePersist { get; set; } = true;
 
     /// <summary>Fila do modelo: máximo de mensagens de baixa prioridade
     /// (canais numerados/World e sem tag) esperando tradução. Acima disso,
@@ -209,7 +38,7 @@ public sealed class AppConfig
     public int MaxQueuedLowPriority { get; set; } = 16;
 
     /// <summary>R9: pular mensagens triviais (gg, lol, ty, só abreviações
-    /// tipo "LFM ICC 25", só link de item, só números) sem gastar o modelo;
+    /// tipo "LFM ICC 25", só link de item, só números) sem gastar cota do serviço;
     /// elas aparecem no original, que já é compreensível.</summary>
     public bool SkipTrivialMessages { get; set; } = true;
 
@@ -238,7 +67,7 @@ public sealed class AppConfig
     /// R8 já em português: mensagem de entrada que já está em pt-BR (acentos
     /// característicos + palavras comuns do português, ver MessageFilter) não
     /// precisa de tradução — ex.: outro jogador brasileiro no canal, ou aviso
-    /// de addon já em português. Traduzir seria só gastar o modelo.
+    /// de addon já em português. Traduzir seria só gastar cota.
     /// </summary>
     public bool RulePortuguesePresent { get; set; } = true;
 
@@ -251,7 +80,7 @@ public sealed class AppConfig
     /// <summary>频道过滤总开关。频道标签由插件 Lua 补丁注入（\1CH\1 前缀），控制台无条件剥离。</summary>
     public bool ChannelFilterEnabled { get; set; } = true;
 
-    /// <summary>C1 综合（SAY）。false = 该频道消息不进模型，直接回显原文。</summary>
+    /// <summary>C1 综合（SAY）。false = 该频道消息不翻译，直接回显原文。</summary>
     public bool ChannelSay { get; set; } = true;
     /// <summary>C2 喊话（YELL）。</summary>
     public bool ChannelYell { get; set; } = true;
@@ -271,8 +100,8 @@ public sealed class AppConfig
     public bool ChannelUntagged { get; set; } = true;
 
     // ---------- 翻译服务（Provider，v50 添加模式） ----------
-    /// <summary>当前生效服务："local" = 本地 llama，或 Providers 中某条目的 Id。</summary>
-    public string ActiveProviderId { get; set; } = "local";
+    /// <summary>Serviço ativo: Id de um item de Providers (DeepL/MyMemory).</summary>
+    public string ActiveProviderId { get; set; } = "";
 
     /// <summary>已添加的远程翻译服务列表（主窗口「服务控制 → 管理…」维护）。</summary>
     public List<ProviderEntry> Providers { get; set; } = new();
@@ -353,7 +182,7 @@ public sealed class AppConfig
         ("RuleMangled", "R7 texto corrompido",
          "Sequência de 4+ '?' indica texto corrompido pela codificação da DLL; traduzir não faz sentido, então é bloqueado. '???' espalhado em chat de verdade não é barrado."),
         ("SkipTrivialMessages", "R9 mensagens triviais",
-         "gg, lol, ty, só abreviações (LFM ICC 25), só link de item ou só números aparecem no original sem gastar o modelo."),
+         "gg, lol, ty, só abreviações (LFM ICC 25), só link de item ou só números aparecem no original sem gastar cota do serviço."),
         ("RulePortuguesePresent", "R8 já em português",
          "Mensagem de entrada já em pt-BR (acentos + palavras comuns do português) não é traduzida, evitando pt→pt à toa."),
     };
@@ -377,31 +206,7 @@ public sealed class AppConfig
                 var cfg = JsonSerializer.Deserialize<AppConfig>(json);
                 if (cfg != null)
                 {
-                    cfg.MigrateLegacyProviders(json);
-                    cfg.RemoveDeadProviders();
-                    // Prompt padrão antigo (destino chinês) → padrão pt-BR;
-                    // prompt customizado pelo usuário não é tocado.
-                    if (cfg.SystemPrompt == LegacySystemPrompt ||
-                        cfg.SystemPrompt == LegacyChineseSystemPrompt ||
-                        cfg.SystemPrompt == LegacyPtBrSystemPrompt ||
-                        cfg.SystemPrompt == LegacyPtBrV2SystemPrompt)
-                        cfg.SystemPrompt = DefaultSystemPrompt;
-                    // Idioma de destino antigo (zh) → pt.
-                    // Preset leve (FPS): quem ainda está nos padrões antigos
-                    // exatos (threads = metade dos núcleos, contexto 2048,
-                    // tokens 256) cai pro preset novo; valor customizado
-                    // pelo usuário não é tocado.
-                    if (cfg.Threads == Math.Clamp(Environment.ProcessorCount / 2, 1, 16)
-                        && cfg.ContextSize == 2048 && cfg.MaxTokensCeil == 256)
-                    {
-                        cfg.Threads = Math.Clamp(Environment.ProcessorCount / 4, 2, 4);
-                        cfg.ContextSize = 1024;
-                        cfg.MaxTokensCeil = 128;
-                    }
-                    // FPS v2: fila do World mais curta (12 era o padrão da
-                    // rodada anterior; customizado diferente é preservado).
-                    if (cfg.MaxQueuedLowPriority == 12 || cfg.MaxQueuedLowPriority == 6)
-                        cfg.MaxQueuedLowPriority = 16;
+                    cfg.NormalizeProviders(json);
                     if ((cfg.InTargetLang ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase))
                         cfg.InTargetLang = "pt";
                     return cfg;
@@ -413,68 +218,34 @@ public sealed class AppConfig
             // 配置损坏时回落到默认值，不能让程序起不来
         }
         var fresh = new AppConfig();
-        fresh.RemoveDeadProviders();
+        fresh.NormalizeProviders(null);
         return fresh;
     }
 
     /// <summary>
-    /// Limpeza pt-BR: provedores mortos removidos (Google Tradutor grátis e
-    /// preset API grátis Bilibili). Entradas antigas somem da lista; se o
-    /// serviço ativo era um deles, volta pro llama local. Serviços
-    /// OpenAI-compatíveis do usuário ficam intactos.
+    /// Sem IA: remove serviços antigos (llama local, OpenAI-compatível,
+    /// Google, Bilibili) e garante ao menos o MyMemory gratuito ativo.
+    /// DeepL/MyMemory já cadastrados (chave/e-mail) são preservados.
     /// </summary>
-    private void RemoveDeadProviders()
+    private void NormalizeProviders(string? legacyJson)
     {
-        var removedIds = Providers
-            .Where(p => p.Type == "google" ||
-                        string.Equals(p.Endpoint, "https://index-translate.bilibili.com/v1/chat/completions",
-                            StringComparison.OrdinalIgnoreCase) ||
-                        p.Name == "API grátis Bilibili" ||
-                        p.Name == "Index-Translate 免费 API（B站官方）")
-            .Select(p => p.Id)
-            .ToHashSet();
-        if (removedIds.Count == 0) return;
-        Providers.RemoveAll(p => removedIds.Contains(p.Id));
-        if (removedIds.Contains(ActiveProviderId))
-            ActiveProviderId = "local";
-    }
-
-    /// <summary>
-    /// Migração de campos antigos de serviço único para a lista Providers (Google/Bilibili removidos).
-    /// 仅在列表为空时执行一次；旧 JSON 键由 System.Text.Json 自动忽略，迁移后落盘即消失。
-    /// </summary>
-    private void MigrateLegacyProviders(string legacyJson)
-    {
-        if (Providers.Count > 0) return;
-        try
+        Providers.RemoveAll(p => p.Type is not ("deepl" or "mymemory"));
+        if (Providers.Count == 0)
+            Providers.Add(new ProviderEntry { Name = "MyMemory", Type = "mymemory" });
+        if (Providers.All(p => p.Id != ActiveProviderId))
+            ActiveProviderId = Providers[0].Id;
+        // Tempo limite antigo (UpstreamTimeoutSec) vira ProviderTimeoutSec.
+        if (legacyJson != null)
         {
-            using var doc = System.Text.Json.JsonDocument.Parse(legacyJson);
-            var root = doc.RootElement;
-            string Get(string name) =>
-                root.TryGetProperty(name, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String
-                    ? v.GetString() ?? "" : "";
-            var mode = Get("ProviderMode");
-            if (mode is "openai" or "auto")
+            try
             {
-                var ep = new ProviderEntry
-                {
-                    Name = "OpenAI compatível",
-                    Type = "openai",
-                    Endpoint = Get("OpenAiEndpoint"),
-                    ApiKey = Get("OpenAiApiKey"),
-                    Model = Get("OpenAiModel"),
-                };
-                var dead = ep.Endpoint.Contains("index-translate.bilibili.com", StringComparison.OrdinalIgnoreCase);
-                if (!dead)
-                    Providers.Add(ep);
-                // auto（故障转移链）已随 v50 移除：链头是 llama，落回本地；条目保留供手动切换
-                if (mode == "openai" && !dead) ActiveProviderId = ep.Id;
+                using var doc = System.Text.Json.JsonDocument.Parse(legacyJson);
+                if (doc.RootElement.TryGetProperty("UpstreamTimeoutSec", out var v) &&
+                    v.ValueKind == System.Text.Json.JsonValueKind.Number &&
+                    v.TryGetInt32(out var sec) && sec is >= 5 and <= 120)
+                    ProviderTimeoutSec = sec;
             }
-            // mode == "google": provedor removido; fica no llama local.
-        }
-        catch
-        {
-            // 旧配置损坏时按无远程服务启动
+            catch { }
         }
     }
 

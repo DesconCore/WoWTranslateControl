@@ -11,7 +11,7 @@ public partial class App : System.Windows.Application
 
     /// <summary>
     /// 调试模式：仅由启动参数 -Debug 开启。开启后全部日志生效
-    /// （DLL 日志 / proxy_traffic.log / llama_mem.csv），默认一概不写。
+    /// （DLL 日志 / proxy_traffic.log），默认一概不写。
     /// </summary>
     public static bool DebugMode { get; private set; }
 
@@ -42,7 +42,7 @@ public partial class App : System.Windows.Application
         }
         catch { }
 
-        // 单实例互斥体：双开会导致 8080/8081 端口占用冲突，第二个实例直接退出
+        // 单实例互斥体：双开会导致 8080 端口占用冲突，第二个实例直接退出
         _singleInstanceMutex = new Mutex(true, "Local\\WoWTranslateControl.SingleInstance", out var createdNew);
         if (!createdNew)
         {

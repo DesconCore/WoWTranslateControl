@@ -45,14 +45,11 @@ public partial class ProviderWindow : Window
         TxtEditingName.Text = p?.Name ?? "(nenhum selecionado)";
         if (p == null)
         {
-            TxtName.Text = TxtEndpoint.Text = TxtApiKey.Text = TxtModel.Text = TxtDeepLKey.Text = TxtContactEmail.Text = "";
+            TxtName.Text = TxtDeepLKey.Text = TxtContactEmail.Text = "";
             UpdateFormVisibility();
             return;
         }
         TxtName.Text = p.Name;
-        TxtEndpoint.Text = p.Endpoint;
-        TxtApiKey.Text = p.ApiKey;
-        TxtModel.Text = p.Model;
         TxtDeepLKey.Text = p.Type == "deepl" ? p.ApiKey : "";
         TxtContactEmail.Text = p.Type == "mymemory" ? p.ContactEmail : "";
         TxtDeepLTest.Text = "";
@@ -64,9 +61,7 @@ public partial class ProviderWindow : Window
     {
         var isDeepL = Selected?.Type == "deepl";
         var isMyMemory = Selected?.Type == "mymemory";
-        TxtType.Text = isDeepL ? "DeepL (API oficial)"
-            : isMyMemory ? "MyMemory (gratuito, sem chave)" : "Compatível com OpenAI";
-        PnlOpenAi.Visibility = (isDeepL || isMyMemory) ? Visibility.Collapsed : Visibility.Visible;
+        TxtType.Text = isDeepL ? "DeepL (API oficial)" : "MyMemory (gratuito, sem chave)";
         PnlDeepL.Visibility = isDeepL ? Visibility.Visible : Visibility.Collapsed;
         PnlMyMemory.Visibility = isMyMemory ? Visibility.Visible : Visibility.Collapsed;
         TxtDeepLPlan.Text = isDeepL ? DeepLProvider.PlanLabel(TxtDeepLKey.Text) : "";
@@ -102,7 +97,7 @@ public partial class ProviderWindow : Window
         try
         {
             TxtMyMemoryTest.Text = await MyMemoryProvider.TestAsync(
-                TxtContactEmail.Text, _cfg.UpstreamTimeoutSec);
+                TxtContactEmail.Text, _cfg.ProviderTimeoutSec);
             TxtMyMemoryQuota.Text = MyMemoryProvider.QuotaLabel(TxtContactEmail.Text);
         }
         finally { BtnTestMyMemory.IsEnabled = true; }
@@ -115,22 +110,10 @@ public partial class ProviderWindow : Window
         try
         {
             TxtDeepLTest.Text = await DeepLProvider.TestKeyAsync(
-                TxtDeepLKey.Text, _cfg.UpstreamTimeoutSec);
+                TxtDeepLKey.Text, _cfg.ProviderTimeoutSec);
             TxtDeepLPlan.Text = DeepLProvider.PlanLabel(TxtDeepLKey.Text);
         }
         finally { BtnTestDeepL.IsEnabled = true; }
-    }
-
-    private void BtnAdd_Click(object sender, RoutedEventArgs e)
-    {
-        var entry = new ProviderEntry { Name = "Novo serviço compatível com OpenAI", Type = "openai" };
-        _cfg.Providers.Add(entry);
-        Saved = true;
-        ReloadList();
-        LstProviders.SelectedItem = entry;
-        TxtName.SelectAll();
-        TxtName.Focus();
-        TxtHint.Text = "Adicionado; preencha o formulário e clique em “Salvar alterações”";
     }
 
     private void BtnDelete_Click(object sender, RoutedEventArgs e)
@@ -162,12 +145,6 @@ public partial class ProviderWindow : Window
             MessageBox.Show(this, "O nome não pode ficar vazio.", "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        if (p.Type == "openai" && !TxtEndpoint.Text.Trim().StartsWith("http", StringComparison.OrdinalIgnoreCase))
-        {
-            MessageBox.Show(this, "O endereço da API precisa ser a URL completa (com /v1/chat/completions).",
-                "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
         p.Name = name;
         if (p.Type == "mymemory")
         {
@@ -179,7 +156,7 @@ public partial class ProviderWindow : Window
                 return;
             }
             p.ContactEmail = email;
-            p.ApiKey = ""; p.Endpoint = ""; p.Model = "";
+            p.ApiKey = "";
             TxtHint.Text = email.Length == 0
                 ? "Salvo sem e-mail: cota de 5.000 caracteres/dia"
                 : "Salvo com e-mail: cota de 50.000 caracteres/dia";
@@ -187,16 +164,8 @@ public partial class ProviderWindow : Window
         else if (p.Type == "deepl")
         {
             p.ApiKey = TxtDeepLKey.Text.Trim();
-            p.Endpoint = ""; // endpoint automático pela chave (:fx = Free)
-            p.Model = "";
             if (p.ApiKey.Length == 0)
-                TxtHint.Text = "Salvo sem chave: o DeepL não traduz até colar a chave (llama local assume)";
-        }
-        else
-        {
-            p.Endpoint = TxtEndpoint.Text.Trim();
-            p.ApiKey = TxtApiKey.Text.Trim();
-            p.Model = TxtModel.Text.Trim();
+                TxtHint.Text = "Salvo sem chave: o DeepL não traduz até colar a chave (MyMemory assume)";
         }
         Saved = true;
         ReloadList();

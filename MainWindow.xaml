@@ -18,7 +18,7 @@
                 <DataTrigger Binding="{Binding KindName}" Value="Cache">
                     <Setter Property="Foreground" Value="#FF9575CD" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding KindName}" Value="Modelo">
+                <DataTrigger Binding="{Binding KindName}" Value="Serviço">
                     <Setter Property="Foreground" Value="{StaticResource OkBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding KindName}" Value="Erro">
@@ -119,16 +119,6 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,22,0">
-                    <Ellipse x:Name="LlamaDot" Width="10" Height="10"
-                             Fill="{StaticResource ErrBrush}" VerticalAlignment="Center" />
-                    <TextBlock Text="llama-server" Margin="7,0,0,0" FontWeight="SemiBold" />
-                    <TextBlock x:Name="LlamaStateText" Text=" parado"
-                               Margin="4,0,0,0" Foreground="{StaticResource TextDimBrush}" />
-                    <TextBlock x:Name="LlamaPidText" Text="" Margin="8,0,0,0"
-                               Foreground="{StaticResource TextDimBrush}" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,22,0">
                     <Ellipse x:Name="ProxyDot" Width="10" Height="10"
                              Fill="{StaticResource ErrBrush}" VerticalAlignment="Center" />
                     <TextBlock Text="Proxy de filtro" Margin="7,0,0,0" FontWeight="SemiBold" />
@@ -190,10 +180,10 @@
                                 <TextBlock Grid.Row="1" Grid.Column="1" Text="Proxy (console)" Style="{StaticResource HealthLabel}" />
                                 <TextBlock Grid.Row="1" Grid.Column="2" x:Name="TxtHealthProxy" TextWrapping="Wrap"
                                            Text="parado" Margin="0,2" />
-                                <Ellipse Grid.Row="2" Grid.Column="0" x:Name="HealthModelDot" Width="10" Height="10"
+                                <Ellipse Grid.Row="2" Grid.Column="0" x:Name="HealthServiceDot" Width="10" Height="10"
                                          Fill="{StaticResource ErrBrush}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="Modelo / serviço" Style="{StaticResource HealthLabel}" />
-                                <TextBlock Grid.Row="2" Grid.Column="2" x:Name="TxtHealthModel" TextWrapping="Wrap"
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="Serviço" Style="{StaticResource HealthLabel}" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" x:Name="TxtHealthService" TextWrapping="Wrap"
                                            Text="parado" Margin="0,2" />
                                 <TextBlock Grid.Row="3" Grid.Column="1" Text="Última tradução" Style="{StaticResource HealthLabel}" />
                                 <TextBlock Grid.Row="3" Grid.Column="2" x:Name="TxtHealthLast" TextWrapping="Wrap"
@@ -208,7 +198,7 @@
                                     ToolTip="Manda uma frase de teste pro serviço de tradução e mostra a resposta aqui" />
                             <TextBlock x:Name="TxtHealthTestResult" TextWrapping="Wrap" Margin="0,6,0,0"
                                        Style="{StaticResource Dim}"
-                                       Text="O teste confirma o modelo; DLL + proxy verdes e “última tradução” recente confirmam o jogo." />
+                                       Text="O teste confirma o serviço; DLL + proxy verdes e “última tradução” recente confirmam o jogo." />
                         </StackPanel>
                     </Border>
 
@@ -228,49 +218,9 @@
                                           SelectionChanged="CmbActiveProvider_SelectionChanged" />
                                 <Button Grid.Column="2" x:Name="BtnManageProviders" Content="Gerenciar…" Margin="8,0,0,0"
                                         Padding="10,4" Click="BtnManageProviders_Click"
-                                        ToolTip="Adicionar/editar/excluir seu serviço de tradução compatível com OpenAI" />
+                                        ToolTip="Adicionar/editar/excluir DeepL ou MyMemory" />
                             </Grid>
-                            <Grid x:Name="LlamaModelRow" Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="122" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Modelo llama:" Style="{StaticResource FieldLabel}" />
-                                <ComboBox Grid.Column="1" x:Name="CmbLlamaModel"
-                                          VerticalAlignment="Center"
-                                          SelectionChanged="CmbLlamaModel_SelectionChanged"
-                                          ToolTip="Modelos .gguf na pasta llama; com o llama-server em execução, ele reinicia sozinho para aplicar" />
-                            </Grid>
-                            <UniformGrid x:Name="LlamaStartStopRow" Columns="2">
-                                <Button x:Name="BtnStartLlama" Content="Iniciar llama-server"
-                                        Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0" MinHeight="30" Padding="8,5"
-                                        Click="BtnStartLlama_Click" />
-                                <Button x:Name="BtnStopLlama" Content="Parar llama-server"
-                                        Style="{StaticResource DangerBtn}" Margin="4,0,0,0" MinHeight="30" Padding="8,5"
-                                        Click="BtnStopLlama_Click" IsEnabled="False" />
-                            </UniformGrid>
-                            <Grid x:Name="LlamaRestartMemRow" Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="64" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" x:Name="BtnRestartLlama" Content="Reiniciar llama-server"
-                                        Margin="0,0,10,0" Click="BtnRestartLlama_Click"
-                                        IsEnabled="False" />
-                                <TextBlock Grid.Column="1" Text="Limite de memória" Style="{StaticResource FieldLabel}" />
-                                <TextBox Grid.Column="2" x:Name="TxtLlamaMemLimit" Text="4096"
-                                         VerticalContentAlignment="Center"
-                                         LostFocus="TxtLlamaMemLimit_LostFocus" />
-                                <TextBlock Grid.Column="3" Text="MB" VerticalAlignment="Center" Margin="6,0,0,0" />
-                            </Grid>
-                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkLlamaAutoRestart"
-                                      Content="Reiniciar llama-server se passar do limite de memória ou travar"
-                                      Margin="0,8,0,0"
-                                      Checked="ChkLlamaAutoRestart_Changed"
-                                      Unchecked="ChkLlamaAutoRestart_Changed" />
-                            <UniformGrid Columns="2" Margin="0,6,0,0">
+                            <UniformGrid Columns="2">
                                 <Button x:Name="BtnStartProxy" Content="Iniciar proxy de filtro"
                                         Style="{StaticResource PrimaryBtn}" Margin="0,0,4,0" MinHeight="30" Padding="8,5"
                                         Click="BtnStartProxy_Click" />
@@ -278,13 +228,9 @@
                                         Style="{StaticResource DangerBtn}" Margin="4,0,0,0" MinHeight="30" Padding="8,5"
                                         Click="BtnStopProxy_Click" IsEnabled="False" />
                             </UniformGrid>
-                            <Button x:Name="BtnStartAll" Content="Iniciar tudo (serviço + proxy)" MinHeight="32" Padding="10,6"
+                            <Button x:Name="BtnStartAll" Content="Iniciar tudo (proxy)" MinHeight="32" Padding="10,6"
                                     Margin="0,10,0,0" Click="BtnStartAll_Click" />
-                            <Button x:Name="BtnWizard" Margin="0,8,0,0" MinHeight="32" Padding="10,6" Click="BtnWizard_Click">
-                                <TextBlock Text="Assistente de ambiente e download (llama / modelo recomendado)"
-                                           TextWrapping="Wrap" TextAlignment="Center" />
-                            </Button>
-                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkAutoStart" Content="Iniciar todos os serviços ao abrir o programa"
+                            <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkAutoStart" Content="Iniciar o proxy ao abrir o programa"
                                       Margin="0,8,0,0" Checked="ChkAutoStart_Changed"
                                       Unchecked="ChkAutoStart_Changed" />
                             <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkTray" Content="Minimizar/fechar para a bandeja (clique duplo restaura)"
@@ -305,7 +251,7 @@
                                        Style="{StaticResource CardTitle}" />
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
-                                       Text="Canais desmarcados mostram o texto original, sem passar pelo modelo. A tag do canal vem do Lua com o prefixo \1canal\1 (confira a origem de cada mensagem na coluna “Canal” do tráfego em tempo real)." />
+                                       Text="Canais desmarcados mostram o texto original, sem passar pelo serviço. A tag do canal vem do Lua com o prefixo \1canal\1 (confira a origem de cada mensagem na coluna “Canal” do tráfego em tempo real)." />
                             <CheckBox Style="{StaticResource WrapCheck}" x:Name="ChkChanEnabled" Content="Ativar filtro por canal"
                                       Checked="Channel_Changed" Unchecked="Channel_Changed" />
                             <UniformGrid Columns="2" Margin="0,4,0,6">
@@ -494,93 +440,23 @@
                             </Button>
                         </StackPanel>
                     </Border>
-<!-- 推理参数 -->
-                    <Border x:Name="InferenceParamsCard" Style="{StaticResource Card}">
+                    <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock Text="Parâmetros de inferência" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Configuração" Style="{StaticResource CardTitle}" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="168" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Pasta llama"
+                                <TextBlock Grid.Column="0" Text="Porta de escuta"
                                            Style="{StaticResource FieldLabel}" />
-                                <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtLlamaDir"
-                                         Margin="0,3" />
-
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Arquivo do modelo"
-                                           Style="{StaticResource FieldLabel}" />
-                                <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtModel"
-                                         Margin="0,3" />
-
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Threads -t"
-                                           Style="{StaticResource FieldLabel}" />
-                                <TextBox Grid.Row="2" Grid.Column="1" x:Name="TxtThreads"
-                                         Margin="0,3" />
-
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Contexto -c"
-                                           Style="{StaticResource FieldLabel}" />
-                                <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtContext"
-                                         Margin="0,3" />
-
-                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Porta upstream"
-                                           Style="{StaticResource FieldLabel}" />
-                                <TextBox Grid.Row="4" Grid.Column="1" x:Name="TxtUpstreamPort"
-                                         Margin="0,3" />
-
-                                <TextBlock Grid.Row="5" Grid.Column="0" Text="Porta de escuta"
-                                           Style="{StaticResource FieldLabel}" />
-                                <TextBox Grid.Row="5" Grid.Column="1" x:Name="TxtListenPort"
-                                         Margin="0,3" />
-
-                                <TextBlock Grid.Row="6" Grid.Column="0" Text="Limite de tokens"
-                                           Style="{StaticResource FieldLabel}" />
-                                <TextBox Grid.Row="6" Grid.Column="1" x:Name="TxtMaxTokens"
-                                         Margin="0,3" />
-
-                                <TextBlock Grid.Row="7" Grid.Column="0" Text="Camadas GPU -ngl (-1 auto)"
-                                           Style="{StaticResource FieldLabel}" />
-                                <TextBox Grid.Row="7" Grid.Column="1" x:Name="TxtGpuLayers"
-                                         Margin="0,3" />
+                                <TextBox Grid.Column="1" x:Name="TxtListenPort" Margin="0,3" />
                             </Grid>
                             <TextBlock Style="{StaticResource Dim}" Margin="0,6,0,0"
                                        TextWrapping="Wrap"
-                                       Text="Mudar aqui exige reiniciar o llama-server para valer." />
+                                       Text="DeepL e MyMemory traduzem; um é reserva do outro. Sem modelo local." />
                             <Button x:Name="BtnSaveCfg" Content="Salvar configuração" Margin="0,8,0,0"
                                     Click="BtnSaveCfg_Click" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 翻译服务（需求 5：第三方翻译/推理 API） -->
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Text="Serviço de tradução (Provider)" Style="{StaticResource CardTitle}" />
-                            <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
-                                       TextWrapping="Wrap"
-                                       Text="O jogo só enxerga o endpoint local; trocar o serviço é transparente para ele. Escolha o serviço atual no topo de “Controle de serviços”; Clique em “Gerenciar…” para adicionar/editar seu serviço compatível com OpenAI. O cache é compartilhado entre serviços e não limpa ao trocar." />
-
-                            <TextBlock Text="Prompt do sistema (instrução de tradução enviada ao modelo; salvo localmente no settings.json)"
-                                       Style="{StaticResource Dim}" Margin="0,10,0,4" TextWrapping="Wrap" />
-                            <TextBox x:Name="TxtSystemPrompt" AcceptsReturn="True"
-                                     TextWrapping="Wrap" Height="88"
-                                     VerticalScrollBarVisibility="Auto"
-                                     FontSize="11" ToolTip="Depois de mudar, clique em “Salvar configuração”" />
-                            <StackPanel Orientation="Horizontal">
-                                <Button x:Name="BtnResetPrompt" Content="Restaurar prompt padrão"
-                                        Margin="0,4,0,0" Click="BtnResetPrompt_Click" />
-                            </StackPanel>
-
                             <Button x:Name="BtnTestProvider" Content="Testar serviço de tradução atual"
                                     Margin="0,8,0,0" Click="BtnTestProvider_Click" />
                         </StackPanel>
@@ -632,7 +508,7 @@
                                 <ComboBoxItem Content="Todos" IsSelected="True" />
                                 <ComboBoxItem Content="Filtrado" />
                                 <ComboBoxItem Content="Cache" />
-                                <ComboBoxItem Content="Modelo" />
+                                <ComboBoxItem Content="Serviço" />
                                 <ComboBoxItem Content="Erro" />
                             </ComboBox>
                             <Button x:Name="BtnClearTraffic" Content="Limpar lista"
@@ -743,10 +619,10 @@
                                 <Border Background="{StaticResource PanelAltBrush}" CornerRadius="6"
                                         Padding="10" Margin="4,0">
                                     <StackPanel>
-                                        <TextBlock x:Name="StatModel" Text="0"
+                                        <TextBlock x:Name="StatService" Text="0"
                                                    Style="{StaticResource StatNum}"
                                                    Foreground="{StaticResource OkBrush}" />
-                                        <TextBlock Text="Ao modelo" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Text="Ao serviço" Style="{StaticResource StatLabel}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Background="{StaticResource PanelAltBrush}" CornerRadius="6"
@@ -763,7 +639,7 @@
                             <Border Background="{StaticResource PanelAltBrush}" CornerRadius="6"
                                     Padding="14" Margin="0,0,0,12">
                                 <StackPanel>
-                                    <TextBlock Text="Redução de carga do modelo"
+                                    <TextBlock Text="Redução de carga do serviço"
                                                Style="{StaticResource Dim}" />
                                     <TextBlock x:Name="StatSaved" Text="—" FontSize="34"
                                                FontWeight="Bold"
@@ -771,7 +647,7 @@
                                                Margin="0,4,0,2" />
                                     <TextBlock x:Name="StatSavedDetail" Style="{StaticResource Dim}"
                                                TextWrapping="Wrap"
-                                               Text="Parcela dos pedidos que não foram ao modelo. Linha de base do log: 609 de 680 pedidos (88,6%) eram ruído do sistema." />
+                                               Text="Parcela dos pedidos que não foram ao serviço. Linha de base do log: 609 de 680 pedidos (88,6%) eram ruído do sistema." />
                                 </StackPanel>
                             </Border>
 
@@ -781,27 +657,6 @@
                                        Text="Itens no cache: 0" />
                         </StackPanel>
                     </ScrollViewer>
-                </TabItem>
-
-                <!-- llama 输出 -->
-                <TabItem Header="Saída do llama-server">
-                    <Grid Margin="6">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="2,2,2,8">
-                            <Button x:Name="BtnClearOutput" Content="Limpar" Padding="10,4"
-                                    Click="BtnClearOutput_Click" />
-                            <CheckBox x:Name="ChkFollowOutput" Content="Seguir automaticamente" IsChecked="True"
-                                      Margin="12,0,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <TextBox Grid.Row="1" x:Name="TxtOutput" IsReadOnly="True"
-                                 TextWrapping="NoWrap" FontFamily="Consolas"
-                                 FontSize="11.5" VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 Background="#FF101016" BorderBrush="{StaticResource BorderBrush}" />
-                    </Grid>
                 </TabItem>
 
                 <!-- 事件日志 -->
@@ -843,8 +698,8 @@
                     <TextBlock Style="{StaticResource Dim}" Text="Cache " />
                     <TextBlock x:Name="BarCache" Text="0" FontWeight="SemiBold"
                                Foreground="#FF9575CD" Margin="0,0,12,0" />
-                    <TextBlock Style="{StaticResource Dim}" Text="Modelo " />
-                    <TextBlock x:Name="BarModel" Text="0" FontWeight="SemiBold"
+                    <TextBlock Style="{StaticResource Dim}" Text="Serviço " />
+                    <TextBlock x:Name="BarService" Text="0" FontWeight="SemiBold"
                                Foreground="{StaticResource OkBrush}" Margin="0,0,12,0" />
                     <TextBlock Style="{StaticResource Dim}" Text="Erros " />
                     <TextBlock x:Name="BarError" Text="0" FontWeight="SemiBold"

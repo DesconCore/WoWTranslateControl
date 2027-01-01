@@ -18,27 +18,22 @@
              botões em grade 2x2, para nada sair da janela.
              MyMemory primeiro e em destaque (PrimaryBtn). -->
         <StackPanel Grid.Row="0" Margin="0,0,0,8">
-            <TextBlock Text="Adicione aqui seu serviço de tradução (o llama local já vem incluso):"
+            <TextBlock Text="Adicione aqui seu serviço de tradução (DeepL ou MyMemory gratuito):"
                        TextWrapping="Wrap" Margin="0,0,0,8" />
-            <UniformGrid Columns="2" Rows="2">
+            <UniformGrid Columns="3" Rows="1">
                 <Button x:Name="BtnAddMyMemory" Style="{StaticResource PrimaryBtn}"
-                        Margin="0,0,4,4" Padding="8,6" MinHeight="38"
+                        Margin="0,0,4,0" Padding="8,6" MinHeight="38"
                         Click="BtnAddMyMemory_Click">
                     <TextBlock Text="Adicionar MyMemory gratuito…" TextWrapping="Wrap"
                                TextAlignment="Center" />
                 </Button>
                 <Button x:Name="BtnAddDeepL"
-                        Margin="4,0,0,4" Padding="8,6" MinHeight="38"
+                        Margin="4,0,4,0" Padding="8,6" MinHeight="38"
                         Click="BtnAddDeepL_Click">
                     <TextBlock Text="Adicionar DeepL…" TextWrapping="Wrap"
                                TextAlignment="Center" />
                 </Button>
-                <Button x:Name="BtnAdd" Margin="0,4,4,0" Padding="8,6" MinHeight="38"
-                        Click="BtnAdd_Click">
-                    <TextBlock Text="Adicionar compatível com OpenAI…" TextWrapping="Wrap"
-                               TextAlignment="Center" />
-                </Button>
-                <Button x:Name="BtnDelete" Margin="4,4,0,0" Padding="8,6" MinHeight="38"
+                <Button x:Name="BtnDelete" Margin="4,0,0,0" Padding="8,6" MinHeight="38"
                         Click="BtnDelete_Click">
                     <TextBlock Text="Excluir selecionado" TextWrapping="Wrap"
                                TextAlignment="Center" />
@@ -113,32 +108,11 @@
                     <TextBlock Grid.Row="1" Grid.Column="1" x:Name="TxtType"
                                VerticalAlignment="Center" Margin="0,6,0,0"
                                Foreground="#FF7FB2E5" FontWeight="Bold"
-                               Text="Compatível com OpenAI" TextWrapping="Wrap" />
+                               Text="MyMemory (gratuito, sem chave)" TextWrapping="Wrap" />
                 </Grid>
-                <StackPanel x:Name="PnlOpenAi" Margin="0,8,0,0">
-                    <TextBlock Text="Endereço da API (URL completa, com /v1/chat/completions):"
-                               Style="{StaticResource Dim}" TextWrapping="Wrap" />
-                    <TextBox x:Name="TxtEndpoint" Margin="0,2" />
-                    <Grid Margin="0,4,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" Margin="0,0,6,0">
-                            <TextBlock Text="Chave de API (salva em texto puro neste PC):"
-                                       Style="{StaticResource Dim}" TextWrapping="Wrap" />
-                            <TextBox x:Name="TxtApiKey" Margin="0,2" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
-                            <TextBlock Text="Nome do modelo:" Style="{StaticResource Dim}"
-                                       TextWrapping="Wrap" />
-                            <TextBox x:Name="TxtModel" Margin="0,2" />
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
                 <StackPanel x:Name="PnlDeepL" Margin="0,8,0,0" Visibility="Collapsed">
                     <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap"
-                               Text="DeepL pela API oficial, com a sua chave (crie em deepl.com/pro-api). Chave terminando em :fx é do plano Free e usa api-free.deepl.com; as outras usam api.deepl.com (Pro). Sem chave, o DeepL não traduz e o llama local assume como reserva." />
+                               Text="DeepL pela API oficial, com a sua chave (crie em deepl.com/pro-api). Chave terminando em :fx é do plano Free e usa api-free.deepl.com; as outras usam api.deepl.com (Pro). Sem chave, o DeepL não traduz e o MyMemory assume como reserva." />
                     <TextBlock Text="Chave de API do DeepL (salva em texto puro neste PC):"
                                Style="{StaticResource Dim}" Margin="0,6,0,0"
                                TextWrapping="Wrap" />
@@ -158,7 +132,7 @@
                 </StackPanel>
                 <StackPanel x:Name="PnlMyMemory" Margin="0,8,0,0" Visibility="Collapsed">
                     <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap"
-                               Text="MyMemory é gratuito e não precisa de chave nem cartão. Sem e-mail: 5.000 caracteres por dia. Com um e-mail de contato válido: 50.000 caracteres por dia. Se a cota acabar, o llama local assume como reserva." />
+                               Text="MyMemory é gratuito e não precisa de chave nem cartão. Sem e-mail: 5.000 caracteres por dia. Com um e-mail de contato válido: 50.000 caracteres por dia. Se a cota acabar, o DeepL assume como reserva." />
                     <TextBlock Text="E-mail de contato (opcional, para a cota maior):"
                                Style="{StaticResource Dim}" Margin="0,6,0,0"
                                TextWrapping="Wrap" />

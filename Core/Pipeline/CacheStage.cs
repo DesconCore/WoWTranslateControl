@@ -15,7 +15,7 @@ namespace WoWTranslateControl.Core.Pipeline;
 ///
 /// 设计（ADR-003 + 3.0 双层改造）：
 ///   cache key = SHA256(原文 | 目标语 | 术语表版本 | systemPrompt哈希)
-///   v50 起不再包含 ProviderId：切换翻译服务（本地 llama ↔ 云端 API）共享同一缓存，
+///   v50 起不再包含 ProviderId：切换 DeepL/MyMemory 共享同一缓存，
 ///   高频短句（ty/hi/求组）换服务不重新走模型。
 ///   —— 术语表任何增删改都会 bump Version，旧译文自然失效，不存在"改了没效果"。
 ///
@@ -39,7 +39,6 @@ public sealed class CacheStage : IMessageStage, IDisposable
     private readonly AppConfig _cfg;
     private readonly GlossaryStore _glossary;
     private readonly string _path;
-    private readonly string _promptHash;
 
     private readonly ConcurrentDictionary<string, CacheItem> _entries = new();
     private readonly object _saveSync = new();
@@ -54,7 +53,6 @@ public sealed class CacheStage : IMessageStage, IDisposable
         _cfg = cfg;
         _glossary = glossary;
         _path = path;
-        _promptHash = Sha8(cfg.SystemPrompt);
         Load();
     }
 
@@ -122,18 +120,14 @@ public sealed class CacheStage : IMessageStage, IDisposable
 
     internal string BuildKey(TranslationContext ctx)
     {
-        // kv5：chave pelo texto ORIGINAL, não pelo texto com placeholders.
-        // Com ctx.Text, "roll ⟦P0⟧" de itens diferentes colidia na mesma
-        // chave e reaproveitava a tradução (com o link do item anterior,
-        // ou sem link nenhum se a primeira tradução o perdeu) — /rw de
-        // loot repetido ficava sem o item certo pra sempre. kv4 entries
-        // ficam órfãs e são ignoradas, sem limpar o arquivo.
+        // kv6: sem IA — entradas antigas (modelo local/OpenAI) ficam
+        // órfãs e são ignoradas. Chave pelo texto ORIGINAL, não pelo
+        // texto com placeholders (link de item diferente não colide).
         var raw = string.Join('\x1f',
-            "kv5",
+            "kv6",
             ctx.OriginalText,
             ctx.TargetLang ?? ctx.Config.InTargetLang,
-            _glossary.Version.ToString(),
-            _promptHash);
+            _glossary.Version.ToString());
         return Sha8(raw);
     }
 

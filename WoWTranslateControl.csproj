@@ -19,7 +19,7 @@
     <GenerateAssemblyInformationalVersionAttribute>false</GenerateAssemblyInformationalVersionAttribute>
     <Authors>ijnokmsc</Authors>
     <Product>WoWTranslateControl by ijnokmsc</Product>
-    <Description>WoWTranslate console de tradução local (pt-BR): pipeline de filtro + glossário + llama-server + vários providers</Description>
+    <Description>WoWTranslate console de tradução (pt-BR): filtro + glossário + DeepL/MyMemory, sem IA local</Description>
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

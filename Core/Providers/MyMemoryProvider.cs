@@ -19,7 +19,7 @@ namespace WoWTranslateControl.Core.Providers;
 /// Placeholders ⟦Pn⟧/⟦Gn⟧ viram tokens WTC_Pn_WTC (texto puro, a API não
 /// tem tag_handling) e voltam ao formato original na resposta.
 /// Cota esgotada/erro → Ok=false com motivo em pt-BR e o ProviderManager
-/// cai pro llama local como reserva.
+/// o DeepL assume como reserva.
 /// </summary>
 public sealed class MyMemoryProvider : ITranslationProvider
 {
@@ -79,7 +79,7 @@ public sealed class MyMemoryProvider : ITranslationProvider
         catch (Exception ex)
         {
             var msg = ex is OperationCanceledException && !ct.IsCancellationRequested
-                ? $"tempo esgotado no MyMemory ({_cfg.UpstreamTimeoutSec}s)"
+                ? $"tempo esgotado no MyMemory ({_cfg.ProviderTimeoutSec}s)"
                 : ex.Message;
             return new ProviderReply(false, "", ctx.OriginalText, msg);
         }
@@ -91,7 +91,7 @@ public sealed class MyMemoryProvider : ITranslationProvider
         var url = $"{ApiUrl}?q={Uri.EscapeDataString(text)}&langpair={Uri.EscapeDataString(langpair)}";
         if (email.Length > 0) url += $"&de={Uri.EscapeDataString(email)}";
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        using var resp = await ProxyServer.SharedHttp.SendAsync(req, _cfg.UpstreamTimeoutSec, ct).ConfigureAwait(false);
+        using var resp = await ProxyServer.SharedHttp.SendAsync(req, _cfg.ProviderTimeoutSec, ct).ConfigureAwait(false);
         return ((int)resp.StatusCode, await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
     }
 

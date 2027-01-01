@@ -99,7 +99,7 @@ public sealed class DeepLProvider : ITranslationProvider
         catch (Exception ex)
         {
             var msg = ex is OperationCanceledException && !ct.IsCancellationRequested
-                ? $"tempo esgotado no DeepL ({_cfg.UpstreamTimeoutSec}s)"
+                ? $"tempo esgotado no DeepL ({_cfg.ProviderTimeoutSec}s)"
                 : ex.Message;
             return new ProviderReply(false, "", ctx.OriginalText, msg);
         }
@@ -111,7 +111,7 @@ public sealed class DeepLProvider : ITranslationProvider
         content.Headers.ContentType = new("application/json");
         using var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = content };
         req.Headers.Authorization = new("DeepL-Auth-Key", key);
-        using var resp = await ProxyServer.SharedHttp.SendAsync(req, _cfg.UpstreamTimeoutSec, ct).ConfigureAwait(false);
+        using var resp = await ProxyServer.SharedHttp.SendAsync(req, _cfg.ProviderTimeoutSec, ct).ConfigureAwait(false);
         return ((int)resp.StatusCode, await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
     }
 

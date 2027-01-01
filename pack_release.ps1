@@ -1,4 +1,4 @@
-﻿
+
 # 打包发布脚本：把本目录打包成 zip（剔除用户运行数据与构建残留）
 # 用法：powershell -ExecutionPolicy Bypass -File .\打包发布.ps1
 $ErrorActionPreference = 'Stop'
@@ -11,7 +11,7 @@ $ver = ($ver -split '\+')[0]   # 去掉 SourceRevisionId 追加的 git 哈希
 if (-not $ver) { $ver = '2.1.1' }
 
 # ---- 排除规则：用户运行数据 / 构建残留 / 旧压缩包 ----
-$excludeDirs  = @('llama.cpp', '问题收集')
+$excludeDirs  = @('问题收集')
 $excludeFiles = @('settings.json', 'cache.json', 'proxy_traffic.log', 'crash.log', 'startup.log', 'llama_mem.csv')
 $excludeExt   = @('.tmp', '.pdb', '.zip', '.7z')
 

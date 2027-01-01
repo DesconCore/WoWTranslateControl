@@ -49,7 +49,6 @@ public partial class MainWindow : Window
 {
     private AppConfig _cfg = new();
     private ProxyServer? _proxy;
-    private LlamaServerManager? _llama;
     private Core.Glossary.GlossaryStore? _glossary;
     private System.Windows.Forms.NotifyIcon? _tray;
 
@@ -69,14 +68,12 @@ public partial class MainWindow : Window
 
     private readonly Queue<string> _pendingLog = new();
     private readonly object _logSync = new();
-    private readonly Queue<string> _pendingOutput = new();
-    private readonly object _outputSync = new();
 
     private string _filterKind = "Todos";
 
     // Painel "Está funcionando?" (resumo rápido no topo da coluna esquerda)
     private bool _proxyOn;
-    private LlamaState _llamaState = LlamaState.Stopped;
+    private readonly DateTime _startedAt = DateTime.Now;
     private DateTime? _lastTranslationAt;
     private string _lastTranslationInfo = "";
 
@@ -130,29 +127,10 @@ public partial class MainWindow : Window
         // 初始定位到左栏顶部（初始化期间控件变更可能触发 BringIntoView 滚动）
         LeftScroll.ScrollToTop();
 
-        var orphans = LlamaServerManager.KillOrphans();
-        if (orphans > 0)
-            Log($"Processos órfãos do llama-server da sessão anterior limpos × {orphans}");
-        _llama = new LlamaServerManager(_cfg);
-        _llama.OnStateChanged += OnLlamaStateChanged;
-        _llama.OnLog += Log;
-        _llama.OnOutput += line =>
-        {
-            lock (_outputSync)
-            {
-                _pendingOutput.Enqueue(line);
-                while (_pendingOutput.Count > 200) _pendingOutput.Dequeue();
-            }
-        };
-
-        Log($"Configuração carregada: pasta llama {_cfg.LlamaDir}, modelo {_cfg.ModelFile}, " +
-            $"escuta {_cfg.ListenPort} → upstream {_cfg.UpstreamPort}");
         Log(App.DebugMode
-            ? "Modo debug: todos os logs ligados pelo parâmetro -Debug (log da DLL / proxy_traffic.log / llama_mem.csv)"
+            ? "Modo debug: logs ligados pelo parâmetro -Debug (log da DLL / proxy_traffic.log)"
             : "Modo debug: desligado (nenhum log é gravado; para diagnosticar, inicie com -Debug)");
 
-        // 便携化：运行目录下生成 llama.cpp 目录（新用户把下载/解压的文件放这里即可）
-        try { Directory.CreateDirectory(_cfg.LlamaDir); } catch { }
 
         // DLL 版本自愈：游戏目录 DLL 与本地资产 MD5 不一致时自动重新部署
         foreach (var l in Core.DllSwitcher.EnsureUpToDate(
@@ -167,26 +145,10 @@ public partial class MainWindow : Window
         // continua valendo mesmo com a interface mostrando ligado.
         Dispatcher.BeginInvoke(new Action(SyncDirectConfigToGameDir), DispatcherPriority.Background);
 
-        if (_cfg.AutoStartLlama || _cfg.ProxyAutoStart)
+        if (_cfg.ProxyAutoStart)
             Dispatcher.BeginInvoke(new Action(() =>
             {
-                // 首次使用（还没装 llama.cpp）不自动启动 llama-server——
-                // 空跑只会报"executável não encontrado"，应引导走向导
-                var needsLlama = new Core.Providers.ProviderManager(_cfg).NeedsLlama;
-                if (_cfg.AutoStartLlama && !needsLlama)
-                    Log("O serviço atual é uma API remota; pulando a inicialização automática do llama-server");
-                else if (_cfg.AutoStartLlama)
-                {
-                    if (File.Exists(Path.Combine(_cfg.LlamaDir, "llama-server.exe")))
-                        StartLlama();
-                    else
-                        Log("llama.cpp não detectado (falta llama-server.exe); inicialização automática do llama-server pulada. " +
-                            "Abra o “Assistente de ambiente e download” para baixar, ou coloque os arquivos na pasta llama e inicie manualmente.");
-                }
-                if (_cfg.ProxyAutoStart) StartProxy();
-                // 启动过程禁用/启用按钮会移动键盘焦点，WPF 顺链 BringIntoView
-                // 把左栏滚到底部（用户误以为"as regras de filtro cobriram os outros cartões"）——
-                // 全部服务就绪后滚回顶部；仅未设置游戏目录时才聚焦该输入框引导填写
+                StartProxy();
                 LeftScroll.ScrollToTop();
                 if (string.IsNullOrWhiteSpace(TxtGameDir.Text))
                     TxtGameDir.Focus();
@@ -194,7 +156,6 @@ public partial class MainWindow : Window
     }
 
     private bool _forceExit;
-    private int _memSampleTick;
     private string? _lastWarnedBlacklistDir;   // 黑名单提示去重：同一目录只弹一次
 
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -213,9 +174,8 @@ public partial class MainWindow : Window
         _uiTimer.Stop();
         _clockTimer.Stop();
 
-        // 关掉本程序时一并回收子进程与监听端口，避免残留占用 8080/8081
+        // 关掉本程序时回收监听端口
         try { _proxy?.Dispose(); } catch { }
-        try { _llama?.Dispose(); } catch { }
     }
 
     private void MainWindow_StateChanged(object? sender, EventArgs e)
@@ -235,16 +195,9 @@ public partial class MainWindow : Window
     }
     private void LoadConfigToUiInner()
     {
-        TxtLlamaDir.Text = _cfg.LlamaDir;
-        TxtModel.Text = _cfg.ModelFile;
-        TxtThreads.Text = _cfg.Threads.ToString();
-        TxtContext.Text = _cfg.ContextSize.ToString();
-        TxtUpstreamPort.Text = _cfg.UpstreamPort.ToString();
         TxtListenPort.Text = _cfg.ListenPort.ToString();
-        TxtMaxTokens.Text = _cfg.MaxTokensCeil.ToString();
-        TxtGpuLayers.Text = _cfg.GpuLayers.ToString();
 
-        ChkAutoStart.IsChecked = _cfg.AutoStartLlama && _cfg.ProxyAutoStart;
+        ChkAutoStart.IsChecked = _cfg.ProxyAutoStart;
         ChkOnlyChannel.IsChecked = _cfg.TrafficOnlyChannel;
         ChkCache.IsChecked = _cfg.CacheEnabled;
 
@@ -267,10 +220,8 @@ public partial class MainWindow : Window
         ChkChanWorld.IsChecked = _cfg.ChannelWorld;
         ChkChanUntagged.IsChecked = _cfg.ChannelUntagged;
 
-        // 翻译服务（v50 添加模式）：下拉 = 本地 llama + 已添加条目
+        // Serviços: DeepL/MyMemory cadastrados
         ReloadActiveProviderCombo();
-        TxtSystemPrompt.Text = _cfg.SystemPrompt;
-        ReloadLlamaModelCombo(_cfg.ModelFile);
 
         // 插件配置
         TxtGameDir.Text = _cfg.GameDir;
@@ -289,9 +240,6 @@ public partial class MainWindow : Window
         foreach (System.Windows.Controls.ComboBoxItem item in CmbDirectOutgoing.Items)
             if ((string)item.Tag == _cfg.DirectOutgoingMode) { CmbDirectOutgoing.SelectedItem = item; break; }
 
-        // llama 自动重启（v41）
-        TxtLlamaMemLimit.Text = _cfg.LlamaMemLimitMB.ToString();
-        ChkLlamaAutoRestart.IsChecked = _cfg.LlamaAutoRestart;
 
         // v41 发送消息过滤器：规则列表 + 外发频道开关（勾选 = 翻译）
         TxtOutgoingFilter.Text = _cfg.OutgoingFilterRules ?? "";
@@ -302,23 +250,13 @@ public partial class MainWindow : Window
 
         _suppressSlider = true;
 
-        ProxyPortText.Text = $" :{_cfg.ListenPort} → :{_cfg.UpstreamPort}";
+        ProxyPortText.Text = $" :{_cfg.ListenPort}";
     }
 
     private bool ReadConfigFromUi()
     {
         bool ok = true;
-
-        _cfg.LlamaDir = TxtLlamaDir.Text.Trim();
-        _cfg.ModelFile = TxtModel.Text.Trim();
-
-        if (!TryParseInt(TxtThreads.Text, 1, 128, v => _cfg.Threads = v, "threads")) ok = false;
-        if (!TryParseInt(TxtContext.Text, 256, 131072, v => _cfg.ContextSize = v, "contexto")) ok = false;
-        if (!TryParseInt(TxtUpstreamPort.Text, 1, 65535, v => _cfg.UpstreamPort = v, "Porta upstream")) ok = false;
         if (!TryParseInt(TxtListenPort.Text, 1, 65535, v => _cfg.ListenPort = v, "Porta de escuta")) ok = false;
-        if (!TryParseInt(TxtMaxTokens.Text, 16, 8192, v => _cfg.MaxTokensCeil = v, "Limite de tokens")) ok = false;
-        if (!TryParseInt(TxtGpuLayers.Text, -1, 999, v => _cfg.GpuLayers = v, "camadas GPU")) ok = false;
-
         return ok;
     }
 
@@ -337,73 +275,31 @@ public partial class MainWindow : Window
     {
         if (!ReadConfigFromUi()) return;
         _cfg.Save();
-        ProxyPortText.Text = $" :{_cfg.ListenPort} → :{_cfg.UpstreamPort}";
-        Log("Configuração salva no settings.json (mudanças de porta/parâmetro exigem reiniciar o serviço)");
-        MessageBox.Show(this, "Configuração salva.\n\nMudanças de porta, threads etc. valem após reiniciar o llama-server / proxy de filtro.",
+        ProxyPortText.Text = $" :{_cfg.ListenPort}";
+        Log("Configuração salva no settings.json (mudança de porta exige reiniciar o proxy)");
+        MessageBox.Show(this, "Configuração salva.\n\nMudança de porta vale após reiniciar o proxy de filtro.",
             "Salvo", MessageBoxButton.OK, MessageBoxImage.Information);
-    }
-
-    private void BtnResetPrompt_Click(object sender, RoutedEventArgs e)
-    {
-        TxtSystemPrompt.Text = AppConfig.DefaultSystemPrompt;
-        Log("Prompt padrão restaurado; clique em “Salvar configuração” para valer.");
     }
 
     // ==================== 服务控制 ====================
 
-    private void BtnStartLlama_Click(object sender, RoutedEventArgs e) => StartLlama();
-    private void BtnStopLlama_Click(object sender, RoutedEventArgs e) => StopLlama();
     private void BtnStartProxy_Click(object sender, RoutedEventArgs e) => StartProxy();
     private void BtnStopProxy_Click(object sender, RoutedEventArgs e) => StopProxy();
 
-    private void BtnStartAll_Click(object sender, RoutedEventArgs e)
-    {
-        // v50：非本地服务不需要 llama-server 进程
-        var manager = new Core.Providers.ProviderManager(_cfg);
-        if (manager.NeedsLlama)
-            StartLlama();
-        else
-            Log($"Serviço atual: {manager.ActiveDisplayName}; pulando o llama-server (volte para “llama local” para o iniciar-tudo incluí-lo)");
-        // 代理不依赖模型就绪（未命中过滤时会等上游），可立即启动
-        StartProxy();
-    }
-
-    private void StartLlama()
-    {
-        ReadConfigFromUi();
-        if (_llama == null) return;
-        if (_llama.Start())
-        {
-            BtnStartLlama.IsEnabled = false;
-            BtnStopLlama.IsEnabled = true;
-            KeepFocusStable();
-        }
-    }
-
-    private void StopLlama()
-    {
-        _llama?.Stop();
-        BtnStartLlama.IsEnabled = true;
-        BtnStopLlama.IsEnabled = false;
-        KeepFocusStable();
-    }
+    private void BtnStartAll_Click(object sender, RoutedEventArgs e) => StartProxy();
 
     private void StartProxy()
     {
         ReadConfigFromUi();
 
-        // 端口占用自动回退：从配置端口向上探测（最多 20 个，避开 llama 上游端口）。
+        // 端口占用自动回退：从配置端口向上探测（最多 20 个）。
         // 新端口写回 settings 并同步游戏目录 WoWTranslateDirect.json——DLL 端点跟着变。
         var originalPort = _cfg.ListenPort;
-        if (LlamaServerManager.IsPortListening(originalPort))
+        if (IsPortListening(originalPort))
         {
             var port = originalPort;
-            for (var i = 0; i < 20 && LlamaServerManager.IsPortListening(port); i++)
-            {
-                port++;
-                if (port == _cfg.UpstreamPort) port++;   // 避开 llama-server
-            }
-            if (LlamaServerManager.IsPortListening(port))
+            for (var i = 0; i < 20 && IsPortListening(port); i++) port++;
+            if (IsPortListening(port))
             {
                 var msg = "Porta " + originalPort + " e as 20 seguintes estão ocupadas; não dá para iniciar o proxy de filtro." +
                           "Veja se outro programa está usando, ou defina a porta manualmente nas configurações.";
@@ -439,7 +335,7 @@ public partial class MainWindow : Window
             BtnStopProxy.IsEnabled = true;
             KeepFocusStable();
             UpdateProxyDot(true);
-            ProxyPortText.Text = $" :{_cfg.ListenPort} → :{_cfg.UpstreamPort}";
+            ProxyPortText.Text = $" :{_cfg.ListenPort}";
             // 端口回退后同步游戏目录 WoWTranslateDirect.json（DLL 端点端口 = 新监听端口）
             if (originalPort != _cfg.ListenPort)
             {
@@ -469,6 +365,16 @@ public partial class MainWindow : Window
         }
     }
 
+    private static bool IsPortListening(int port)
+    {
+        try
+        {
+            using var c = new System.Net.Sockets.TcpClient();
+            return c.ConnectAsync(System.Net.IPAddress.Loopback, port).Wait(150) && c.Connected;
+        }
+        catch { return false; }
+    }
+
     private void StopProxy()
     {
         try { _proxy?.Stop(); } catch { }
@@ -481,9 +387,7 @@ public partial class MainWindow : Window
     private void ChkAutoStart_Changed(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded) return;
-        var on = ChkAutoStart.IsChecked == true;
-        _cfg.AutoStartLlama = on;
-        _cfg.ProxyAutoStart = on;
+        _cfg.ProxyAutoStart = ChkAutoStart.IsChecked == true;
         _cfg.Save();
     }
 
@@ -577,16 +481,11 @@ public partial class MainWindow : Window
         _suppressServiceEvents = true;
         try
         {
-            var items = new List<SvcItem>
-            {
-                new(Core.Providers.ProviderManager.LocalId, "llama-server local (IA local)"),
-            };
-            items.AddRange(_cfg.Providers.Select(p => new SvcItem(p.Id, p.Name)));
+            var items = _cfg.Providers.Select(p => new SvcItem(p.Id, p.Name)).ToList();
             CmbActiveProvider.ItemsSource = items;
             CmbActiveProvider.SelectedItem =
-                items.FirstOrDefault(i => i.Id == _cfg.ActiveProviderId) ?? items[0];
+                items.FirstOrDefault(i => i.Id == _cfg.ActiveProviderId) ?? items.FirstOrDefault();
             UpdateTitleWithService();
-            RefreshLlamaUiVisibility();
         }
         finally { _suppressServiceEvents = false; }
     }
@@ -598,95 +497,29 @@ public partial class MainWindow : Window
         Title = _baseTitle + " | Serviço de tradução: " + svc;
     }
 
-    /// <summary>
-    /// llama 相关 UI 仅在本地推理服务下显示：远程 API 服务用不到 llama-server，
-    /// 隐藏模型下拉/启停/重启/内存阈值/自动重启，以及整张「推理参数」卡片。
-    /// 顶部状态条的 llama-server 指示灯保留（一眼看出它到底有没有在跑）。
-    /// </summary>
-    private void RefreshLlamaUiVisibility()
-    {
-        if (LlamaModelRow == null) return;   // InitializeComponent 之前
-        var needsLlama = _cfg.ActiveProviderId == Core.Providers.ProviderManager.LocalId ||
-                         _cfg.Providers.All(p => p.Id != _cfg.ActiveProviderId);
-        var vis = needsLlama ? Visibility.Visible : Visibility.Collapsed;
-        LlamaModelRow.Visibility = vis;
-        LlamaStartStopRow.Visibility = vis;
-        LlamaRestartMemRow.Visibility = vis;
-        ChkLlamaAutoRestart.Visibility = vis;
-        InferenceParamsCard.Visibility = vis;
-    }
-
     private void CmbActiveProvider_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_suppressServiceEvents || !IsLoaded) return;
-        _cfg.ActiveProviderId = (CmbActiveProvider.SelectedItem as SvcItem)?.Id ?? "local";
+        _cfg.ActiveProviderId = (CmbActiveProvider.SelectedItem as SvcItem)?.Id ?? _cfg.ActiveProviderId;
         _cfg.Save();
         var manager = new Core.Providers.ProviderManager(_cfg);
-        Log($"Serviço de tradução trocado: {manager.ActiveDisplayName}" +
-            (manager.NeedsLlama ? "" : " (não precisa do llama-server; o iniciar-tudo pula ele)"));
-        RefreshLlamaUiVisibility();
+        Log($"Serviço de tradução trocado: {manager.ActiveDisplayName}");
     }
 
     private void BtnManageProviders_Click(object sender, RoutedEventArgs e)
     {
         ReadConfigFromUi();
         new ProviderWindow(_cfg) { Owner = this }.ShowDialog();
-        // 当前服务被删除 → 回落本地 llama
-        if (_cfg.ActiveProviderId != Core.Providers.ProviderManager.LocalId &&
-            _cfg.Providers.All(p => p.Id != _cfg.ActiveProviderId))
-            _cfg.ActiveProviderId = Core.Providers.ProviderManager.LocalId;
+        // Serviço ativo excluído: cai pro primeiro restante; sem nenhum,
+        // volta o MyMemory gratuito padrão.
+        if (_cfg.Providers.Count == 0)
+            _cfg.Providers.Add(new ProviderEntry { Name = "MyMemory", Type = "mymemory" });
+        if (_cfg.Providers.All(p => p.Id != _cfg.ActiveProviderId))
+            _cfg.ActiveProviderId = _cfg.Providers[0].Id;
         _cfg.Save();
         ReloadActiveProviderCombo();
         Log("Lista de serviços atualizada: " +
-            (_cfg.Providers.Count == 0
-                ? "só llama local"
-                : string.Join("、", _cfg.Providers.Select(p => p.Name))));
-    }
-
-    private void ReloadLlamaModelCombo(string? select)
-    {
-        _suppressServiceEvents = true;
-        try
-        {
-            var files = new List<string>();
-            try
-            {
-                if (Directory.Exists(_cfg.LlamaDir))
-                    files = Directory.GetFiles(_cfg.LlamaDir, "*.gguf")
-                        .Select(Path.GetFileName).Where(n => !string.IsNullOrEmpty(n)).Select(n => n!)
-                        .OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
-            }
-            catch { }
-            CmbLlamaModel.ItemsSource = files;
-            CmbLlamaModel.SelectedItem = files.FirstOrDefault(f =>
-                string.Equals(f, select, StringComparison.OrdinalIgnoreCase)) ?? files.FirstOrDefault();
-        }
-        finally { _suppressServiceEvents = false; }
-    }
-
-    private void CmbLlamaModel_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-    {
-        if (_suppressServiceEvents || !IsLoaded) return;
-        if (CmbLlamaModel.SelectedItem is not string model) return;
-        _cfg.ModelFile = model;
-        TxtModel.Text = model;
-        _cfg.Save();
-        if (_llama is { State: LlamaState.Running or LlamaState.Starting })
-        {
-            Log($"Modelo trocado: {model}; reiniciando o llama-server para valer…");
-            Task.Run(() => _llama?.Restart("troca de modelo"));
-        }
-        else
-        {
-            Log($"Modelo selecionado: {model} (vale na próxima inicialização do llama-server)");
-        }
-    }
-
-    private void SyncSystemPromptFromUi()
-    {
-        // 系统提示词：保留用户输入的换行与缩进，仅去掉首尾空白；空则回退默认
-        var prompt = TxtSystemPrompt.Text.Trim();
-        _cfg.SystemPrompt = prompt.Length > 0 ? prompt : AppConfig.DefaultSystemPrompt;
+            string.Join(", ", _cfg.Providers.Select(p => p.Name)));
     }
 
     private async void BtnTestProvider_Click(object sender, RoutedEventArgs e)
@@ -719,14 +552,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BtnWizard_Click(object sender, RoutedEventArgs e)
-    {
-        ReadConfigFromUi();
-        new SetupWizardWindow(_cfg) { Owner = this }.ShowDialog();
-        // 向导可能改了 llama 目录/模型配置，回填 UI
-        LoadConfigToUi();
-    }
-
     private void Cache_Changed(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded) return;
@@ -757,7 +582,7 @@ public partial class MainWindow : Window
             Interlocked.Exchange(ref _proxy.TotalRequests, 0);
             Interlocked.Exchange(ref _proxy.FilteredCount, 0);
             Interlocked.Exchange(ref _proxy.CacheHitCount, 0);
-            Interlocked.Exchange(ref _proxy.ModelCount, 0);
+            Interlocked.Exchange(ref _proxy.ServiceCount, 0);
             Interlocked.Exchange(ref _proxy.ErrorCount, 0);
         }
         _allRows.Clear();
@@ -786,8 +611,8 @@ public partial class MainWindow : Window
     {
         TrafficKind.Filtered => "Filtrado",
         TrafficKind.CacheHit => "Cache",
-        TrafficKind.Model => "Modelo",
-        TrafficKind.UpstreamError => "Erro",
+        TrafficKind.Service => "Serviço",
+        TrafficKind.ServiceError => "Erro",
         TrafficKind.BadRequest => "Pedido inválido",
         _ => k.ToString()
     };
@@ -797,7 +622,7 @@ public partial class MainWindow : Window
         "Todos" => true,
         "Filtrado" => kindName == "Filtrado",
         "Cache" => kindName == "Cache",
-        "Modelo" => kindName == "Modelo",
+        "Serviço" => kindName == "Serviço",
         "Erro" => kindName is "Erro" or "Pedido inválido",
         _ => true
     };
@@ -865,7 +690,7 @@ public partial class MainWindow : Window
                     while (_view.Count > _cfg.LogMaxRows) _view.RemoveAt(0);
                 }
 
-                if (en.Kind is TrafficKind.Model or TrafficKind.CacheHit)
+                if (en.Kind is TrafficKind.Service or TrafficKind.CacheHit)
                 {
                     _lastTranslationAt = en.Time;
                     var snippet = en.Content.Replace("\n", " ").Trim();
@@ -898,18 +723,6 @@ public partial class MainWindow : Window
             TxtLog.ScrollToEnd();
         }
 
-        // ---- llama 输出 ----
-        List<string> outs;
-        lock (_outputSync)
-        {
-            outs = new List<string>(_pendingOutput);
-            _pendingOutput.Clear();
-        }
-        if (outs.Count > 0)
-        {
-            TxtOutput.AppendText(string.Join("\n", outs) + "\n");
-            if (ChkFollowOutput.IsChecked == true) TxtOutput.ScrollToEnd();
-        }
     }
 
     private void UpdateStats()
@@ -919,29 +732,29 @@ public partial class MainWindow : Window
         var total = Interlocked.Read(ref _proxy.TotalRequests);
         var filtered = Interlocked.Read(ref _proxy.FilteredCount);
         var cache = Interlocked.Read(ref _proxy.CacheHitCount);
-        var model = Interlocked.Read(ref _proxy.ModelCount);
+        var service = Interlocked.Read(ref _proxy.ServiceCount);
         var error = Interlocked.Read(ref _proxy.ErrorCount);
 
         BarTotal.Text = total.ToString();
         BarFiltered.Text = filtered.ToString();
         BarCache.Text = cache.ToString();
-        BarModel.Text = model.ToString();
+        BarService.Text = service.ToString();
         BarError.Text = error.ToString();
 
         StatTotal.Text = total.ToString();
         StatFiltered.Text = filtered.ToString();
         StatCache.Text = cache.ToString();
-        StatModel.Text = model.ToString();
+        StatService.Text = service.ToString();
         StatError.Text = error.ToString();
 
-        var notModel = filtered + cache;
+        var notService = filtered + cache;
         if (total > 0)
         {
-            var pct = 100.0 * notModel / total;
+            var pct = 100.0 * notService / total;
             BarSaved.Text = $"Redução de carga {pct:F1}%";
             StatSaved.Text = $"{pct:F1}%";
             StatSavedDetail.Text =
-                $"{notModel} / {total} pedidos não foram ao modelo (filtrados {filtered} + cache {cache})." +
+                $"{notService} / {total} pedidos não foram ao serviço (filtrados {filtered} + cache {cache})." +
                 "Linha de base: 609 de 680 pedidos (88,6%) eram ruído do sistema.";
         }
         else
@@ -957,33 +770,7 @@ public partial class MainWindow : Window
     private void UpdateClock()
     {
         if (_lastTranslationAt != null) UpdateHealthPanel();
-        if (_llama == null) return;
-        UptimeText.Text = _llama.Uptime.ToString(@"hh\:mm\:ss");
-
-        // llama 内存占用监控（每秒采样显示；CSV 仅 -Debug 调试模式落盘）
-        var mem = _llama.WorkingSetMB;
-        LlamaPidText.Text = _llama.Pid is int p && _llama.State is LlamaState.Running or LlamaState.Starting
-            ? (mem.HasValue ? $"PID {p} · {mem.Value:N0} MB" : $"PID {p}")
-            : "";
-        if (App.DebugMode && ++_memSampleTick >= 60)
-        {
-            _memSampleTick = 0;
-            if (mem.HasValue && _llama.Pid is int mp)
-            {
-                try
-                {
-                    var csv = Path.Combine(AppContext.BaseDirectory, "llama_mem.csv");
-                    if (!File.Exists(csv))
-                        File.AppendAllText(csv, "time,pid,working_set_mb" + Environment.NewLine);
-                    File.AppendAllText(csv,
-                        $"{DateTime.Now:yyyy-MM-dd HH:mm:ss},{mp},{mem.Value:F1}" + Environment.NewLine);
-                }
-                catch { /* 日志写失败不影响服务 */ }
-            }
-        }
-
-        // v41 内存超限自动重启：Running 且连续 60 秒超阈值 → 重启（重启后 10 分钟冷却）
-        _llama.CheckMemoryRestart();
+        UptimeText.Text = (DateTime.Now - _startedAt).ToString(@"hh\:mm\:ss");
     }
 
     /// <summary>
@@ -1000,30 +787,6 @@ public partial class MainWindow : Window
             TxtGameDir.Focus();      // 未配置游戏目录：跳转到该输入框引导填写
         else
             System.Windows.Input.Keyboard.Focus(null);   // 已配置：清到窗口，不抢控件
-    }
-
-    private void OnLlamaStateChanged(LlamaState s)
-    {
-        Dispatcher.BeginInvoke(new Action(() =>
-        {
-            var (text, brush) = s switch
-            {
-                LlamaState.Running => ("em execução", OkBrush()),
-                LlamaState.Starting => ("iniciando…", WarnBrush()),
-                LlamaState.Crashed => ("saiu com erro", ErrBrush()),
-                _ => ("parado", ErrBrush())
-            };
-            LlamaStateText.Text = " " + text;
-            LlamaDot.Fill = brush;
-            _llamaState = s;
-            UpdateHealthPanel();
-            LlamaPidText.Text = _llama?.Pid is int p && s != LlamaState.Stopped ? $"PID {p}" : "";
-
-            BtnStartLlama.IsEnabled = s is LlamaState.Stopped or LlamaState.Crashed;
-            BtnStopLlama.IsEnabled = s is LlamaState.Running or LlamaState.Starting;
-            BtnRestartLlama.IsEnabled = s is LlamaState.Running or LlamaState.Starting;
-            KeepFocusStable();
-        }));
     }
 
     private void UpdateProxyDot(bool on)
@@ -1051,26 +814,17 @@ public partial class MainWindow : Window
             ? $"online na porta {_cfg.ListenPort} ✔"
             : "parado — clique em “Iniciar tudo”";
 
-        var modelOk = _llamaState == LlamaState.Running;
-        HealthModelDot.Fill = modelOk ? OkBrush()
-            : _llamaState == LlamaState.Starting ? WarnBrush() : ErrBrush();
-        TxtHealthModel.Text = _llamaState switch
-        {
-            LlamaState.Running => string.IsNullOrWhiteSpace(_cfg.ModelFile)
-                ? "serviço online ✔" : $"{_cfg.ModelFile} online ✔",
-            LlamaState.Starting => "iniciando… aguarde ficar verde",
-            LlamaState.Crashed => "saiu com erro — veja o log e reinicie",
-            _ => "parado — clique em “Iniciar tudo”",
-        };
-
-        TxtHealthLast.Text = _lastTranslationAt == null
-            ? "nenhuma ainda nesta sessão — fale algo no jogo"
-            : $"{_lastTranslationInfo} ({AgoText(_lastTranslationAt.Value)})";
+        var manager = new Core.Providers.ProviderManager(_cfg);
+        var serviceOk = manager.ActiveEntry != null;
+        HealthServiceDot.Fill = serviceOk ? OkBrush() : ErrBrush();
+        TxtHealthService.Text = serviceOk
+            ? manager.ActiveDisplayName + " ✔ (reserva automática)"
+            : "nenhum serviço — abra Gerenciar…";
 
         var missing = new List<string>();
         if (!dllOk) missing.Add("DLL não implantada");
         if (!_proxyOn) missing.Add("proxy parado");
-        if (!modelOk) missing.Add("modelo parado");
+        if (!serviceOk) missing.Add("sem serviço de tradução");
         TxtHealthVerdict.Text = missing.Count == 0
             ? (_lastTranslationAt == null
                 ? "🟢 Tudo ligado — fale algo no jogo para confirmar"
@@ -1106,7 +860,6 @@ public partial class MainWindow : Window
     /// <summary>Teste rápido do serviço; devolve o texto pronto pra mostrar e registra no log.</summary>
     private async System.Threading.Tasks.Task<string> RunTranslationTestAsync()
     {
-        SyncSystemPromptFromUi();
         _cfg.Save();
         Log("Testando o serviço de tradução atual…");
         var manager = new Core.Providers.ProviderManager(_cfg);
@@ -1118,8 +871,8 @@ public partial class MainWindow : Window
             ? $"✅ Teste do serviço OK ({manager.ActiveDisplayName}, {sw.ElapsedMilliseconds}ms): {reply.Translated}"
             : $"❌ Teste do serviço falhou: {reply.Error}");
         return reply.Ok
-            ? $"✅ Modelo respondeu em {sw.ElapsedMilliseconds}ms: “Hello, how are you?” → “{reply.Translated}”"
-            : $"❌ Modelo não respondeu: {reply.Error}. Confira se o llama-server está verde acima.";
+            ? $"✅ Serviço respondeu em {sw.ElapsedMilliseconds}ms: “Hello, how are you?” → “{reply.Translated}”"
+            : $"❌ Serviço não respondeu: {reply.Error}. Confira a chave/cota em Gerenciar…";
     }
 
     private static System.Windows.Media.Brush OkBrush() =>
@@ -1136,12 +889,6 @@ public partial class MainWindow : Window
             _pendingLog.Enqueue($"[{DateTime.Now:HH:mm:ss}] {msg}");
             while (_pendingLog.Count > 500) _pendingLog.Dequeue();
         }
-    }
-
-    private void BtnClearOutput_Click(object sender, RoutedEventArgs e)
-    {
-        TxtOutput.Clear();
-        _llama?.ClearOutput();
     }
 
     private void BtnClearLog_Click(object sender, RoutedEventArgs e) => TxtLog.Clear();
@@ -1170,17 +917,14 @@ public partial class MainWindow : Window
         var menu = new System.Windows.Forms.ContextMenuStrip();
         menu.Items.Add("Mostrar janela principal", null, (_, _) => RestoreFromTray());
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
-        menu.Items.Add("Iniciar todos os serviços (llama + proxy)", null,
-            (_, _) => Dispatcher.BeginInvoke(new Action(() => { StartLlama(); StartProxy(); })));
-        menu.Items.Add("Parar todos os serviços", null,
-            (_, _) => Dispatcher.BeginInvoke(new Action(() => { StopLlama(); StopProxy(); })));
+        menu.Items.Add("Iniciar proxy", null,
+            (_, _) => Dispatcher.BeginInvoke(new Action(StartProxy)));
+        menu.Items.Add("Parar proxy", null,
+            (_, _) => Dispatcher.BeginInvoke(new Action(StopProxy)));
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         menu.Items.Add("Gerenciar glossário", null,
             (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Normal,
                 new Action(() => BtnGlossary_Click(this, new RoutedEventArgs()))));
-        menu.Items.Add("Assistente de ambiente e download", null,
-            (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Normal,
-                new Action(() => BtnWizard_Click(this, new RoutedEventArgs()))));
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         menu.Items.Add("Sair", null, (_, _) => ExitFromTray());
         _tray.ContextMenuStrip = menu;
@@ -1474,35 +1218,6 @@ public partial class MainWindow : Window
             _cfg.Save();
         }
         RefreshDllStatus();
-    }
-
-    // ==================== llama 重启与内存阈值（v41） ====================
-
-    private void BtnRestartLlama_Click(object sender, RoutedEventArgs e)
-    {
-        if (_llama == null) return;
-        // Stop 最长等 3 秒退出，放后台避免卡 UI；状态经 OnStateChanged 回 UI
-        System.Threading.Tasks.Task.Run(() => _llama.Restart("reinício manual"));
-    }
-
-    private void TxtLlamaMemLimit_LostFocus(object sender, RoutedEventArgs e)
-    {
-        if (!IsLoaded) return;
-        if (!int.TryParse(TxtLlamaMemLimit.Text.Trim(), out var mb)) mb = 4096;
-        mb = Math.Clamp(mb, 512, 65536);
-        TxtLlamaMemLimit.Text = mb.ToString();
-        if (mb == _cfg.LlamaMemLimitMB) return;
-        _cfg.LlamaMemLimitMB = mb;
-        _cfg.Save();
-        Log($"Limite de memória do llama definido em {mb} MB (60s acima do limite reinicia sozinho; 10 min de espera após reiniciar)");
-    }
-
-    private void ChkLlamaAutoRestart_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!IsLoaded) return;
-        _cfg.LlamaAutoRestart = ChkLlamaAutoRestart.IsChecked == true;
-        _cfg.Save();
-        Log($"Reinício automático do llama (limite de memória/travamento): {(_cfg.LlamaAutoRestart ? "ligado" : "desligado")}");
     }
 
     // ==================== 发送消息过滤器（v41） ====================
