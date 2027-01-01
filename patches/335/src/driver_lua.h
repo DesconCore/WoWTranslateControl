@@ -629,16 +629,24 @@ end
 -- 中文判定（编码无关）：任一字节 >= 0x81 即含 CJK（GBK 双字节首位/UTF-8 首字节均为高位）
 -- ——事件参数是纯正文（无头污染），该判定不再误伤"中文 ID 玩家的英文消息"
 local TRANSLATE_MARK = dispPrefix
--- 外发英文标识：对方软件客户端收到 [TR] 行不应再翻（防双软件二次翻译）
-local OUTGOING_MARK = "[TR]"
+-- Marcador da saida traduzida: o servidor e ingles, entao [EN].
+-- Antes era [TR] (translated), que colidia com o prefixo do turco
+-- [TR] quando "meu idioma" = Turco: a saida em ingles parecia turco.
+local OUTGOING_MARK = "[EN]"
+local LEGACY_OUTGOING_MARK = "[TR]"
+local function StartsWithMark(msg, mark)
+  local t = string.gsub(tostring(msg or ""), "^%s+", "")
+  return string.sub(t, 1, string.len(mark)) == mark
+end
 local function ShouldTranslate(event, msg, sender)
   local ch = EVENTS[event]
   if not ch or not msg or msg == "" then return nil end
   if GetTime() < deadUntil then return nil end   -- 熔断冷却：放行原文
   local me = UnitName and UnitName("player")
   if me and me ~= "" and sender == me then return nil end
-  if string.find(msg, TRANSLATE_MARK, 1, true) then return nil end   -- 已译标识防回环
-  if string.find(msg, OUTGOING_MARK, 1, true) then return nil end    -- 外发译文标识：已是英文译文
+  if StartsWithMark(msg, TRANSLATE_MARK) then return nil end   -- ja traduzido (meu idioma)
+  if StartsWithMark(msg, OUTGOING_MARK) then return nil end    -- saida traduzida [EN]
+  if StartsWithMark(msg, LEGACY_OUTGOING_MARK) and TRANSLATE_MARK ~= LEGACY_OUTGOING_MARK then return nil end -- legado [TR]
   if isPtMine and LooksPortuguese(msg, 2) then return nil end   -- já no meu idioma (pt-BR)   -- 中文消息不送翻（双方都装软件时的重复根源）
   return ch
 end
@@ -775,7 +783,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
     local tr = JsonGetString(j, "translation") or ""
     local er = JsonGetString(j, "error") or ""
     local otxt = JsonGetString(j, "orig") or ""
-    -- 外发结果（out_N）：发英文译文（带 [TR] 标识，英文玩家一眼识别翻译文字）；
+    -- Resultado de saida (out_N): envia a traducao em ingles com [EN];
     -- 译文缺失/仍含中文（模型方向失控）→ 回退发原文
     if id and string.sub(id, 1, 4) == "out_" then
       local o = outPending[id]
@@ -788,12 +796,12 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
           local fixedTr, relinked = EnsureOutgoingLinks(o.msg, tr)
           tr = fixedTr
           WoWTranslate_Diag("WTC_OUTLINK id=" .. id .. " relinked=" .. relinked ..
-            " final=" .. string.sub("[TR] " .. tr, 1, 200))
-          pcall(function() origSend("[TR] " .. tr, o.chatType, o.language, o.channel) end)
+            " final=" .. string.sub(OUTGOING_MARK .. " " .. tr, 1, 200))
+          pcall(function() origSend(OUTGOING_MARK .. " " .. tr, o.chatType, o.language, o.channel) end)
           if o.chatType == "RAID_WARNING" and not o.mirrored and HasLink(o.msg) then
             -- /rw so aparece no centro (link nao clicavel); copia no /raid
             -- pro pessoal ver o item e dar roll (padrao de loot)
-            pcall(function() origSend("[TR] " .. tr, "RAID") end)
+            pcall(function() origSend(OUTGOING_MARK .. " " .. tr, "RAID") end)
             WoWTranslate_Diag("WTC_RW_MIRROR id=" .. id .. " raid copy sent")
           end
         else
@@ -806,7 +814,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
         dbg.ok = dbg.ok + 1
         if dbg.ok <= 3 then
           WoWTranslate_Diag("WTC_OUTOK id=" .. id .. " ok=" .. tostring(trOk) ..
-            " send=" .. string.sub(trOk and ("[TR] " .. tr) or o.msg, 1, 60))
+            " send=" .. string.sub(trOk and (OUTGOING_MARK .. " " .. tr) or o.msg, 1, 60))
         end
       end
     else
@@ -924,6 +932,7 @@ for rule in string.gmatch(tostring(WTC_CFG.outfilter or ""), "[^\r\n]+") do
   if rule ~= "" then table.insert(OUT_RULES, rule) end
 end
 local function ShouldSkipOutgoing(msg)
+  if StartsWithMark(msg, OUTGOING_MARK) then return "already-en" end
   local b1, b2, b3 = string.byte(msg, 1, 3)
   if b1 == 0x2E or (b1 == 0xE3 and b2 == 0x80 and b3 == 0x82) then
     return "dot"
