@@ -1,60 +1,779 @@
-# WoWTranslateControl (pt-BR)
+# WoWTranslateControl
 
-Tradutor de chat em tempo real para WoW 3.3.5: o idioma do servidor é
-somente inglês (EUA); o chat do servidor aparece no seu idioma e o que
-você escreve sai em inglês. Padrão do seu idioma: português (Brasil).
+[🇺🇸 English (US)](#en-us) · [🇬🇧 English (UK)](#en-gb) · [🇩🇪 Deutsch](#de-de) · [🇪🇸 Español (España)](#es-es) · [🇲🇽 Español (México)](#es-mx) · [🇫🇷 Français](#fr-fr) · [🇮🇹 Italiano](#it-it) · [🇰🇷 한국어](#ko-kr) · [🇧🇷 Português (Brasil)](#pt-br) · [🇷🇺 Русский](#ru-ru) · [🇨🇳 简体中文](#zh-cn) · [🇹🇼 繁體中文](#zh-tw) · [🇹🇷 Türkçe](#tr-tr)
 
-Sem IA: nada de modelo local nem OpenAI. Só dois serviços de tradução,
-um de reserva do outro:
+<a id="en-us"></a>
+
+<details open>
+<summary><h2>🇺🇸 English (US)</h2></summary>
+
+Real-time chat translator for WoW 3.3.5: the server language is
+English (US) only; server chat appears in your language and what
+you type goes out in English. Your language defaults to
+Portuguese (Brazil).
+
+No AI: no local model and no OpenAI. Only two translation services,
+each one a fallback for the other:
+
+- **MyMemory** — free, no key and no card (5,000 characters/day;
+  50,000/day with a contact email). Active out of the box.
+- **DeepL** — official API with your own key (create one at deepl.com/pro-api).
+
+### Supported languages
+
+**Server language:** English (US) only.
+
+**My language:** the 12 languages (locales) the WoW 3.3.5 client
+accepts, plus Turkish:
+
+| Language | Game locale |
+| --- | --- |
+| 🇺🇸 English (US) | enUS |
+| 🇬🇧 English (United Kingdom) | enGB |
+| 🇩🇪 German | deDE |
+| 🇪🇸 Spanish (Spain) | esES |
+| 🇲🇽 Spanish (Mexico) | esMX |
+| 🇫🇷 French | frFR |
+| 🇮🇹 Italian | itIT |
+| 🇰🇷 Korean | koKR |
+| 🇧🇷 Portuguese (Brazil) | ptBR |
+| 🇷🇺 Russian | ruRU |
+| 🇨🇳 Chinese Simplified | zhCN |
+| 🇹🇼 Chinese Traditional | zhTW |
+| 🇹🇷 Turkish | — (extra) |
+
+### How to change the language
+
+1. Open the program and, on the main screen, choose **My language**
+   (yours). **Server language** stays English (US) only.
+2. In game, type `/reload` for the change to take effect.
+3. Done: incoming chat is translated into your language (with the
+   language prefix, such as `[PT]`) and what you type goes out in
+   English.
+
+### Tutorial
+
+Step by step in [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
+### How it works
+
+- WPF console with a local filter/cache/glossary proxy on port 8080.
+- The game folder gets `dinput8.dll` (proxy) and
+  `WoWTranslateDirect.dll` (engine), which capture and rewrite chat
+  inside the client.
+- Chat text goes to DeepL/MyMemory over the internet.
+
+### Warnings
+
+- This is injection/hooking into the client: test it on your own
+  server, with a copy of the client. Third-party servers may punish
+  its use.
+- The original project has no license; this fork is a personal
+  adaptation.
+
+</details>
+
+<a id="en-gb"></a>
+
+<details>
+<summary><h2>🇬🇧 English (UK)</h2></summary>
+
+Real-time chat translator for WoW 3.3.5: the server language is
+English (US) only; server chat appears in your language and what
+you type goes out in English. Your language defaults to
+Portuguese (Brazil).
+
+No AI: no local model and no OpenAI. Only two translation services,
+each one a fallback for the other:
+
+- **MyMemory** — free, no key and no card (5,000 characters/day;
+  50,000/day with a contact email). Active out of the box.
+- **DeepL** — official API with your own key (create one at deepl.com/pro-api).
+
+### Supported languages
+
+**Server language:** English (US) only.
+
+**My language:** the 12 languages (locales) the WoW 3.3.5 client
+accepts, plus Turkish: 🇺🇸 English (US) `enUS`, 🇬🇧 English (UK)
+`enGB`, 🇩🇪 German `deDE`, 🇪🇸 Spanish (Spain) `esES`,
+🇲🇽 Spanish (Mexico) `esMX`, 🇫🇷 French `frFR`, 🇮🇹 Italian `itIT`,
+🇰🇷 Korean `koKR`, 🇧🇷 Portuguese (Brazil) `ptBR`, 🇷🇺 Russian
+`ruRU`, 🇨🇳 Chinese Simplified `zhCN`, 🇹🇼 Chinese Traditional
+`zhTW` and 🇹🇷 Turkish (extra).
+
+### How to change the language
+
+1. Open the programme and, on the main screen, choose **My language**
+   (yours). **Server language** stays English (US) only.
+2. In game, type `/reload` for the change to take effect.
+3. Done: incoming chat is translated into your language (with the
+   language prefix, such as `[PT]`) and what you type goes out in
+   English.
+
+### Tutorial
+
+Step by step in [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
+### How it works
+
+- WPF console with a local filter/cache/glossary proxy on port 8080.
+- The game folder gets `dinput8.dll` (proxy) and
+  `WoWTranslateDirect.dll` (engine), which capture and rewrite chat
+  inside the client.
+- Chat text goes to DeepL/MyMemory over the internet.
+
+### Warnings
+
+- This is injection/hooking into the client: test it on your own
+  server, with a copy of the client. Third-party servers may punish
+  its use.
+- The original project has no licence; this fork is a personal
+  adaptation.
+
+</details>
+
+<a id="de-de"></a>
+
+<details>
+<summary><h2>🇩🇪 Deutsch</h2></summary>
+
+Echtzeit-Chat-Übersetzer für WoW 3.3.5: Die Serversprache ist nur
+Englisch (US); der Serverchat erscheint in deiner Sprache und was
+du tippst, geht auf Englisch raus. Deine Sprache ist standardmäßig
+Portugiesisch (Brasilien).
+
+Keine KI: kein lokales Modell und kein OpenAI. Nur zwei
+Übersetzungsdienste, jeder als Ersatz für den anderen:
+
+- **MyMemory** — kostenlos, ohne Schlüssel und ohne Karte
+  (5.000 Zeichen/Tag; 50.000/Tag mit Kontakt-E-Mail). Sofort aktiv.
+- **DeepL** — offizielle API mit eigenem Schlüssel (erstellbar auf deepl.com/pro-api).
+
+### Unterstützte Sprachen
+
+**Serversprache:** nur Englisch (US).
+
+**Meine Sprache:** die 12 Sprachen (Locales), die der WoW-3.3.5-Client
+akzeptiert, plus Türkisch: 🇺🇸 Englisch (US) `enUS`,
+🇬🇧 Englisch (Großbritannien) `enGB`, 🇩🇪 Deutsch `deDE`,
+🇪🇸 Spanisch (Spanien) `esES`, 🇲🇽 Spanisch (Mexiko) `esMX`,
+🇫🇷 Französisch `frFR`, 🇮🇹 Italienisch `itIT`, 🇰🇷 Koreanisch
+`koKR`, 🇧🇷 Portugiesisch (Brasilien) `ptBR`, 🇷🇺 Russisch `ruRU`,
+🇨🇳 Chinesisch vereinfacht `zhCN`, 🇹🇼 Chinesisch traditionell
+`zhTW` und 🇹🇷 Türkisch (extra).
+
+### Sprache ändern
+
+1. Öffne das Programm und wähle auf dem Hauptbildschirm
+   **Meine Sprache** (deine). **Serversprache** bleibt nur Englisch (US).
+2. Tippe im Spiel `/reload`, damit die Änderung wirksam wird.
+3. Fertig: eingehender Chat wird in deine Sprache übersetzt (mit
+   Sprachpräfix, z. B. `[PT]`) und was du tippst, geht auf Englisch raus.
+
+### Anleitung
+
+Schritt für Schritt in [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
+### So funktioniert es
+
+- WPF-Konsole mit lokalem Filter-/Cache-/Glossar-Proxy auf Port 8080.
+- Der Spielordner erhält `dinput8.dll` (Proxy) und
+  `WoWTranslateDirect.dll` (Engine), die den Chat im Client
+  erfassen und umschreiben.
+- Der Chattext geht über das Internet an DeepL/MyMemory.
+
+### Warnungen
+
+- Das ist Injection/Hooking in den Client: Teste es auf deinem
+  eigenen Server, mit einer Kopie des Clients. Server Dritter
+  können die Nutzung bestrafen.
+- Das Originalprojekt hat keine Lizenz; dieser Fork ist eine
+  persönliche Anpassung.
+
+</details>
+
+<a id="es-es"></a>
+
+<details>
+<summary><h2>🇪🇸 Español (España)</h2></summary>
+
+Traductor de chat en tiempo real para WoW 3.3.5: el idioma del
+servidor es solo inglés (EE. UU.); el chat del servidor aparece en
+tu idioma y lo que escribes sale en inglés. Tu idioma por defecto
+es portugués (Brasil).
+
+Sin IA: sin modelo local y sin OpenAI. Solo dos servicios de
+traducción, cada uno como reserva del otro:
+
+- **MyMemory** — gratis, sin clave y sin tarjeta (5.000 caracteres/día;
+  50.000/día con un correo de contacto). Activo desde el inicio.
+- **DeepL** — API oficial con tu propia clave (créala en deepl.com/pro-api).
+
+### Idiomas compatibles
+
+**Idioma del servidor:** solo inglés (EE. UU.).
+
+**Mi idioma:** los 12 idiomas (locales) que acepta el cliente de
+WoW 3.3.5, más turco: 🇺🇸 inglés (EE. UU.) `enUS`,
+🇬🇧 inglés (Reino Unido) `enGB`, 🇩🇪 alemán `deDE`,
+🇪🇸 español (España) `esES`, 🇲🇽 español (México) `esMX`,
+🇫🇷 francés `frFR`, 🇮🇹 italiano `itIT`, 🇰🇷 coreano `koKR`,
+🇧🇷 portugués (Brasil) `ptBR`, 🇷🇺 ruso `ruRU`,
+🇨🇳 chino simplificado `zhCN`, 🇹🇼 chino tradicional `zhTW` y
+🇹🇷 turco (extra).
+
+### Cómo cambiar el idioma
+
+1. Abre el programa en tu ordenador y, en la pantalla principal,
+   elige **Mi idioma** (el tuyo). **Idioma del servidor** se queda
+   solo en inglés (EE. UU.).
+2. En el juego, escribe `/reload` para que el cambio surta efecto.
+3. Listo: el chat entrante se traduce a tu idioma (con el prefijo
+   del idioma, como `[PT]`) y lo que escribes sale en inglés.
+
+### Tutorial
+
+Paso a paso en [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
+### Cómo funciona
+
+- Consola WPF con un proxy local de filtro/caché/glosario en el puerto 8080.
+- La carpeta del juego recibe `dinput8.dll` (proxy) y
+  `WoWTranslateDirect.dll` (motor), que capturan y reescriben el
+  chat dentro del cliente.
+- El texto del chat va a DeepL/MyMemory por internet.
+
+### Avisos
+
+- Esto es inyección/hooking en el cliente: pruébalo en tu propio
+  servidor, con una copia del cliente. Los servidores de terceros
+  pueden castigar su uso.
+- El proyecto original no tiene licencia; este fork es una
+  adaptación personal.
+
+</details>
+
+<a id="es-mx"></a>
+
+<details>
+<summary><h2>🇲🇽 Español (México)</h2></summary>
+
+Traductor de chat en tiempo real para WoW 3.3.5: el idioma del
+servidor es solo inglés (EE. UU.); el chat del servidor aparece en
+tu idioma y lo que escribes sale en inglés. Tu idioma por defecto
+es portugués (Brasil).
+
+Sin IA: sin modelo local y sin OpenAI. Solo dos servicios de
+traducción, cada uno como respaldo del otro:
+
+- **MyMemory** — gratis, sin clave y sin tarjeta (5,000 caracteres/día;
+  50,000/día con un correo de contacto). Activo desde el inicio.
+- **DeepL** — API oficial con tu propia clave (créala en deepl.com/pro-api).
+
+### Idiomas compatibles
+
+**Idioma del servidor:** solo inglés (EE. UU.).
+
+**Mi idioma:** los 12 idiomas (locales) que acepta el cliente de
+WoW 3.3.5, más turco: 🇺🇸 inglés (EE. UU.) `enUS`,
+🇬🇧 inglés (Reino Unido) `enGB`, 🇩🇪 alemán `deDE`,
+🇪🇸 español (España) `esES`, 🇲🇽 español (México) `esMX`,
+🇫🇷 francés `frFR`, 🇮🇹 italiano `itIT`, 🇰🇷 coreano `koKR`,
+🇧🇷 portugués (Brasil) `ptBR`, 🇷🇺 ruso `ruRU`,
+🇨🇳 chino simplificado `zhCN`, 🇹🇼 chino tradicional `zhTW` y
+🇹🇷 turco (extra).
+
+### Cómo cambiar el idioma
+
+1. Abre el programa en tu computadora y, en la pantalla principal,
+   elige **Mi idioma** (el tuyo). **Idioma del servidor** se queda
+   solo en inglés (EE. UU.).
+2. En el juego, escribe `/reload` para que el cambio surta efecto.
+3. Listo: el chat entrante se traduce a tu idioma (con el prefijo
+   del idioma, como `[PT]`) y lo que escribes sale en inglés.
+
+### Tutorial
+
+Paso a paso en [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
+### Cómo funciona
+
+- Consola WPF con un proxy local de filtro/caché/glosario en el puerto 8080.
+- La carpeta del juego recibe `dinput8.dll` (proxy) y
+  `WoWTranslateDirect.dll` (motor), que capturan y reescriben el
+  chat dentro del cliente.
+- El texto del chat va a DeepL/MyMemory por internet.
+
+### Avisos
+
+- Esto es inyección/hooking en el cliente: pruébalo en tu propio
+  servidor, con una copia del cliente. Los servidores de terceros
+  pueden castigar su uso.
+- El proyecto original no tiene licencia; este fork es una
+  adaptación personal.
+
+</details>
+
+<a id="fr-fr"></a>
+
+<details>
+<summary><h2>🇫🇷 Français</h2></summary>
+
+Traducteur de chat en temps réel pour WoW 3.3.5 : la langue du
+serveur est uniquement l'anglais (États-Unis) ; le chat du serveur
+apparaît dans votre langue et ce que vous tapez part en anglais.
+Votre langue par défaut est le portugais (Brésil).
+
+Sans IA : aucun modèle local et pas d'OpenAI. Seulement deux
+services de traduction, chacun servant de secours à l'autre :
+
+- **MyMemory** — gratuit, sans clé et sans carte (5 000 caractères/jour ;
+  50 000/jour avec un e-mail de contact). Actif dès le départ.
+- **DeepL** — API officielle avec votre propre clé (à créer sur deepl.com/pro-api).
+
+### Langues prises en charge
+
+**Langue du serveur :** anglais (États-Unis) uniquement.
+
+**Ma langue :** les 12 langues (locales) acceptées par le client
+WoW 3.3.5, plus le turc : 🇺🇸 anglais (États-Unis) `enUS`,
+🇬🇧 anglais (Royaume-Uni) `enGB`, 🇩🇪 allemand `deDE`,
+🇪🇸 espagnol (Espagne) `esES`, 🇲🇽 espagnol (Mexique) `esMX`,
+🇫🇷 français `frFR`, 🇮🇹 italien `itIT`, 🇰🇷 coréen `koKR`,
+🇧🇷 portugais (Brésil) `ptBR`, 🇷🇺 russe `ruRU`,
+🇨🇳 chinois simplifié `zhCN`, 🇹🇼 chinois traditionnel `zhTW` et
+🇹🇷 turc (supplémentaire).
+
+### Changer de langue
+
+1. Ouvrez le programme et, sur l'écran principal, choisissez
+   **Ma langue** (la vôtre). **Langue du serveur** reste uniquement
+   en anglais (États-Unis).
+2. En jeu, tapez `/reload` pour appliquer le changement.
+3. Terminé : le chat entrant est traduit dans votre langue (avec le
+   préfixe de langue, comme `[PT]`) et ce que vous tapez part en anglais.
+
+### Tutoriel
+
+Étape par étape dans [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
+### Fonctionnement
+
+- Console WPF avec un proxy local filtre/cache/glossaire sur le port 8080.
+- Le dossier du jeu reçoit `dinput8.dll` (proxy) et
+  `WoWTranslateDirect.dll` (moteur), qui capturent et réécrivent le
+  chat dans le client.
+- Le texte du chat part vers DeepL/MyMemory via internet.
+
+### Avertissements
+
+- C'est de l'injection/hooking dans le client : testez-le sur votre
+  propre serveur, avec une copie du client. Les serveurs tiers
+  peuvent sanctionner son utilisation.
+- Le projet d'origine n'a pas de licence ; ce fork est une
+  adaptation personnelle.
+
+</details>
+
+<a id="it-it"></a>
+
+<details>
+<summary><h2>🇮🇹 Italiano</h2></summary>
+
+Traduttore di chat in tempo reale per WoW 3.3.5: la lingua del
+server è solo inglese (USA); la chat del server appare nella tua
+lingua e ciò che scrivi esce in inglese. La tua lingua predefinita
+è portoghese (Brasile).
+
+Niente IA: nessun modello locale e niente OpenAI. Solo due servizi
+di traduzione, ciascuno come riserva dell'altro:
+
+- **MyMemory** — gratuito, senza chiave e senza carta (5.000 caratteri/giorno;
+  50.000/giorno con un'e-mail di contatto). Attivo da subito.
+- **DeepL** — API ufficiale con la tua chiave (creala su deepl.com/pro-api).
+
+### Lingue supportate
+
+**Lingua del server:** solo inglese (USA).
+
+**La mia lingua:** le 12 lingue (locale) accettate dal client
+WoW 3.3.5, più il turco: 🇺🇸 inglese (USA) `enUS`,
+🇬🇧 inglese (Regno Unito) `enGB`, 🇩🇪 tedesco `deDE`,
+🇪🇸 spagnolo (Spagna) `esES`, 🇲🇽 spagnolo (Messico) `esMX`,
+🇫🇷 francese `frFR`, 🇮🇹 italiano `itIT`, 🇰🇷 coreano `koKR`,
+🇧🇷 portoghese (Brasile) `ptBR`, 🇷🇺 russo `ruRU`,
+🇨🇳 cinese semplificato `zhCN`, 🇹🇼 cinese tradizionale `zhTW` e
+🇹🇷 turco (extra).
+
+### Come cambiare lingua
+
+1. Apri il programma e, nella schermata principale, scegli
+   **La mia lingua** (la tua). **Lingua del server** resta solo
+   inglese (USA).
+2. In gioco, scrivi `/reload` perché la modifica abbia effetto.
+3. Fatto: la chat in arrivo viene tradotta nella tua lingua (con il
+   prefisso della lingua, come `[PT]`) e ciò che scrivi esce in inglese.
+
+### Tutorial
+
+Passo dopo passo in [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
+### Come funziona
+
+- Console WPF con proxy locale filtro/cache/glossario sulla porta 8080.
+- La cartella del gioco riceve `dinput8.dll` (proxy) e
+  `WoWTranslateDirect.dll` (motore), che catturano e riscrivono la
+  chat dentro il client.
+- Il testo della chat va a DeepL/MyMemory via internet.
+
+### Avvisi
+
+- È injection/hooking nel client: provalo sul tuo server, con una
+  copia del client. I server di terzi possono punirne l'uso.
+- Il progetto originale non ha licenza; questo fork è un
+  adattamento personale.
+
+</details>
+
+<a id="ko-kr"></a>
+
+<details>
+<summary><h2>🇰🇷 한국어</h2></summary>
+
+WoW 3.3.5용 실시간 채팅 번역기입니다. 서버 언어는 영어(미국)만
+지원하며, 서버 채팅은 내 언어로 표시되고 내가 입력한 내용은
+영어로 나갑니다. 내 언어의 기본값은 포르투갈어(브라질)입니다.
+
+AI 없음: 로컬 모델도 OpenAI도 없습니다. 서로의 대체 수단이 되는
+두 가지 번역 서비스만 사용합니다.
+
+- **MyMemory** — 무료, 키와 카드 불필요(하루 5,000자, 연락처
+  이메일 등록 시 하루 50,000자). 바로 활성화됩니다.
+- **DeepL** — 본인 키를 사용하는 공식 API(deepl.com/pro-api에서 생성).
+
+### 지원 언어
+
+**서버 언어:** 영어(미국)만.
+
+**내 언어:** WoW 3.3.5 클라이언트가 지원하는 12개 언어(로캘)에
+터키어를 더한 것입니다: 🇺🇸 영어(미국) `enUS`,
+🇬🇧 영어(영국) `enGB`, 🇩🇪 독일어 `deDE`,
+🇪🇸 스페인어(스페인) `esES`, 🇲🇽 스페인어(멕시코) `esMX`,
+🇫🇷 프랑스어 `frFR`, 🇮🇹 이탈리아어 `itIT`, 🇰🇷 한국어 `koKR`,
+🇧🇷 포르투갈어(브라질) `ptBR`, 🇷🇺 러시아어 `ruRU`,
+🇨🇳 중국어 간체 `zhCN`, 🇹🇼 중국어 번체 `zhTW`,
+🇹🇷 터키어(추가).
+
+### 언어 변경 방법
+
+1. 프로그램을 열고 메인 화면에서 **내 언어**를 선택하세요.
+   **서버 언어**는 영어(미국)로만 유지됩니다.
+2. 게임에서 `/reload`를 입력하면 변경 사항이 적용됩니다.
+3. 완료: 들어오는 채팅은 내 언어로 번역되고(`[PT]` 같은 언어
+   접두사 표시), 내가 입력한 내용은 영어로 나갑니다.
+
+### 튜토리얼
+
+단계별 설명은 [`docs/TUTORIAL.md`](docs/TUTORIAL.md)에 있습니다.
+
+### 작동 방식
+
+- 포트 8080에서 로컬 필터/캐시/용어집 프록시를 사용하는 WPF 콘솔.
+- 게임 폴더에 `dinput8.dll`(프록시)과
+  `WoWTranslateDirect.dll`(엔진)이 들어가 클라이언트 안에서 채팅을
+  캡처하고 다시 씁니다.
+- 채팅 텍스트는 인터넷을 통해 DeepL/MyMemory로 전송됩니다.
+
+### 경고
+
+- 이는 클라이언트에 대한 인젝션/후킹입니다. 클라이언트 복사본으로
+  본인 서버에서 테스트하세요. 타사 서버에서는 사용이 처벌받을 수
+  있습니다.
+- 원본 프로젝트에는 라이선스가 없으며, 이 포크는 개인용
+  적응 버전입니다.
+
+</details>
+
+<a id="pt-br"></a>
+
+<details>
+<summary><h2>🇧🇷 Português (Brasil)</h2></summary>
+
+Tradutor de chat em tempo real para WoW 3.3.5: o idioma do servidor
+é somente inglês (EUA); o chat do servidor aparece no seu idioma e
+o que você digita sai em inglês. Seu idioma padrão é português
+(Brasil).
+
+Sem IA: sem modelo local e sem OpenAI. Só dois serviços de
+tradução, um como reserva do outro:
 
 - **MyMemory** — gratuito, sem chave e sem cartão (5.000 caracteres/dia;
-  50.000/dia com e-mail de contato). Já vem ativo.
-- **DeepL** — API oficial com a sua chave (crie em deepl.com/pro-api).
+  50.000/dia com um e-mail de contato). Ativo desde o início.
+- **DeepL** — API oficial com a sua própria chave (crie em deepl.com/pro-api).
 
-## Idiomas suportados
+### Idiomas suportados
 
-**Idioma do servidor:** somente Inglês (EUA).
+**Idioma do servidor:** somente inglês (EUA).
 
-**Meu idioma:** os 12 idiomas (locales) que o cliente WoW 3.3.5 aceita,
-mais turco:
-
-| Idioma | Locale do jogo |
-| --- | --- |
-| Inglês (EUA) | enUS |
-| Inglês (Reino Unido) | enGB |
-| Alemão | deDE |
-| Espanhol (Espanha) | esES |
-| Espanhol (México) | esMX |
-| Francês | frFR |
-| Italiano | itIT |
-| Coreano | koKR |
-| Português (Brasil) | ptBR |
-| Russo | ruRU |
-| Chinês simplificado | zhCN |
-| Chinês tradicional | zhTW |
-| Turco | — (extra) |
+**Meu idioma:** os 12 idiomas (locales) que o cliente WoW 3.3.5
+aceita, mais turco: 🇺🇸 inglês (EUA) `enUS`,
+🇬🇧 inglês (Reino Unido) `enGB`, 🇩🇪 alemão `deDE`,
+🇪🇸 espanhol (Espanha) `esES`, 🇲🇽 espanhol (México) `esMX`,
+🇫🇷 francês `frFR`, 🇮🇹 italiano `itIT`, 🇰🇷 coreano `koKR`,
+🇧🇷 português (Brasil) `ptBR`, 🇷🇺 russo `ruRU`,
+🇨🇳 chinês simplificado `zhCN`, 🇹🇼 chinês tradicional `zhTW` e
+🇹🇷 turco (extra).
 
 ### Como trocar o idioma
 
-1. Abra o programa e, na tela principal, escolha **Meu idioma** (o seu).
-   **Idioma do servidor** fica somente em Inglês (EUA).
+1. Abra o programa e, na tela principal, escolha **Meu idioma**
+   (o seu). **Idioma do servidor** fica somente inglês (EUA).
 2. No jogo, digite `/reload` para a troca valer.
-3. Pronto: o chat que chega é traduzido para o seu idioma (com o prefixo
-   do idioma, tipo `[PT]`) e o que você escreve sai em inglês.
+3. Pronto: o chat que chega é traduzido para o seu idioma (com o
+   prefixo do idioma, como `[PT]`) e o que você digita sai em inglês.
 
-## Tutorial
+### Tutorial
 
 Passo a passo em [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 
-## Como funciona
+### Como funciona
 
 - Console WPF com proxy local de filtro/cache/glossário na porta 8080.
-- Na pasta do jogo vão `dinput8.dll` (proxy) e `WoWTranslateDirect.dll`
-  (motor), que capturam e reescrevem o chat dentro do cliente.
-- O texto do chat vai para o DeepL/MyMemory pela internet.
+- A pasta do jogo recebe `dinput8.dll` (proxy) e
+  `WoWTranslateDirect.dll` (motor), que capturam e reescrevem o
+  chat dentro do cliente.
+- O texto do chat vai para DeepL/MyMemory pela internet.
 
-## Avisos
+### Avisos
 
-- É injeção/hook no cliente: teste no seu servidor, com cópia do cliente.
-  Servidores de terceiros podem punir o uso.
-- Projeto original sem licença; este fork é adaptação pessoal.
+- Isso é injeção/hooking no cliente: teste no seu próprio servidor,
+  com uma cópia do cliente. Servidores de terceiros podem punir o uso.
+- O projeto original não tem licença; este fork é uma adaptação pessoal.
+
+</details>
+
+<a id="ru-ru"></a>
+
+<details>
+<summary><h2>🇷🇺 Русский</h2></summary>
+
+Переводчик чата в реальном времени для WoW 3.3.5: язык сервера —
+только английский (США); чат сервера показывается на вашем языке,
+а то, что вы печатаете, уходит на английском. Ваш язык по
+умолчанию — португальский (Бразилия).
+
+Без ИИ: без локальной модели и без OpenAI. Только два сервиса
+перевода, каждый как запасной для другого:
+
+- **MyMemory** — бесплатно, без ключа и без карты (5 000 символов/день;
+  50 000/день с контактным e-mail). Активен сразу.
+- **DeepL** — официальный API с вашим собственным ключом (создать на deepl.com/pro-api).
+
+### Поддерживаемые языки
+
+**Язык сервера:** только английский (США).
+
+**Мой язык:** 12 языков (локалей), которые принимает клиент
+WoW 3.3.5, плюс турецкий: 🇺🇸 английский (США) `enUS`,
+🇬🇧 английский (Великобритания) `enGB`, 🇩🇪 немецкий `deDE`,
+🇪🇸 испанский (Испания) `esES`, 🇲🇽 испанский (Мексика) `esMX`,
+🇫🇷 французский `frFR`, 🇮🇹 итальянский `itIT`, 🇰🇷 корейский
+`koKR`, 🇧🇷 португальский (Бразилия) `ptBR`, 🇷🇺 русский `ruRU`,
+🇨🇳 китайский упрощённый `zhCN`, 🇹🇼 китайский традиционный
+`zhTW` и 🇹🇷 турецкий (дополнительно).
+
+### Как сменить язык
+
+1. Откройте программу и на главном экране выберите **Мой язык**
+   (ваш). **Язык сервера** остаётся только английским (США).
+2. В игре введите `/reload`, чтобы изменение вступило в силу.
+3. Готово: входящий чат переводится на ваш язык (с префиксом языка,
+   например `[PT]`), а то, что вы печатаете, уходит на английском.
+
+### Руководство
+
+Пошагово в [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
+### Как это работает
+
+- Консоль WPF с локальным прокси фильтра/кэша/глоссария на порту 8080.
+- Папка игры получает `dinput8.dll` (прокси) и
+  `WoWTranslateDirect.dll` (движок), которые перехватывают и
+  переписывают чат внутри клиента.
+- Текст чата отправляется в DeepL/MyMemory через интернет.
+
+### Предупреждения
+
+- Это инъекция/хукинг в клиент: тестируйте на своём сервере, с
+  копией клиента. Сторонние серверы могут наказывать за использование.
+- У исходного проекта нет лицензии; этот форк — персональная адаптация.
+
+</details>
+
+<a id="zh-cn"></a>
+
+<details>
+<summary><h2>🇨🇳 简体中文</h2></summary>
+
+WoW 3.3.5 实时聊天翻译器：服务器语言只有英语（美国）；服务器聊天
+会以你的语言显示，你输入的内容会以英语发出。你的语言默认为
+葡萄牙语（巴西）。
+
+无 AI：没有本地模型，也没有 OpenAI。只有两个翻译服务，
+互为备用：
+
+- **MyMemory** — 免费，无需密钥和银行卡（每天 5,000 字符；
+  填写联系邮箱后每天 50,000 字符）。开箱即用。
+- **DeepL** — 使用你自己密钥的官方 API（在 deepl.com/pro-api 创建）。
+
+### 支持的语言
+
+**服务器语言：** 只有英语（美国）。
+
+**我的语言：** WoW 3.3.5 客户端接受的 12 种语言（区域），
+外加土耳其语：🇺🇸 英语（美国）`enUS`、🇬🇧 英语（英国）`enGB`、
+🇩🇪 德语 `deDE`、🇪🇸 西班牙语（西班牙）`esES`、
+🇲🇽 西班牙语（墨西哥）`esMX`、🇫🇷 法语 `frFR`、🇮🇹 意大利语 `itIT`、
+🇰🇷 韩语 `koKR`、🇧🇷 葡萄牙语（巴西）`ptBR`、🇷🇺 俄语 `ruRU`、
+🇨🇳 简体中文 `zhCN`、🇹🇼 繁体中文 `zhTW` 和 🇹🇷 土耳其语（额外）。
+
+### 如何更改语言
+
+1. 打开程序，在主界面选择**我的语言**（你的语言）。
+   **服务器语言**保持只有英语（美国）。
+2. 在游戏中输入 `/reload` 使更改生效。
+3. 完成：收到的聊天会翻译成你的语言（带语言前缀，如 `[PT]`），
+   你输入的内容会以英语发出。
+
+### 教程
+
+分步说明见 [`docs/TUTORIAL.md`](docs/TUTORIAL.md)。
+
+### 工作原理
+
+- WPF 控制台，在 8080 端口运行本地过滤/缓存/术语表代理。
+- 游戏文件夹会放入 `dinput8.dll`（代理）和
+  `WoWTranslateDirect.dll`（引擎），在客户端内捕获并重写聊天。
+- 聊天文本通过互联网发送到 DeepL/MyMemory。
+
+### 警告
+
+- 这是对客户端的注入/钩子：在你自己的服务器上用客户端副本测试。
+  第三方服务器可能会处罚使用行为。
+- 原项目没有许可证；此 fork 是个人改编版。
+
+</details>
+
+<a id="zh-tw"></a>
+
+<details>
+<summary><h2>🇹🇼 繁體中文</h2></summary>
+
+WoW 3.3.5 即時聊天翻譯器：伺服器語言只有英語（美國）；伺服器聊天
+會以你的語言顯示，你輸入的內容會以英語送出。你的語言預設為
+葡萄牙語（巴西）。
+
+無 AI：沒有本地模型，也沒有 OpenAI。只有兩個翻譯服務，
+互為備用：
+
+- **MyMemory** — 免費，無需金鑰和信用卡（每天 5,000 字元；
+  填寫聯絡電子郵件後每天 50,000 字元）。開箱即用。
+- **DeepL** — 使用你自己金鑰的官方 API（在 deepl.com/pro-api 建立）。
+
+### 支援的語言
+
+**伺服器語言：** 只有英語（美國）。
+
+**我的語言：** WoW 3.3.5 用戶端接受的 12 種語言（地區），
+外加土耳其語：🇺🇸 英語（美國）`enUS`、🇬🇧 英語（英國）`enGB`、
+🇩🇪 德語 `deDE`、🇪🇸 西班牙語（西班牙）`esES`、
+🇲🇽 西班牙語（墨西哥）`esMX`、🇫🇷 法語 `frFR`、🇮🇹 義大利語 `itIT`、
+🇰🇷 韓語 `koKR`、🇧🇷 葡萄牙語（巴西）`ptBR`、🇷🇺 俄語 `ruRU`、
+🇨🇳 簡體中文 `zhCN`、🇹🇼 繁體中文 `zhTW` 和 🇹🇷 土耳其語（額外）。
+
+### 如何變更語言
+
+1. 開啟程式，在主畫面選擇**我的語言**（你的語言）。
+   **伺服器語言**保持只有英語（美國）。
+2. 在遊戲中輸入 `/reload` 使變更生效。
+3. 完成：收到的聊天會翻譯成你的語言（帶語言前綴，如 `[PT]`），
+   你輸入的內容會以英語送出。
+
+### 教學
+
+逐步說明見 [`docs/TUTORIAL.md`](docs/TUTORIAL.md)。
+
+### 運作方式
+
+- WPF 主控台，在 8080 連接埠執行本地過濾/快取/術語表代理。
+- 遊戲資料夾會放入 `dinput8.dll`（代理）和
+  `WoWTranslateDirect.dll`（引擎），在用戶端內擷取並重寫聊天。
+- 聊天文字透過網際網路傳送到 DeepL/MyMemory。
+
+### 警告
+
+- 這是對用戶端的注入/鉤子：在你自己的伺服器上用用戶端副本測試。
+  第三方伺服器可能會處罰使用行為。
+- 原專案沒有授權；此 fork 是個人改編版。
+
+</details>
+
+<a id="tr-tr"></a>
+
+<details>
+<summary><h2>🇹🇷 Türkçe</h2></summary>
+
+WoW 3.3.5 için gerçek zamanlı sohbet çevirmeni: sunucu dili
+yalnızca İngilizce (ABD); sunucu sohbeti senin dilinde görünür ve
+yazdıkların İngilizce gider. Dilin varsayılan olarak Portekizce
+(Brezilya).
+
+Yapay zekâ yok: yerel model yok, OpenAI yok. Birbirinin yedeği
+olan yalnızca iki çeviri servisi:
+
+- **MyMemory** — ücretsiz, anahtarsız ve kartsız (günde 5.000 karakter;
+  iletişim e-postasıyla günde 50.000). Hemen aktif.
+- **DeepL** — kendi anahtarınla resmi API (deepl.com/pro-api adresinden oluştur).
+
+### Desteklenen diller
+
+**Sunucu dili:** yalnızca İngilizce (ABD).
+
+**Benim dilim:** WoW 3.3.5 istemcisinin kabul ettiği 12 dil
+(yerel ayar) artı Türkçe: 🇺🇸 İngilizce (ABD) `enUS`,
+🇬🇧 İngilizce (Birleşik Krallık) `enGB`, 🇩🇪 Almanca `deDE`,
+🇪🇸 İspanyolca (İspanya) `esES`, 🇲🇽 İspanyolca (Meksika) `esMX`,
+🇫🇷 Fransızca `frFR`, 🇮🇹 İtalyanca `itIT`, 🇰🇷 Korece `koKR`,
+🇧🇷 Portekizce (Brezilya) `ptBR`, 🇷🇺 Rusça `ruRU`,
+🇨🇳 Basitleştirilmiş Çince `zhCN`, 🇹🇼 Geleneksel Çince `zhTW` ve
+🇹🇷 Türkçe (ekstra).
+
+### Dil nasıl değiştirilir
+
+1. Programı aç ve ana ekranda **Benim dilim** (senin dilin)
+   seçeneğini seç. **Sunucu dili** yalnızca İngilizce (ABD) kalır.
+2. Oyunda değişikliğin geçerli olması için `/reload` yaz.
+3. Tamam: gelen sohbet senin diline çevrilir (dil önekiyle,
+   örneğin `[PT]`) ve yazdıkların İngilizce gider.
+
+### Kılavuz
+
+Adım adım [`docs/TUTORIAL.md`](docs/TUTORIAL.md) dosyasında.
+
+### Nasıl çalışır
+
+- 8080 bağlantı noktasında yerel filtre/önbellek/sözlük vekili
+  olan WPF konsolu.
+- Oyun klasörü `dinput8.dll` (vekil) ve `WoWTranslateDirect.dll`
+  (motor) alır; bunlar sohbeti istemcinin içinde yakalayıp yeniden yazar.
+- Sohbet metni internet üzerinden DeepL/MyMemory'ye gider.
+
+### Uyarılar
+
+- Bu, istemciye enjeksiyon/hooking'dir: kendi sunucunda, istemcinin
+  bir kopyasıyla test et. Üçüncü taraf sunucular kullanımı
+  cezalandırabilir.
+- Orijinal projenin lisansı yok; bu fork kişisel bir uyarlamadır.
+
+</details>
