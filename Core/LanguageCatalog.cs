@@ -7,7 +7,7 @@ namespace WoWTranslateControl.Models;
 /// <summary>Um idioma do seletor: código interno + códigos de cada serviço.</summary>
 public sealed record LanguageOption(
     string Code, string DisplayName,
-    string DeepLSource, string DeepLTarget, string MyMemoryCode, string Prefix);
+    string DeepLSource, string DeepLTarget, string MyMemoryCode, string Prefix, string LibreCode = "en");
 
 /// <summary>
 /// Catálogo de idiomas do seletor (idioma do servidor × meu idioma).
@@ -25,24 +25,24 @@ public static class LanguageCatalog
     /// O seletor "Meu idioma" continua com todas as opções de All.</summary>
     public static readonly IReadOnlyList<LanguageOption> ServerOptions = new[]
     {
-        new LanguageOption("en-US", "Inglês (EUA)",        "EN", "EN-US",   "en-US", "[EN]"),
+        new LanguageOption("en-US", "Inglês (EUA)",        "EN", "EN-US",   "en-US", "[EN]", "en"),
     };
 
     public static readonly IReadOnlyList<LanguageOption> All = new[]
     {
-        new LanguageOption("en-US", "Inglês (EUA)",        "EN", "EN-US",   "en-US", "[EN]"),
-        new LanguageOption("en-GB", "Inglês (Reino Unido)","EN", "EN-GB",   "en-GB", "[EN]"),
-        new LanguageOption("de-DE", "Alemão",              "DE", "DE",      "de-DE", "[DE]"),
-        new LanguageOption("es-ES", "Espanhol (Espanha)",  "ES", "ES",      "es-ES", "[ES]"),
-        new LanguageOption("es-MX", "Espanhol (México)",   "ES", "ES-419",  "es-MX", "[ES]"),
-        new LanguageOption("fr-FR", "Francês",             "FR", "FR",      "fr-FR", "[FR]"),
-        new LanguageOption("it-IT", "Italiano",            "IT", "IT",      "it-IT", "[IT]"),
-        new LanguageOption("ko-KR", "Coreano",             "KO", "KO",      "ko-KR", "[KO]"),
-        new LanguageOption("pt-BR", "Português (Brasil)",  "PT", "PT-BR",   "pt-BR", "[PT]"),
-        new LanguageOption("ru-RU", "Russo",               "RU", "RU",      "ru-RU", "[RU]"),
-        new LanguageOption("zh-CN", "Chinês simplificado", "ZH", "ZH-HANS", "zh-CN", "[ZH]"),
-        new LanguageOption("zh-TW", "Chinês tradicional",  "ZH", "ZH-HANT", "zh-TW", "[ZH]"),
-        new LanguageOption("tr-TR", "Turco",               "TR", "TR",      "tr-TR", "[TR]"),
+        new LanguageOption("en-US", "Inglês (EUA)",        "EN", "EN-US",   "en-US", "[EN]", "en"),
+        new LanguageOption("en-GB", "Inglês (Reino Unido)","EN", "EN-GB",   "en-GB", "[EN]", "en"),
+        new LanguageOption("de-DE", "Alemão",              "DE", "DE",      "de-DE", "[DE]", "de"),
+        new LanguageOption("es-ES", "Espanhol (Espanha)",  "ES", "ES",      "es-ES", "[ES]", "es"),
+        new LanguageOption("es-MX", "Espanhol (México)",   "ES", "ES-419",  "es-MX", "[ES]", "es"),
+        new LanguageOption("fr-FR", "Francês",             "FR", "FR",      "fr-FR", "[FR]", "fr"),
+        new LanguageOption("it-IT", "Italiano",            "IT", "IT",      "it-IT", "[IT]", "it"),
+        new LanguageOption("ko-KR", "Coreano",             "KO", "KO",      "ko-KR", "[KO]", "ko"),
+        new LanguageOption("pt-BR", "Português (Brasil)",  "PT", "PT-BR",   "pt-BR", "[PT]", "pt"),
+        new LanguageOption("ru-RU", "Russo",               "RU", "RU",      "ru-RU", "[RU]", "ru"),
+        new LanguageOption("zh-CN", "Chinês simplificado", "ZH", "ZH-HANS", "zh-CN", "[ZH]", "zh"),
+        new LanguageOption("zh-TW", "Chinês tradicional",  "ZH", "ZH-HANT", "zh-TW", "[ZH]", "zt"),
+        new LanguageOption("tr-TR", "Turco",               "TR", "TR",      "tr-TR", "[TR]", "tr"),
     };
 
     /// <summary>Acha pelo locale do jogo; aceita códigos antigos

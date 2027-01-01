@@ -9,7 +9,7 @@ using WoWTranslateControl.Models;
 namespace WoWTranslateControl.Core.Providers;
 
 /// <summary>
-/// Só DeepL e MyMemory. O serviço ativo traduz primeiro (uma nova
+/// DeepL, MyMemory e LibreTranslate local. O serviço ativo traduz primeiro (uma nova
 /// tentativa em falha passageira); se falhar, o outro tipo assume como
 /// reserva. Sem nenhum serviço válido, erro em pt-BR (a configuração é
 /// normalizada na abertura para sempre existir ao menos o MyMemory).
@@ -19,6 +19,7 @@ public sealed class ProviderManager
     private readonly AppConfig _cfg;
     private readonly Dictionary<string, DeepLProvider> _deepl = new();
     private readonly Dictionary<string, MyMemoryProvider> _mymemory = new();
+    private readonly Dictionary<string, LibreTranslateProvider> _libre = new();
     public event Action<string>? OnLog;
     public ProviderManager(AppConfig cfg) => _cfg = cfg;
 
@@ -29,8 +30,12 @@ public sealed class ProviderManager
     public string ActiveDisplayName => ActiveEntry is { } e
         ? $"{e.Name} ({e.TypeLabel})" : "nenhum serviço configurado";
 
-    public string PrimaryId => ActiveEntry?.Type == "deepl"
-        ? DeepLProvider.ProviderId : MyMemoryProvider.ProviderId;
+    public string PrimaryId => ActiveEntry?.Type switch
+    {
+        "deepl" => DeepLProvider.ProviderId,
+        "libretranslate" => LibreTranslateProvider.ProviderId,
+        _ => MyMemoryProvider.ProviderId,
+    };
 
     private Func<Task<ProviderReply>> Call(ProviderEntry e, TranslationContext ctx, CancellationToken ct)
     {
@@ -38,6 +43,11 @@ public sealed class ProviderManager
         {
             if (!_deepl.TryGetValue(e.Id, out var d)) _deepl[e.Id] = d = new DeepLProvider(_cfg, e);
             return () => d.TranslateAsync(ctx, ct);
+        }
+        if (e.Type == "libretranslate")
+        {
+            if (!_libre.TryGetValue(e.Id, out var l)) _libre[e.Id] = l = new LibreTranslateProvider(_cfg, e);
+            return () => l.TranslateAsync(ctx, ct);
         }
         if (!_mymemory.TryGetValue(e.Id, out var m)) _mymemory[e.Id] = m = new MyMemoryProvider(_cfg, e);
         return () => m.TranslateAsync(ctx, ct);
@@ -60,7 +70,7 @@ public sealed class ProviderManager
         var active = ActiveEntry;
         if (active == null)
             return new ProviderReply(false, "", ctx.OriginalText,
-                "nenhum serviço de tradução configurado: abra Gerenciar serviços e adicione MyMemory (gratuito) ou DeepL");
+                "nenhum serviço de tradução configurado: abra Gerenciar serviços e adicione MyMemory (gratuito), DeepL ou LibreTranslate");
         // Ativo primeiro; reserva = outro tipo primeiro, depois os demais.
         // alternateFirst (qualidade reprovou): outro tipo primeiro e o
         // ativo por último, pra não repetir a mesma resposta reprovada.
@@ -83,7 +93,7 @@ public sealed class ProviderManager
         for (var i = 0; i < candidates.Count; i++)
         {
             var e = candidates[i];
-            var name = e.Type == "deepl" ? "DeepL" : "MyMemory";
+            var name = e.Type switch { "deepl" => "DeepL", "libretranslate" => "LibreTranslate", _ => "MyMemory" };
             var call = Call(e, ctx, ct);
             var reply = await call().ConfigureAwait(false);
             if (!reply.Ok && i == 0 && IsTransient(reply.Error))

@@ -17,9 +17,9 @@
              botões em grade 2x2, para nada sair da janela.
              MyMemory primeiro e em destaque (PrimaryBtn). -->
         <StackPanel Grid.Row="0" Margin="0,0,0,8">
-            <TextBlock Text="Adicione aqui seu serviço de tradução (DeepL ou MyMemory gratuito):"
+            <TextBlock Text="Adicione aqui seu serviço de tradução (DeepL, MyMemory gratuito ou LibreTranslate local):"
                        TextWrapping="Wrap" Margin="0,0,0,8" />
-            <UniformGrid Columns="3" Rows="1">
+            <UniformGrid Columns="4" Rows="1">
                 <Button x:Name="BtnAddMyMemory" Style="{StaticResource PrimaryBtn}"
                         Margin="0,0,4,0" Padding="8,6" MinHeight="38"
                         Click="BtnAddMyMemory_Click">
@@ -30,6 +30,12 @@
                         Margin="4,0,4,0" Padding="8,6" MinHeight="38"
                         Click="BtnAddDeepL_Click">
                     <TextBlock Text="Adicionar DeepL…" TextWrapping="Wrap"
+                               TextAlignment="Center" />
+                </Button>
+                <Button x:Name="BtnAddLibre"
+                        Margin="4,0,4,0" Padding="8,6" MinHeight="38"
+                        Click="BtnAddLibre_Click">
+                    <TextBlock Text="Adicionar LibreTranslate local…" TextWrapping="Wrap"
                                TextAlignment="Center" />
                 </Button>
                 <Button x:Name="BtnDelete" Margin="4,0,0,0" Padding="8,6" MinHeight="38"
@@ -154,6 +160,28 @@
                     <TextBlock x:Name="TxtMyMemoryTest" Style="{StaticResource Dim}"
                                TextWrapping="Wrap" Margin="0,6,0,0" Text="" />
                 </StackPanel>
+                <StackPanel x:Name="PnlLibre" Margin="0,8,0,0" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap"
+                               Text="LibreTranslate roda no seu próprio PC: gratuito e sem limite de caracteres. Abra o servidor local antes de jogar (padrão http://localhost:5000). Se ele estiver fechado, o DeepL/MyMemory assume como reserva." />
+                    <TextBlock Text="URL do servidor local:"
+                               Style="{StaticResource Dim}" Margin="0,6,0,0"
+                               TextWrapping="Wrap" />
+                    <TextBox x:Name="TxtLibreUrl" Margin="0,2" />
+                    <TextBlock Text="Chave de API (opcional, só se o seu servidor exigir):"
+                               Style="{StaticResource Dim}" Margin="0,6,0,0"
+                               TextWrapping="Wrap" />
+                    <TextBox x:Name="TxtLibreKey" Margin="0,2" />
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button x:Name="BtnTestLibre" Padding="10,4" MinHeight="32"
+                                Click="BtnTestLibre_Click">
+                            <TextBlock Text="Testar LibreTranslate" TextWrapping="Wrap"
+                                       TextAlignment="Center" />
+                        </Button>
+                    </WrapPanel>
+                    <TextBlock x:Name="TxtLibreTest" Style="{StaticResource Dim}"
+                               TextWrapping="Wrap" Margin="0,6,0,0" Text="" />
+                </StackPanel>
+
             </StackPanel>
         </Border>
         </StackPanel>

@@ -37,7 +37,7 @@ public static class UiLocalizer
         "ProxyStateText", "ProxyPortText", "UptimeText", "RunLocalVersion",
         "TxtDirectDisplayHint", "TxtDllStatus", "TxtUpdateStatus", "TxtCacheState",
         "TxtEditingName", "TxtType", "TxtDeepLPlan", "TxtMyMemoryQuota",
-        "TxtDeepLTest", "TxtMyMemoryTest", "StatusText",
+        "TxtDeepLTest", "TxtMyMemoryTest", "TxtLibreTest", "StatusText",
     };
 
     public static void Apply(Window window, string? code)
@@ -235,6 +235,16 @@ public static class UiLocalizer
         ["DeepL pela API oficial, com a sua chave (crie em deepl.com/pro-api). Chave terminando em :fx é do plano Free e usa api-free.deepl.com; as outras usam api.deepl.com (Pro). Sem chave, o DeepL não traduz e o MyMemory assume como reserva."] =
             "DeepL via the official API, with your key (create one at deepl.com/pro-api). A key ending in :fx is the Free plan and uses api-free.deepl.com; others use api.deepl.com (Pro). Without a key, DeepL does not translate and MyMemory takes over as fallback.",
         ["Testar chave DeepL"] = "Test DeepL key",
+        ["Adicione aqui seu serviço de tradução (DeepL, MyMemory gratuito ou LibreTranslate local):"] =
+            "Add your translation service here (DeepL, free MyMemory or local LibreTranslate):",
+        ["Adicionar LibreTranslate local…"] = "Add local LibreTranslate…",
+        ["LibreTranslate (local, gratuito)"] = "LibreTranslate (local, free)",
+        ["LibreTranslate roda no seu próprio PC: gratuito e sem limite de caracteres. Abra o servidor local antes de jogar (padrão http://localhost:5000). Se ele estiver fechado, o DeepL/MyMemory assume como reserva."] =
+            "LibreTranslate runs on your own PC: free with no character limit. Start the local server before playing (default http://localhost:5000). If it is closed, DeepL/MyMemory takes over as fallback.",
+        ["URL do servidor local:"] = "Local server URL:",
+        ["Chave de API (opcional, só se o seu servidor exigir):"] =
+            "API key (optional, only if your server requires one):",
+        ["Testar LibreTranslate"] = "Test LibreTranslate",
         ["Salvar alterações"] = "Save changes", ["Fechar"] = "Close",
         // GlossaryWindow
         ["Original (EN)"] = "Original (EN)", ["Tradução (pt-BR)"] = "Translation (pt-BR)",

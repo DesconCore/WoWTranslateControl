@@ -241,7 +241,7 @@ public sealed class AppConfig
     /// </summary>
     private void NormalizeProviders(string? legacyJson)
     {
-        Providers.RemoveAll(p => p.Type is not ("deepl" or "mymemory"));
+        Providers.RemoveAll(p => p.Type is not ("deepl" or "mymemory" or "libretranslate"));
         if (Providers.Count == 0)
             Providers.Add(new ProviderEntry { Name = "MyMemory", Type = "mymemory" });
         if (Providers.All(p => p.Id != ActiveProviderId))

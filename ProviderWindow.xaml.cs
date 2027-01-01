@@ -58,15 +58,18 @@ public partial class ProviderWindow : Window
         TxtEditingName.Text = p?.Name ?? "(nenhum selecionado)";
         if (p == null)
         {
-            TxtName.Text = TxtDeepLKey.Text = TxtContactEmail.Text = "";
+            TxtName.Text = TxtDeepLKey.Text = TxtContactEmail.Text = TxtLibreUrl.Text = TxtLibreKey.Text = "";
             UpdateFormVisibility();
             return;
         }
         TxtName.Text = p.Name;
         TxtDeepLKey.Text = p.Type == "deepl" ? p.ApiKey : "";
         TxtContactEmail.Text = p.Type == "mymemory" ? p.ContactEmail : "";
+        TxtLibreUrl.Text = p.Type == "libretranslate" ? p.BaseUrl : "";
+        TxtLibreKey.Text = p.Type == "libretranslate" ? p.ApiKey : "";
         TxtDeepLTest.Text = "";
         TxtMyMemoryTest.Text = "";
+        TxtLibreTest.Text = "";
         UpdateFormVisibility();
     }
 
@@ -74,9 +77,13 @@ public partial class ProviderWindow : Window
     {
         var isDeepL = Selected?.Type == "deepl";
         var isMyMemory = Selected?.Type == "mymemory";
-        TxtType.Text = isDeepL ? "DeepL (API oficial)" : "MyMemory (gratuito, sem chave)";
+        var isLibre = Selected?.Type == "libretranslate";
+        TxtType.Text = isDeepL ? "DeepL (API oficial)"
+            : isLibre ? "LibreTranslate (local, gratuito)"
+            : "MyMemory (gratuito, sem chave)";
         PnlDeepL.Visibility = isDeepL ? Visibility.Visible : Visibility.Collapsed;
         PnlMyMemory.Visibility = isMyMemory ? Visibility.Visible : Visibility.Collapsed;
+        PnlLibre.Visibility = isLibre ? Visibility.Visible : Visibility.Collapsed;
         TxtDeepLPlan.Text = isDeepL ? DeepLProvider.PlanLabel(TxtDeepLKey.Text) : "";
         TxtMyMemoryQuota.Text = isMyMemory ? MyMemoryProvider.QuotaLabel(TxtContactEmail.Text) : "";
     }
@@ -101,6 +108,30 @@ public partial class ProviderWindow : Window
         LstProviders.SelectedItem = entry;
         TxtContactEmail.Focus();
         TxtHint.Text = "MyMemory adicionado; e-mail é opcional (cota maior), clique em \u201cSalvar alterações\u201d";
+    }
+
+    private void BtnAddLibre_Click(object sender, RoutedEventArgs e)
+    {
+        var entry = new ProviderEntry { Name = "LibreTranslate", Type = "libretranslate" };
+        _cfg.Providers.Add(entry);
+        Saved = true;
+        ReloadList();
+        LstProviders.SelectedItem = entry;
+        TxtLibreUrl.Focus();
+        TxtHint.Text = "LibreTranslate adicionado; confira a URL do servidor local e clique em \u201cSalvar alterações\u201d";
+    }
+
+    private async void BtnTestLibre_Click(object sender, RoutedEventArgs e)
+    {
+        BtnTestLibre.IsEnabled = false;
+        TxtLibreTest.Text = "Testando o LibreTranslate local…";
+        try
+        {
+            TxtLibreTest.Text = await LibreTranslateProvider.TestAsync(
+                TxtLibreUrl.Text, TxtLibreKey.Text, _cfg.ProviderTimeoutSec,
+                _cfg.ServerLanguage, _cfg.MyLanguage);
+        }
+        finally { BtnTestLibre.IsEnabled = true; }
     }
 
     private async void BtnTestMyMemory_Click(object sender, RoutedEventArgs e)
@@ -175,6 +206,14 @@ public partial class ProviderWindow : Window
             TxtHint.Text = email.Length == 0
                 ? "Salvo sem e-mail: cota de 5.000 caracteres/dia"
                 : "Salvo com e-mail: cota de 50.000 caracteres/dia";
+        }
+        else if (p.Type == "libretranslate")
+        {
+            p.BaseUrl = LibreTranslateProvider.NormalizeUrl(TxtLibreUrl.Text);
+            TxtLibreUrl.Text = p.BaseUrl;
+            p.ApiKey = TxtLibreKey.Text.Trim();
+            p.ContactEmail = "";
+            TxtHint.Text = "Salvo: LibreTranslate em " + p.BaseUrl;
         }
         else if (p.Type == "deepl")
         {

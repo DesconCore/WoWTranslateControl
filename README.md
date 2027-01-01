@@ -12,12 +12,15 @@ English (US) only; server chat appears in your language and what
 you type goes out in English. Your language defaults to
 Portuguese (Brazil).
 
-No AI: no local model and no OpenAI. Only two translation services,
+No AI: no local model and no OpenAI. Three translation services,
 each one a fallback for the other:
 
 - **MyMemory** — free, no key and no card (5,000 characters/day;
   50,000/day with a contact email). Active out of the box.
 - **DeepL** — official API with your own key (create one at deepl.com/pro-api).
+- **LibreTranslate** — runs on your own PC (self-hosted, free, no
+  character limit; default `http://localhost:5000`, URL and optional
+  key in Manage services). Fallback for the others.
 
 ### Supported languages
 
@@ -83,12 +86,15 @@ English (US) only; server chat appears in your language and what
 you type goes out in English. Your language defaults to
 Portuguese (Brazil).
 
-No AI: no local model and no OpenAI. Only two translation services,
+No AI: no local model and no OpenAI. Three translation services,
 each one a fallback for the other:
 
 - **MyMemory** — free, no key and no card (5,000 characters/day;
   50,000/day with a contact email). Active out of the box.
 - **DeepL** — official API with your own key (create one at deepl.com/pro-api).
+- **LibreTranslate** — runs on your own PC (self-hosted, free, no
+  character limit; default `http://localhost:5000`, URL and optional
+  key in Manage services). Fallback for the others.
 
 ### Supported languages
 
@@ -149,6 +155,9 @@ Keine KI: kein lokales Modell und kein OpenAI. Nur zwei
 - **MyMemory** — kostenlos, ohne Schlüssel und ohne Karte
   (5.000 Zeichen/Tag; 50.000/Tag mit Kontakt-E-Mail). Sofort aktiv.
 - **DeepL** — offizielle API mit eigenem Schlüssel (erstellbar auf deepl.com/pro-api).
+- **LibreTranslate** — läuft auf dem eigenen PC (selbst gehostet,
+  kostenlos, ohne Zeichenlimit; Standard `http://localhost:5000`,
+  URL und optionaler Schlüssel in den Diensten). Ersatz für die anderen.
 
 ### Unterstützte Sprachen
 
@@ -209,6 +218,9 @@ traducción, cada uno como reserva del otro:
 - **MyMemory** — gratis, sin clave y sin tarjeta (5.000 caracteres/día;
   50.000/día con un correo de contacto). Activo desde el inicio.
 - **DeepL** — API oficial con tu propia clave (créala en deepl.com/pro-api).
+- **LibreTranslate** — se ejecuta en tu propio PC (autoalojado,
+  gratis, sin límite de caracteres; por defecto `http://localhost:5000`,
+  URL y clave opcional en los servicios). Respaldo de los demás.
 
 ### Idiomas compatibles
 
@@ -270,6 +282,10 @@ traducción, cada uno como respaldo del otro:
 - **MyMemory** — gratis, sin clave y sin tarjeta (5,000 caracteres/día;
   50,000/día con un correo de contacto). Activo desde el inicio.
 - **DeepL** — API oficial con tu propia clave (créala en deepl.com/pro-api).
+- **LibreTranslate** — se ejecuta en tu propia computadora
+  (autoalojado, gratis, sin límite de caracteres; por defecto
+  `http://localhost:5000`, URL y clave opcional en los servicios).
+  Respaldo de los demás.
 
 ### Idiomas compatibles
 
@@ -331,6 +347,10 @@ services de traduction, chacun servant de secours à l'autre :
 - **MyMemory** — gratuit, sans clé et sans carte (5 000 caractères/jour ;
   50 000/jour avec un e-mail de contact). Actif dès le départ.
 - **DeepL** — API officielle avec votre propre clé (à créer sur deepl.com/pro-api).
+- **LibreTranslate** — fonctionne sur votre propre PC (auto-hébergé,
+  gratuit, sans limite de caractères ; par défaut
+  `http://localhost:5000`, URL et clé optionnelle dans les services).
+  Remplace les autres en secours.
 
 ### Langues prises en charge
 
@@ -392,6 +412,9 @@ di traduzione, ciascuno come riserva dell'altro:
 - **MyMemory** — gratuito, senza chiave e senza carta (5.000 caratteri/giorno;
   50.000/giorno con un'e-mail di contatto). Attivo da subito.
 - **DeepL** — API ufficiale con la tua chiave (creala su deepl.com/pro-api).
+- **LibreTranslate** — gira sul tuo PC (self-hosted, gratuito,
+  senza limite di caratteri; predefinito `http://localhost:5000`,
+  URL e chiave opzionale nei servizi). Riserva per gli altri.
 
 ### Lingue supportate
 
@@ -451,6 +474,9 @@ AI 없음: 로컬 모델도 OpenAI도 없습니다. 서로의 대체 수단이 �
 - **MyMemory** — 무료, 키와 카드 불필요(하루 5,000자, 연락처
   이메일 등록 시 하루 50,000자). 바로 활성화됩니다.
 - **DeepL** — 본인 키를 사용하는 공식 API(deepl.com/pro-api에서 생성).
+- **LibreTranslate** — 내 PC에서 실행(자체 호스팅, 무료, 글자 수
+  제한 없음, 기본값 `http://localhost:5000`, URL과 선택 키는
+  서비스 관리에서 설정). 다른 서비스의 대체 수단입니다.
 
 ### 지원 언어
 
@@ -511,6 +537,9 @@ tradução, um como reserva do outro:
 - **MyMemory** — gratuito, sem chave e sem cartão (5.000 caracteres/dia;
   50.000/dia com um e-mail de contato). Ativo desde o início.
 - **DeepL** — API oficial com a sua própria chave (crie em deepl.com/pro-api).
+- **LibreTranslate** — roda no seu próprio PC (self-hosted,
+  gratuito, sem limite de caracteres; padrão `http://localhost:5000`,
+  URL e chave opcional em Gerenciar serviços). Reserva dos outros.
 
 ### Idiomas suportados
 
@@ -569,6 +598,9 @@ Passo a passo em [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 - **MyMemory** — бесплатно, без ключа и без карты (5 000 символов/день;
   50 000/день с контактным e-mail). Активен сразу.
 - **DeepL** — официальный API с вашим собственным ключом (создать на deepl.com/pro-api).
+- **LibreTranslate** — работает на вашем ПК (self-hosted, бесплатно,
+  без лимита символов; по умолчанию `http://localhost:5000`, URL и
+  необязательный ключ — в управлении службами). Запасной вариант.
 
 ### Поддерживаемые языки
 
@@ -626,6 +658,9 @@ WoW 3.3.5 实时聊天翻译器：服务器语言只有英语（美国）；服�
 - **MyMemory** — 免费，无需密钥和银行卡（每天 5,000 字符；
   填写联系邮箱后每天 50,000 字符）。开箱即用。
 - **DeepL** — 使用你自己密钥的官方 API（在 deepl.com/pro-api 创建）。
+- **LibreTranslate** — 在你自己的电脑上运行（自托管，免费，无字符
+  限制；默认 `http://localhost:5000`，URL 和可选密钥在服务管理中
+  设置）。作为其他服务的备用。
 
 ### 支持的语言
 
@@ -680,6 +715,9 @@ WoW 3.3.5 即時聊天翻譯器：伺服器語言只有英語（美國）；伺�
 - **MyMemory** — 免費，無需金鑰和信用卡（每天 5,000 字元；
   填寫聯絡電子郵件後每天 50,000 字元）。開箱即用。
 - **DeepL** — 使用你自己金鑰的官方 API（在 deepl.com/pro-api 建立）。
+- **LibreTranslate** — 在你自己的電腦上運行（自託管，免費，無字元
+  限制；預設 `http://localhost:5000`，URL 和可選金鑰在服務管理中
+  設定）。作為其他服務的備用。
 
 ### 支援的語言
 
@@ -735,6 +773,9 @@ olan yalnızca iki çeviri servisi:
 - **MyMemory** — ücretsiz, anahtarsız ve kartsız (günde 5.000 karakter;
   iletişim e-postasıyla günde 50.000). Hemen aktif.
 - **DeepL** — kendi anahtarınla resmi API (deepl.com/pro-api adresinden oluştur).
+- **LibreTranslate** — kendi bilgisayarında çalışır (self-hosted,
+  ücretsiz, karakter sınırı yok; varsayılan `http://localhost:5000`,
+  URL ve isteğe bağlı anahtar hizmet yönetiminde). Diğerlerinin yedeği.
 
 ### Desteklenen diller
 
