@@ -1,4 +1,4 @@
-# WoWTranslateControl (pt-BR)
+# WoWTranslateControl
 
 Tradutor de chat em tempo real para WoW 3.3.5, nos idiomas que o jogo
 aceita: o chat do servidor aparece no seu idioma e o que você escreve sai
