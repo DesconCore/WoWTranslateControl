@@ -1,4 +1,4 @@
-# WoWTranslateControl
+# WoWTranslateControl (pt-BR)
 
 Tradutor de chat em tempo real para WoW 3.3.5, nos idiomas que o jogo
 aceita: o chat do servidor aparece no seu idioma e o que você escreve sai
@@ -14,7 +14,7 @@ um de reserva do outro:
 
 ## Idiomas suportados
 
-Só os 12 idiomas (locales) que o cliente WoW 3.3.5 aceita:
+Os 12 idiomas (locales) que o cliente WoW 3.3.5 aceita, mais turco:
 
 | Idioma | Locale do jogo |
 | --- | --- |
@@ -30,6 +30,7 @@ Só os 12 idiomas (locales) que o cliente WoW 3.3.5 aceita:
 | Russo | ruRU |
 | Chinês simplificado | zhCN |
 | Chinês tradicional | zhTW |
+| Turco | — (extra) |
 
 ### Como trocar o idioma
 

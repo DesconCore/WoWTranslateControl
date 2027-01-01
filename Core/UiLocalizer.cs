@@ -117,7 +117,7 @@ public static class UiLocalizer
         ["Inglês (EUA)"] = "English (US)", ["Inglês (Reino Unido)"] = "English (UK)",
         ["Alemão"] = "German", ["Espanhol (Espanha)"] = "Spanish (Spain)",
         ["Espanhol (México)"] = "Spanish (Mexico)", ["Francês"] = "French",
-        ["Italiano"] = "Italian", ["Coreano"] = "Korean",
+        ["Italiano"] = "Italian", ["Coreano"] = "Korean", ["Turco"] = "Turkish",
         ["Português (Brasil)"] = "Portuguese (Brazil)", ["Russo"] = "Russian",
         ["Chinês simplificado"] = "Chinese (Simplified)", ["Chinês tradicional"] = "Chinese (Traditional)",
         ["Proxy de filtro"] = "Filter proxy", [" parado"] = " stopped", ["parado"] = "stopped",

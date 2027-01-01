@@ -11,7 +11,8 @@ public sealed record LanguageOption(
 
 /// <summary>
 /// Catálogo de idiomas do seletor (idioma do servidor × meu idioma).
-/// Só locales que o cliente WoW 3.3.5 aceita. Padrão continua inglês
+/// Locales que o cliente WoW 3.3.5 aceita + turco (extra, pedido do
+/// Alan; não é locale do cliente). Padrão continua inglês
 /// (EUA) → português (Brasil). DeepL: source sem variante, target com
 /// variante quando existe. MyMemory: código com região.
 /// </summary>
@@ -34,6 +35,7 @@ public static class LanguageCatalog
         new LanguageOption("ru-RU", "Russo",               "RU", "RU",      "ru-RU", "[RU]"),
         new LanguageOption("zh-CN", "Chinês simplificado", "ZH", "ZH-HANS", "zh-CN", "[ZH]"),
         new LanguageOption("zh-TW", "Chinês tradicional",  "ZH", "ZH-HANT", "zh-TW", "[ZH]"),
+        new LanguageOption("tr-TR", "Turco",               "TR", "TR",      "tr-TR", "[TR]"),
     };
 
     /// <summary>Acha pelo locale do jogo; aceita códigos antigos
@@ -57,6 +59,7 @@ public static class LanguageCatalog
             "pt" => Find("pt-BR"),
             "ru" => Find("ru-RU"),
             "zh" => Find("zh-CN"),
+            "tr" => Find("tr-TR"),
             _ => null,
         };
     }

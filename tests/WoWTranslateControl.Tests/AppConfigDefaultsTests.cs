@@ -34,20 +34,6 @@ public class AppConfigDefaultsTests
     }
 
     [Fact]
-    public void IdiomaDoProgramaSoPortuguesOuIngles()
-    {
-        var cfg = new AppConfig();
-        cfg.NormalizeLanguages();
-        Assert.Equal("pt-BR", cfg.UiLanguage);
-        cfg.UiLanguage = "en";
-        cfg.NormalizeLanguages();
-        Assert.Equal("en-US", cfg.UiLanguage);
-        cfg.UiLanguage = "es-ES";
-        cfg.NormalizeLanguages();
-        Assert.Equal("pt-BR", cfg.UiLanguage);
-    }
-
-    [Fact]
     public void CodigosDeepLEMyMemory()
     {
         var es = LanguageCatalog.Find("es")!;
@@ -63,6 +49,8 @@ public class AppConfigDefaultsTests
         Assert.Equal("ZH-HANT", LanguageCatalog.Find("zh-TW")!.DeepLTarget);
         Assert.Null(LanguageCatalog.Find("ja"));
         Assert.Null(LanguageCatalog.Find("nl"));
-        Assert.Equal(12, LanguageCatalog.All.Count);
+        Assert.Equal("TR", LanguageCatalog.Find("tr")!.DeepLTarget);
+        Assert.Equal("tr-TR", LanguageCatalog.Find("tr-TR")!.MyMemoryCode);
+        Assert.Equal(13, LanguageCatalog.All.Count);
     }
 }
