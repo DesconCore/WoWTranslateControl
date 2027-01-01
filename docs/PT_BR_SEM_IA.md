@@ -36,3 +36,7 @@ apagada pelo usuário para liberar espaço.
 DLL Direct (335 + x64), proxy/fila/cache/glossário/filtro de canais,
 frases curtas diretas, painel de status, bandeja, atualizações e o
 formato local chat/completions que a DLL espera do proxy.
+
+## Build antes das exclusões
+
+O `WoWTranslateControl.csproj` exclui explicitamente os 47 arquivos mortos (`Compile`/`Page`/`ApplicationDefinition`/`None`/`Content`/`EmbeddedResource Remove`), então o build passa mesmo com eles ainda no repositório. Depois que as exclusões forem aplicadas, as linhas `Remove` podem sair.
