@@ -1,0 +1,11 @@
+<Project>
+  <!-- Ship the LibreTranslate installer next to the exe: the Actions
+       package zips the publish folder, so the .bat must be copied to
+       publish (and to the normal build output) like the other assets. -->
+  <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)install-libretranslate.bat"
+             Link="install-libretranslate.bat"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="Always" />
+  </ItemGroup>
+</Project>

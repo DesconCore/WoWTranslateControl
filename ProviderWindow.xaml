@@ -177,6 +177,11 @@
                             <TextBlock Text="Testar LibreTranslate" TextWrapping="Wrap"
                                        TextAlignment="Center" />
                         </Button>
+                        <Button x:Name="BtnDownloadLibre" Padding="10,4" MinHeight="32"
+                                Margin="8,0,0,0" Click="BtnDownloadLibre_Click">
+                            <TextBlock Text="Baixar / instalar o LibreTranslate…" TextWrapping="Wrap"
+                                       TextAlignment="Center" />
+                        </Button>
                     </WrapPanel>
                     <TextBlock x:Name="TxtLibreTest" Style="{StaticResource Dim}"
                                TextWrapping="Wrap" Margin="0,6,0,0" Text="" />

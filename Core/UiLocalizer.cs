@@ -245,6 +245,7 @@ public static class UiLocalizer
         ["Chave de API (opcional, só se o seu servidor exigir):"] =
             "API key (optional, only if your server requires one):",
         ["Testar LibreTranslate"] = "Test LibreTranslate",
+        ["Baixar / instalar o LibreTranslate…"] = "Download / install LibreTranslate…",
         ["Salvar alterações"] = "Save changes", ["Fechar"] = "Close",
         // GlossaryWindow
         ["Original (EN)"] = "Original (EN)", ["Tradução (pt-BR)"] = "Translation (pt-BR)",

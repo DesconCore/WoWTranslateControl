@@ -121,6 +121,22 @@ public partial class ProviderWindow : Window
         TxtHint.Text = "LibreTranslate adicionado; confira a URL do servidor local e clique em \u201cSalvar alterações\u201d";
     }
 
+    private void BtnDownloadLibre_Click(object sender, RoutedEventArgs e)
+    {
+        // Abre a pagina oficial de instalacao: o servidor local nao vem
+        // com o programa, precisa ser baixado/instalado a parte.
+        const string url = "https://docs.libretranslate.com/guides/installation/";
+        try
+        {
+            System.Diagnostics.Process.Start(
+                new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch
+        {
+            TxtLibreTest.Text = "Abra no navegador: " + url;
+        }
+    }
+
     private async void BtnTestLibre_Click(object sender, RoutedEventArgs e)
     {
         BtnTestLibre.IsEnabled = false;
