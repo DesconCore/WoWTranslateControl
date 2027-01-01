@@ -488,6 +488,198 @@ local function LooksTurkish(t)
   end
   return false
 end
+-- Espanhol de entrada (espelha MessageFilter.LooksSpanish do console):
+-- n com til / sinais invertidos (UTF-8 C3 B1 / C2 BF / C2 A1), palavra
+-- inconfundivel sozinha (hola/gracias/necesito...) ou 2+ palavras
+-- espanholas com 1 inconfundivel. Compartilhada com pt (grupo/ayuda/
+-- vamos) sozinha nunca dispara.
+local ES_WORDS = { ["hola"]=true, ["gracias"]=true, ["adiós"]=true, ["adios"]=true,
+  ["buenas"]=true, ["noches"]=true, ["días"]=true, ["necesito"]=true, ["necesitamos"]=true, ["necesita"]=true, ["necesitan"]=true, ["buscamos"]=true,
+  ["busco"]=true, ["alguien"]=true, ["nadie"]=true, ["mañana"]=true,
+  ["hermandad"]=true, ["mazmorra"]=true, ["curandero"]=true, ["sanador"]=true,
+  ["invítame"]=true, ["invitame"]=true, ["ayúdame"]=true, ["ayudame"]=true,
+  ["entonces"]=true, ["también"]=true, ["tambien"]=true, ["donde"]=true,
+  ["dónde"]=true, ["cuando"]=true, ["cuándo"]=true, ["quien"]=true,
+  ["quién"]=true, ["cuanto"]=true, ["cuánto"]=true, ["mucho"]=true,
+  ["mucha"]=true, ["muchos"]=true, ["muchas"]=true, ["pero"]=true,
+  ["sin"]=true, ["los"]=true, ["las"]=true, ["del"]=true, ["estoy"]=true,
+  ["están"]=true, ["estan"]=true, ["soy"]=true, ["eres"]=true, 
+  ["tengo"]=true, ["tienes"]=true, ["tiene"]=true, ["tenemos"]=true,
+  ["tienen"]=true, ["quiero"]=true, ["quieres"]=true, ["quiere"]=true,
+  ["queremos"]=true, ["puedo"]=true, ["puedes"]=true, ["puede"]=true,
+  ["pueden"]=true, ["hacer"]=true, ["hago"]=true, ["haces"]=true,
+  ["hace"]=true, ["hacemos"]=true, ["hacen"]=true, ["jugar"]=true,
+  ["oye"]=true, ["mira"]=true, ["escucha"]=true, ["dime"]=true,
+  ["dice"]=true, ["dicen"]=true, ["voy"]=true, ["vas"]=true, ["va"]=true,
+  ["van"]=true, ["venir"]=true, ["vengo"]=true, ["vienes"]=true,
+  ["viene"]=true, ["vienen"]=true, ["salir"]=true, ["salgo"]=true,
+  ["sales"]=true, ["sale"]=true, ["llegar"]=true, ["llego"]=true,
+  ["llega"]=true, ["llegamos"]=true, ["quedar"]=true, ["quedo"]=true,
+  ["queda"]=true, ["sigo"]=true, ["sigue"]=true,
+  ["volver"]=true, ["vuelvo"]=true, ["vuelve"]=true, ["volvemos"]=true,
+  ["morir"]=true, ["muero"]=true, ["muere"]=true, ["morimos"]=true,
+  ["revivir"]=true, ["resucitar"]=true, ["huir"]=true, ["daño"]=true,
+  ["peligro"]=true, ["pequeño"]=true, ["pequeno"]=true, ["nuevo"]=true,
+  ["viejo"]=true, ["primero"]=true, ["mejor"]=true, ["peor"]=true,
+  ["lleno"]=true, ["vacío"]=true, ["vacio"]=true, ["listo"]=true,
+  ["lista"]=true, ["bueno"]=true, ["buena"]=true, ["buenos"]=true,
+  ["saludos"]=true, ["porfa"]=true, ["venga"]=true, ["dale"]=true,
+  ["botín"]=true, ["botin"]=true, ["invitar"]=true,
+  ["invita"]=true, ["inviten"]=true, ["ayudar"]=true, ["esperen"]=true,
+  ["vengan"]=true, ["maten"]=true, ["perdón"]=true, ["perdon"]=true,
+  ["hasta"]=true, ["luego"]=true, ["nosotros"]=true, ["vosotros"]=true,
+  ["ellos"]=true, ["ellas"]=true, ["usted"]=true, ["ustedes"]=true,
+  ["esto"]=true, ["eso"]=true, ["aquí"]=true, ["aqui"]=true, ["allí"]=true,
+  ["alli"]=true, ["ahora"]=true, ["hoy"]=true, ["ayer"]=true,
+  ["siempre"]=true, ["nunca"]=true, ["tampoco"]=true, ["muy"]=true,
+  ["más"]=true, ["mas"]=true, ["bien"]=true, ["sí"]=true,
+  ["porque"]=true, ["para"]=true, ["con"]=true, ["una"]=true, ["unos"]=true,
+  ["unas"]=true, ["el"]=true, ["la"]=true, ["lo"]=true, ["en"]=true,
+  ["de"]=true, ["que"]=true, ["es"]=true, ["se"]=true, ["me"]=true,
+  ["te"]=true, ["nos"]=true, ["mi"]=true, ["tu"]=true, ["su"]=true,
+  ["al"]=true, ["como"]=true, ["ya"]=true, ["esta"]=true,
+  ["estos"]=true, ["estas"]=true, ["ese"]=true, ["esa"]=true, ["esos"]=true,
+  ["esas"]=true, ["todo"]=true, ["toda"]=true, ["todos"]=true, ["todas"]=true,
+  ["otro"]=true, ["otra"]=true, ["otros"]=true, ["otras"]=true,
+  ["mismo"]=true, ["misma"]=true, ["cada"]=true, ["sobre"]=true,
+  ["entre"]=true, ["antes"]=true, ["después"]=true, ["despues"]=true,
+  ["durante"]=true, ["mientras"]=true, ["aunque"]=true, ["grupo"]=true,
+  ["ayuda"]=true, ["vamos"]=true, ["estamos"]=true, ["tanque"]=true,
+  ["hora"]=true, ["semana"]=true, ["dia"]=true, ["tarde"]=true,
+  ["noche"]=true, ["gente"]=true, ["favor"]=true, ["feliz"]=true,
+  ["vida"]=true, ["muerte"]=true, ["cura"]=true, ["calma"]=true,
+  ["tranquilo"]=true, ["espera"]=true, ["preciso"]=true, ["funciona"]=true,
+  ["lugar"]=true, ["falta"]=true, ["mundo"]=true, ["vivo"]=true,
+  ["muerto"]=true, ["casa"]=true, ["come"]=true, ["solo"]=true,
+  ["total"]=true, ["final"]=true, ["normal"]=true, ["grande"]=true,
+  ["lento"]=true, ["triste"]=true, ["falso"]=true, ["confuso"]=true,
+  ["ocupado"]=true, ["cansado"]=true, ["perdido"]=true, ["complicado"]=true,
+  ["difícil"]=true, ["dificil"]=true, ["fácil"]=true, ["facil"]=true,
+  ["estaba"]=true, ["queria"]=true, ["podia"]=true, ["sabia"]=true,
+  ["fui"]=true, ["vimos"]=true, ["damos"]=true, ["manda"]=true,
+  ["mata"]=true, ["compro"]=true, ["demora"]=true, ["dormir"]=true,
+  ["comer"]=true, ["tomar"]=true, ["segundo"]=true, ["minuto"]=true,
+  ["mes"]=true, ["ano"]=true, ["año"]=true, ["domingo"]=true,
+  ["sábado"]=true, ["sabado"]=true, ["viernes"]=true, ["jueves"]=true,
+  ["miércoles"]=true, ["miercoles"]=true, ["martes"]=true, ["lunes"]=true,
+  ["norte"]=true, ["sur"]=true, ["oeste"]=true,
+  ["frente"]=true, ["dentro"]=true, ["fuera"]=true, ["arriba"]=true,
+  ["abajo"]=true, ["izquierda"]=true, ["derecha"]=true, ["cerca"]=true,
+  ["lejos"]=true, ["junto"]=true, ["juntos"]=true, 
+  ["amiga"]=true, ["amigos"]=true, ["jugador"]=true, ["jugadores"]=true,
+  ["guerrero"]=true, ["paladín"]=true, ["paladin"]=true, ["cazador"]=true,
+  ["pícaro"]=true, ["picaro"]=true, ["chamán"]=true,
+  ["chaman"]=true, ["mago"]=true, ["brujo"]=true, ["druida"]=true,
+  ["caballero"]=true, ["misión"]=true, ["mision"]=true, ["tarea"]=true,
+  ["objetivo"]=true, ["tesoro"]=true, ["llave"]=true,
+  ["puerta"]=true, ["punto"]=true,
+  ["puntos"]=true, ["habilidad"]=true, ["hechizo"]=true,
+  ["magia"]=true, ["energía"]=true, 
+  ["rabia"]=true, ["foco"]=true, ["maldición"]=true, ["maldicion"]=true,
+  ["veneno"]=true, ["enfermedad"]=true, ["fuego"]=true, ["hielo"]=true,
+  ["rayo"]=true, ["luz"]=true, ["naturaleza"]=true,
+  ["sagrado"]=true, ["profano"]=true, ["arcano"]=true, ["crítico"]=true,
+  ["esquiva"]=true, ["bloqueo"]=true,
+  ["velocidad"]=true, ["distancia"]=true, ["área"]=true,
+  ["area"]=true, ["amenaza"]=true, ["agro"]=true, ["provocación"]=true,
+  ["provocacion"]=true, ["interrupción"]=true, ["interrupcion"]=true,
+  ["miedo"]=true, ["raíz"]=true, 
+  ["lentitud"]=true, ["limpieza"]=true, ["preparado"]=true, ["libre"]=true,
+  ["rápido"]=true, ["rapido"]=true, ["enorme"]=true, ["gigante"]=true,
+  ["antiguo"]=true, ["malo"]=true, ["óptimo"]=true, ["optimo"]=true,
+  ["pésimo"]=true, ["pesimo"]=true, ["perfecto"]=true, ["simple"]=true,
+  ["posible"]=true, ["imposible"]=true, ["probable"]=true, ["cierto"]=true,
+  ["errado"]=true, ["verdadero"]=true, ["bravo"]=true, ["calmo"]=true,
+  ["preocupado"]=true, ["suerte"]=true, ["éxito"]=true, ["exito"]=true,
+  ["fracaso"]=true, 
+  ["bienvenido"]=true, ["bienvenida"]=true, ["chao"]=true,
+  ["cuídate"]=true, ["cuidate"]=true, ["ánimo"]=true, ["animo"]=true,
+  ["órale"]=true, ["orale"]=true, ["ándale"]=true, ["andale"]=true,
+  ["tío"]=true, ["tio"]=true, ["tía"]=true, ["tia"]=true, ["guay"]=true,
+  ["mola"]=true, ["hala"]=true }
+local ES_ULTRA = { ["noches"]=true, ["días"]=true, ["hola"]=true, ["gracias"]=true, ["adiós"]=true, ["adios"]=true,
+  ["necesito"]=true, ["necesitamos"]=true, ["necesita"]=true, ["necesitan"]=true, ["buscamos"]=true, ["alguien"]=true,
+  ["nadie"]=true, ["mañana"]=true, ["hermandad"]=true, ["mazmorra"]=true,
+  ["curandero"]=true, ["sanador"]=true, ["invítame"]=true, ["invitame"]=true,
+  ["ayúdame"]=true, ["ayudame"]=true, ["entonces"]=true, ["también"]=true,
+  ["tambien"]=true, ["dónde"]=true, ["cuándo"]=true, ["quién"]=true, ["donde"]=true, ["cuando"]=true, ["quien"]=true, ["cuanto"]=true, ["necesita"]=true, ["necesitan"]=true,
+  ["cuánto"]=true, ["mucho"]=true, ["pero"]=true, ["los"]=true, ["las"]=true,
+  ["del"]=true, ["estoy"]=true, ["están"]=true, ["estan"]=true, ["soy"]=true,
+  ["eres"]=true, ["tengo"]=true, ["tienes"]=true,
+  ["tiene"]=true, ["tenemos"]=true, ["tienen"]=true, ["quiero"]=true,
+  ["quieres"]=true, ["quiere"]=true, ["queremos"]=true, ["puedo"]=true,
+  ["puedes"]=true, ["puede"]=true, ["pueden"]=true, ["hacer"]=true,
+  ["hago"]=true, ["haces"]=true, ["hace"]=true, ["hacemos"]=true,
+  ["hacen"]=true, ["jugar"]=true, ["oye"]=true, ["mira"]=true,
+  ["escucha"]=true, ["dime"]=true, ["dice"]=true, ["dicen"]=true,
+  ["voy"]=true, ["vas"]=true, ["van"]=true, ["venir"]=true, ["vengo"]=true,
+  ["vienes"]=true, ["viene"]=true, ["vienen"]=true, ["salir"]=true,
+  ["salgo"]=true, ["sales"]=true, ["sale"]=true, ["llegar"]=true,
+  ["llego"]=true, ["llega"]=true, ["llegamos"]=true, ["quedar"]=true,
+  ["quedo"]=true, ["queda"]=true, ["sigo"]=true,
+  ["sigue"]=true, ["volver"]=true, ["vuelvo"]=true, ["vuelve"]=true,
+  ["volvemos"]=true, ["morir"]=true, ["muero"]=true, ["muere"]=true,
+  ["morimos"]=true, ["revivir"]=true, ["resucitar"]=true, ["huir"]=true,
+  ["daño"]=true, ["pequeño"]=true, ["pequeno"]=true, ["nuevo"]=true,
+  ["viejo"]=true, ["primero"]=true, ["mejor"]=true, ["peor"]=true,
+  ["lleno"]=true, ["vacío"]=true, ["vacio"]=true, ["listo"]=true,
+  ["bueno"]=true, ["buena"]=true, ["buenos"]=true, ["saludos"]=true,
+  ["porfa"]=true, ["venga"]=true, ["botín"]=true,
+  ["botin"]=true, ["invitar"]=true, ["invita"]=true, ["inviten"]=true,
+  ["ayudar"]=true, ["esperen"]=true, ["vengan"]=true, ["maten"]=true,
+  ["perdón"]=true, ["perdon"]=true, ["hasta"]=true, ["luego"]=true,
+  ["nosotros"]=true, ["vosotros"]=true, ["ellos"]=true, ["ellas"]=true,
+  ["usted"]=true, ["ustedes"]=true, ["esto"]=true, ["eso"]=true,
+  ["aquí"]=true, ["allí"]=true, ["alli"]=true, ["ahora"]=true, ["hoy"]=true,
+  ["ayer"]=true, ["tampoco"]=true, ["muy"]=true, ["más"]=true,
+  ["bien"]=true, ["sí"]=true, ["año"]=true, ["viernes"]=true,
+  ["jueves"]=true, ["miércoles"]=true, ["miercoles"]=true, ["martes"]=true,
+  ["lunes"]=true, ["sur"]=true, ["fuera"]=true,
+  ["arriba"]=true, ["abajo"]=true, ["izquierda"]=true, ["derecha"]=true,
+  ["cerca"]=true, ["lejos"]=true, ["jugador"]=true,
+  ["jugadores"]=true, ["guerrero"]=true, ["paladín"]=true, ["cazador"]=true,
+  ["pícaro"]=true, ["picaro"]=true, ["chamán"]=true,
+  ["chaman"]=true, ["brujo"]=true, ["caballero"]=true, ["misión"]=true,
+  ["mision"]=true, ["tarea"]=true, ["tesoro"]=true,
+  ["llave"]=true, ["puerta"]=true, 
+  ["punto"]=true, ["habilidad"]=true, ["hechizo"]=true,
+  ["energía"]=true, ["rabia"]=true,
+  ["maldición"]=true, ["maldicion"]=true, ["enfermedad"]=true,
+  ["fuego"]=true, ["hielo"]=true, ["rayo"]=true, 
+  ["naturaleza"]=true, ["crítico"]=true, 
+  ["bloqueo"]=true, ["velocidad"]=true, ["amenaza"]=true,
+  ["provocación"]=true, ["interrupción"]=true, 
+  ["miedo"]=true, ["raíz"]=true, ["lentitud"]=true, ["limpieza"]=true,
+  ["suerte"]=true, ["éxito"]=true, ["exito"]=true, ["fracaso"]=true,
+  ["bienvenido"]=true,
+  ["bienvenida"]=true, ["cuídate"]=true, ["cuidate"]=true, ["ánimo"]=true,
+  ["órale"]=true, ["orale"]=true, ["ándale"]=true, ["andale"]=true,
+  ["tío"]=true, ["tio"]=true, ["guay"]=true, ["mola"]=true, ["vale"]=true }
+local function LooksSpanish(t)
+  if not t or t == "" then return false end
+  if LooksTurkish(t) then return false end
+  local lower = string.lower(t)
+  if string.find(lower, "\195\177", 1, true) or string.find(lower, "\195\145", 1, true)
+      or string.find(lower, "\194\191", 1, true)
+      or string.find(lower, "\194\161", 1, true) then
+    return true
+  end
+  local seen, count, ultra, single = {}, 0, false, nil
+  for w in string.gmatch(lower, "[%a\128-\255']+") do
+    w = string.gsub(w, "^'+", ""); w = string.gsub(w, "'+$", "")
+    if ES_WORDS[w] and not seen[w] then
+      seen[w] = true; count = count + 1; single = w
+    end
+    if ES_ULTRA[w] then ultra = true end
+  end
+  if count == 1 and ultra and (single == "hola" or single == "gracias"
+      or single == "adiós" or single == "adios" or single == "necesito"
+      or single == "buscamos" or single == "alguien" or single == "nadie"
+      or single == "hermandad" or single == "mazmorra") then
+    return true
+  end
+  return ultra and count >= 2
+end
 -- Prefixo da traducao de entrada: no modo EN<->TR (meu idioma turco ou
 -- ingles) o destino depende da origem detectada: turco vira ingles
 -- [EN], ingles vira turco [TR]. Fora desse modo, prefixo do meu idioma.
@@ -496,6 +688,7 @@ local function IncomingPrefix(orig)
   if mine == "tr-TR" or mine == "tr"
       or string.sub(mine, 1, 3) == "en-" then
     if LooksTurkish(orig) then return "[EN]" end
+    if LooksSpanish(orig) then return DispPrefix() end
     if LooksPortuguese(orig, 2) then return DispPrefix() end
     return "[TR]"
   end
@@ -773,7 +966,7 @@ local function ShouldTranslate(event, msg, sender)
   if StartsWithMark(msg, mark) then return nil end   -- ja traduzido (meu idioma)
   if StartsWithMark(msg, OUTGOING_MARK) then return nil end    -- saida traduzida [EN]
   if StartsWithMark(msg, LEGACY_OUTGOING_MARK) and mark ~= LEGACY_OUTGOING_MARK then return nil end -- legado [TR]
-  if IsPtMine() and LooksPortuguese(msg, 2) then return nil end   -- já no meu idioma (pt-BR)   -- 中文消息不送翻（双方都装软件时的重复根源）
+  if IsPtMine() and LooksPortuguese(msg, 2) and not LooksSpanish(msg) then return nil end   -- já no meu idioma (pt-BR)   -- 中文消息不送翻（双方都装软件时的重复根源）
   return ch
 end
 

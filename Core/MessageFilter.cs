@@ -149,6 +149,146 @@ public static class MessageFilter
         return false;
     }
 
+
+    // ---- Espanhol de entrada: no servidor ingles, gente falando
+    // espanhol no World entrava com origem forcada EN (servico devolve
+    // igual ou traduz mal) e ainda podia cair no detector de portugues
+    // (muitas palavras iguais). Detecta pelo "n com til" / sinais
+    // invertidos (nao existem em pt/en), palavra espanhola
+    // inconfundivel sozinha (hola/gracias/necesito...) ou 2+ palavras
+    // espanholas com pelo menos 1 inconfundivel. Palavra compartilhada
+    // com portugues (grupo/ayuda/vamos/estamos...) sozinha nunca
+    // dispara, para nao roubar mensagem em portugues.
+    private static readonly HashSet<string> SpanishStrong = new(StringComparer.Ordinal)
+    {
+        "hola","gracias","adiós","adios","buenas","noches","días","necesito","necesitamos","necesita","necesitan",
+        "buscamos","busco","alguien","nadie","mañana","manana","hermandad",
+        "mazmorra","curandero","sanador","invítame","invitame","ayúdame",
+        "ayudame","entonces","también","tambien","donde","dónde","cuando",
+        "cuándo","quien","quién","cuanto","cuánto","mucho","mucha","muchos",
+        "muchas","pero","sin","los","las","del","estoy","están","estan",
+        "soy","eres","tengo","tienes","tiene","tenemos","tienen",
+        "quiero","quieres","quiere","queremos","puedo","puedes","puede",
+        "pueden","hacer","hago","haces","hace","hacemos","hacen","jugar",
+        "oye","mira","escucha","dime","dice","dicen","voy","vas","va","van",
+        "venir","vengo","vienes","viene","vienen","salir","salgo","sales",
+        "sale","llegar","llego","llega","llegamos","quedar","quedo","queda",
+        "sigo","sigue","volver","vuelvo","vuelve","volvemos",
+        "morir","muero","muere","morimos","revivir","resucitar","huir",
+        "daño","dano","peligro","pequeño","pequeno","nuevo","viejo",
+        "primero","mejor","peor","lleno","vacío","vacio","listo","lista",
+        "bueno","buena","buenos","buenas","saludos","porfa","venga","dale",
+        "botín","botin","invitar","invita","inviten","ayudar",
+        "esperen","vengan","maten","cuidado","perdón","perdon","felicidades",
+        "hasta","luego","nosotros","vosotros","ellos","ellas","usted",
+        "ustedes","esto","eso","aquí","aqui","allí","alli","ahora","hoy",
+        "ayer","siempre","nunca","también","tampoco","muy","más","mas",
+        "bien","mal","sí","si","no","porque","para","con","una",
+        "unos","unas","el","la","lo","en","de","que","es","se","me","te",
+        "nos","mi","tu","su","al","como","pero","ya","esta","estos",
+        "estas","ese","esa","esos","esas","todo","toda","todos","todas",
+        "otro","otra","otros","otras","mismo","misma","cada","sobre",
+        "entre","antes","después","despues","durante","mientras","aunque",
+        "grupo","ayuda","vamos","estamos","tanque","hora","semana","dia",
+        "tarde","noche","gente","favor","pronto","feliz","vida","muerte",
+        "cura","calma","tranquilo","espera","preciso","funciona","lugar",
+        "falta","mundo","vivo","muerto","casa","come","solo","total",
+        "final","normal","grande","lento","triste","falso","confuso",
+        "ocupado","cansado","perdido","complicado","difícil","dificil",
+        "fácil","facil","estaba","esta","queria","podia","sabia","fui",
+        "vimos","damos","manda","mata","compro","demora","dormir","comer",
+        "tomar","segundo","minuto","mes","ano","año","domingo","sábado",
+        "sabado","viernes","jueves","miércoles","miercoles","martes",
+        "lunes","norte","sur","oeste","frente","dentro","fuera",
+        "arriba","abajo","izquierda","derecha","cerca","lejos","junto",
+        "juntos","separado","amiga","amigos","jugador","jugadores",
+        "guerrero","paladín","paladin","cazador","pícaro","picaro",
+        "chamán","chaman","mago","brujo","druida","caballero",
+        "misión","mision","tarea","objetivo","tesoro","llave",
+        "puerta","punto","puntos","habilidad",
+        "hechizo","magia","energía","rabia","foco",
+        "maldición","maldicion","veneno","enfermedad","fuego","hielo",
+        "rayo","luz","naturaleza","sagrado","profano","arcano",
+        "crítico","esquiva","bloqueo","velocidad",
+        "distancia","área","area","objetivo","amenaza","agro",
+        "provocación","provocacion","interrupción","interrupcion",
+        "miedo","raíz","lentitud","limpieza","preparado",
+        "libre","rápido","rapido","lento",
+        "enorme","gigante","antiguo","bueno","malo","óptimo","optimo",
+        "pésimo","pesimo","perfecto","simple","posible","imposible",
+        "probable","cierto","errado","verdadero","falso","triste","bravo",
+        "calmo","preocupado","confuso","suerte",
+        "éxito","exito","fracaso","bienvenido",
+        "bienvenida","chao","cuídate","cuidate","ánimo","animo","vamos",
+        "órale","orale","ándale","andale","sale","órale","che","tío","tio",
+        "tía","tia","guay","mola","venga","hala","ea","bah","uf",
+    };
+    // Inconfundiveis: sozinhas ja denunciam espanhol (nao sao pt/en).
+    private static readonly HashSet<string> SpanishUltra = new(StringComparer.Ordinal)
+    {
+        "hola","gracias","adiós","adios","noches","días","necesito","necesitamos","necesita","necesitan","buscamos",
+        "alguien","nadie","mañana","hermandad","mazmorra","curandero",
+        "sanador","invítame","invitame","ayúdame","ayudame","entonces",
+        "también","tambien","dónde","cuándo","quién","cuánto","donde","cuando","quien","cuanto","necesita","necesitan","mucho",
+        "pero","los","las","del","estoy","están","estan","soy","eres",
+        "tengo","tienes","tiene","tenemos","tienen","quiero",
+        "quieres","quiere","queremos","puedo","puedes","puede","pueden",
+        "hacer","hago","haces","hace","hacemos","hacen","jugar","oye",
+        "mira","escucha","dime","dice","dicen","voy","vas","van","venir",
+        "vengo","vienes","viene","vienen","salir","salgo","sales","sale",
+        "llegar","llego","llega","llegamos","quedar","quedo","queda",
+        "sigo","sigue","volver","vuelvo","vuelve","volvemos",
+        "morir","muero","muere","morimos","revivir","resucitar","huir",
+        "daño","pequeño","pequeno","nuevo","viejo","primero","mejor",
+        "peor","lleno","vacío","vacio","listo","bueno","buena","buenos",
+        "saludos","porfa","venga","botín","botin","invitar",
+        "invita","inviten","ayudar","esperen","vengan","maten","perdón",
+        "perdon","hasta","luego","nosotros","vosotros","ellos","ellas",
+        "usted","ustedes","esto","eso","aquí","allí","alli","ahora","hoy",
+        "ayer","tampoco","muy","más","bien","sí","año","viernes",
+        "jueves","miércoles","miercoles","martes","lunes","sur",
+        "fuera","arriba","abajo","izquierda","derecha","cerca","lejos",
+        "jugador","jugadores","guerrero","paladín","cazador",
+        "pícaro","picaro","chamán","chaman","brujo","caballero",
+        "misión","mision","tarea","tesoro","llave","puerta",
+        "punto","habilidad","hechizo",
+        "energía","rabia","maldición","maldicion",
+        "enfermedad","fuego","hielo","rayo","naturaleza",
+        "crítico","bloqueo","velocidad",
+        "amenaza","provocación","interrupción","miedo","raíz",
+        "lentitud","limpieza","suerte","éxito","exito","fracaso",
+        "bienvenido","bienvenida","cuídate","cuidate","ánimo",
+        "órale","orale","ándale","andale","tío","tio","guay","mola",
+    };
+
+    public static bool LooksSpanish(string plain)
+    {
+        if (string.IsNullOrWhiteSpace(plain)) return false;
+        if (LooksTurkish(plain)) return false;
+        var lower = plain.ToLowerInvariant();
+        // n com til e sinais invertidos nao existem em pt/en: um basta.
+        if (lower.IndexOfAny(new[] { 'ñ', '¿', '¡' }) >= 0) return true;
+        var hits = new HashSet<string>(StringComparer.Ordinal);
+        var ultra = false;
+        foreach (Match m in ReWord.Matches(lower))
+        {
+            var w = m.Value.Trim('\'');
+            if (SpanishStrong.Contains(w)) hits.Add(w);
+            if (SpanishUltra.Contains(w)) ultra = true;
+        }
+        // "hola"/"gracias" sozinhos traduzem; frase espanhola comum
+        // precisa de 2+ palavras com 1 inconfundivel, senao portugues
+        // com palavra compartilhada (grupo/ayuda/vamos) era roubado.
+        if (hits.Count == 1 && ultra &&
+            (hits.Contains("hola") || hits.Contains("gracias") ||
+             hits.Contains("adiós") || hits.Contains("adios") ||
+             hits.Contains("necesito") || hits.Contains("buscamos") ||
+             hits.Contains("alguien") || hits.Contains("nadie") ||
+             hits.Contains("hermandad") || hits.Contains("mazmorra")))
+            return true;
+        return ultra && hits.Count >= 2;
+    }
+
     public static bool LooksPortuguese(string plain, int minWords, out string detail)
     {
         var words = new HashSet<string>(StringComparer.Ordinal);
@@ -172,6 +312,7 @@ public static class MessageFilter
             else if (CommonAccents.IndexOf(ch) >= 0) commonAccents++;
         }
         if (LooksTurkish(plain ?? string.Empty)) { detail = "turco (veto)"; return false; }
+        if (LooksSpanish(plain ?? string.Empty)) { detail = "espanhol (veto)"; return false; }
         detail = $"palavras PT={words.Count}, acentos fortes(ãõç)={strongAccents}, " +
                  $"acentos comuns={commonAccents}, ambiguas EN/ES={ambig}";
         if (ambig > 0 && !ultra && strongAccents == 0) return false;

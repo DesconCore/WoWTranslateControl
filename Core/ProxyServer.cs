@@ -371,6 +371,20 @@ public sealed class ProxyServer : IDisposable
                 ctx.SourceLang = "tr-TR";
                 ctx.TargetLang = "en-US";
             }
+            else if (MessageFilter.LooksSpanish(plainIn) &&
+                     !mineCode.StartsWith("es-", StringComparison.Ordinal))
+            {
+                // Espanhol no meio do servidor ingles (World): detecta
+                // e traduz es-ES -> meu idioma (ex. portugues do Alan),
+                // em vez de forcar origem EN. Vale tambem no modo
+                // EN<->TR: espanhol vai para o meu idioma, nao forca
+                // EN->TR. Com meu idioma em espanhol, nao mexe.
+                OnLog?.Invoke(
+                    $"Mensagem de entrada em espanhol; traduzindo es-ES -> {mineCode} " +
+                    $"(servidor configurado={_cfg.ServerLanguage}, meu idioma={_cfg.MyLanguage})");
+                ctx.SourceLang = "es-ES";
+                ctx.TargetLang = mineCode;
+            }
             else if (enTrMode &&
                      MessageFilter.LooksPortuguese(plainIn, 2, out _))
             {
