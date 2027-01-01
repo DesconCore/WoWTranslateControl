@@ -397,16 +397,33 @@ local function LooksEnglish(t)
   end
   return false
 end
+-- Palavras que existem em ingles/espanhol: sozinhas nao provam pt-BR.
+-- Sem este veto, "what time...", "need dps top show", "para el grupo"
+-- caiam no LooksPortuguese da DLL e sumiam sem traduzir e sem log.
+local PT_AMBIG = { ["to"]=true, ["time"]=true, ["logo"]=true, ["ai"]=true, ["um"]=true, ["da"]=true, ["na"]=true, ["de"]=true, ["por"]=true, ["que"]=true, ["como"]=true, ["para"]=true, ["dps"]=true, ["show"]=true, ["top"]=true, ["legal"]=true, ["sim"]=true, ["favor"]=true, ["pronto"]=true, ["feliz"]=true, ["vida"]=true, ["morte"]=true, ["cura"]=true, ["dano"]=true, ["calma"]=true, ["tranquilo"]=true, ["suave"]=true, ["gente"]=true, ["grupo"]=true, ["ajuda"]=true, ["vamos"]=true, ["sempre"]=true, ["nunca"]=true, ["antes"]=true, ["hora"]=true, ["semana"]=true, ["todo"]=true, ["todos"]=true, ["cada"]=true, ["sobre"]=true, ["entre"]=true, ["dia"]=true, ["tarde"]=true, ["grande"]=true, ["lento"]=true, ["rapido"]=true, ["triste"]=true, ["bravo"]=true, ["falso"]=true, ["confuso"]=true, ["preocupado"]=true, ["ocupado"]=true, ["cansado"]=true, ["perdido"]=true, ["complicado"]=true, ["dificil"]=true, ["facil"]=true, ["estava"]=true, ["esta"]=true, ["estamos"]=true, ["queria"]=true, ["podia"]=true, ["sabia"]=true, ["ia"]=true, ["fui"]=true, ["vi"]=true, ["vimos"]=true, ["damos"]=true, ["pedimos"]=true, ["traga"]=true, ["trago"]=true, ["manda"]=true, ["mata"]=true, ["espera"]=true, ["preciso"]=true, ["consigo"]=true, ["funciona"]=true, ["lugar"]=true, ["falta"]=true, ["ir"]=true, ["entrar"]=true, ["participar"]=true, ["matar"]=true, ["correr"]=true, ["mundo"]=true, ["vivo"]=true, ["morto"]=true, ["caido"]=true, ["tu"]=true, ["compro"]=true, ["demora"]=true, ["dormir"]=true, ["descansar"]=true, ["comer"]=true, ["tomar"]=true, ["segundo"]=true, ["minuto"]=true, ["mes"]=true, ["ano"]=true, ["domingo"]=true, ["sabado"]=true, ["sexta"]=true, ["quinta"]=true, ["segunda"]=true, ["norte"]=true, ["oeste"]=true, ["frente"]=true, ["dentro"]=true, ["sabe"]=true, ["tanto"]=true, ["normal"]=true, ["come"]=true, ["data"]=true, ["base"]=true, ["area"]=true, ["solo"]=true, ["total"]=true, ["final"]=true, ["casa"]=true, ["fala"]=true, ["luta"]=true, ["massa"]=true }
+-- Portugues inconfundivel: mantem o veto desligado.
+local PT_ULTRA = { ["você"]=true, ["voce"]=true, ["obrigado"]=true, ["obrigada"]=true, ["não"]=true, ["nao"]=true, ["então"]=true, ["entao"]=true, ["alguém"]=true, ["alguem"]=true, ["amanhã"]=true, ["amanha"]=true, ["missão"]=true, ["missao"]=true, ["guilda"]=true, ["ninguém"]=true, ["ninguem"]=true, ["masmorra"]=true, ["curandeiro"]=true, ["bora"]=true, ["valeu"]=true, ["tchau"]=true, ["galera"]=true, ["beleza"]=true, ["blz"]=true, ["vlw"]=true, ["salve"]=true, ["eai"]=true, ["eae"]=true, ["falae"]=true, ["opa"]=true, ["desculpa"]=true, ["desculpe"]=true, ["parabens"]=true, ["parabéns"]=true, ["saudade"]=true, ["saudades"]=true, ["licenca"]=true, ["licença"]=true, ["entendi"]=true, ["combinado"]=true, ["fechou"]=true, ["demorou"]=true, ["socorro"]=true, ["convida"]=true, ["puxa"]=true, ["caiu"]=true, ["morri"]=true, ["sobe"]=true, ["desce"]=true, ["chegou"]=true, ["saiu"]=true, ["estou"]=true, ["tenho"]=true, ["quero"]=true, ["posso"]=true, ["sei"]=true, ["vou"]=true, ["foi"]=true, ["vem"]=true, ["oi"]=true, ["ola"]=true, ["olá"]=true, ["tbm"]=true, ["hj"]=true, ["agr"]=true, ["qnd"]=true, ["mt"]=true, ["mto"]=true, ["brigado"]=true, ["brigada"]=true, ["flw"]=true, ["tmj"]=true, ["pfv"]=true, ["obg"]=true }
 local function LooksPortuguese(t, minWords)
   if not t or t == "" then return false end
   local lower = string.lower(t)
   local seen, count, strong = {}, 0, false
+  local ambig, ultra = 0, false
   for w in string.gmatch(lower, "[%a\128-\255']+") do
     w = string.gsub(w, "^'+", ""); w = string.gsub(w, "'+$", "")
+    if PT_AMBIG[w] then ambig = ambig + 1 end
+    if PT_ULTRA[w] then ultra = true end
     if string.len(w) >= 2 and PT_WORDS[w] and not seen[w] then
       seen[w] = true; count = count + 1
       if PT_STRONG[w] then strong = true end
     end
+  end
+  -- Veto ambiguo: palavra EN/ES presente, sem portugues inconfundivel e
+  -- sem acento forte (a/o/c com til/cedilha) -> nao e pt-BR, traduz.
+  if ambig > 0 and not ultra
+      and not (string.find(lower, "\195\163", 1, true)
+        or string.find(lower, "\195\181", 1, true)
+        or string.find(lower, "\195\167", 1, true)) then
+    return false
   end
   if strong then return true end
   if count >= (minWords or 2) then return true end
@@ -509,7 +526,7 @@ local seen = {}
 local function SeenCheck(ch, sender, msg)
   if ch == "RAID_WARNING" then ch = "RAID" end  -- espelho /rw+/raid = 1 msg
   local key = ch .. "|" .. tostring(sender) .. "|" .. msg
-  return seen[key] and GetTime() - seen[key] < 60
+  return seen[key] and GetTime() - seen[key] < 4
 end
 
 -- 捕获主体：入队翻译。返回 "queued"（首次）或 "dup"（重复）。
@@ -528,10 +545,9 @@ end
 local function TryCapture(ch, msg, sender, chanLabel, isRaidWarning)
   local keyCh = (ch == "RAID_WARNING") and "RAID" or ch
   local key = keyCh .. "|" .. tostring(sender) .. "|" .. msg
-  if seen[key] and GetTime() - seen[key] < 60 then
+  if seen[key] and GetTime() - seen[key] < 4 then
     return "dup"
   end
-  seen[key] = GetTime()
 
   if dbg.raw < 30 then
     dbg.raw = dbg.raw + 1
@@ -542,10 +558,11 @@ local function TryCapture(ch, msg, sender, chanLabel, isRaidWarning)
   -- 消息风暴限流：待翻译积压过多时放弃新消息（原文自然显示，防显示风暴）
   local backlog = 0
   for _, p in pairs(pending) do backlog = backlog + 1 end
-  if backlog >= 24 and not isRaidWarning then
+  if backlog >= 60 and not isRaidWarning then
     WoWTranslate_Diag("WTC_STORM skip (backlog=" .. backlog .. ")")
     return "queued"
   end
+  seen[key] = GetTime()
   counter = counter + 1
   local mid = "m" .. counter
   local r, g, b
