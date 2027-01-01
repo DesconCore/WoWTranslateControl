@@ -130,6 +130,25 @@ public static class MessageFilter
         return false;
     }
 
+    /// <summary>
+    /// O texto parece ingles? 2+ palavras inglesas comuns (lista
+    /// EnglishWords, a mesma da qualidade da saida), sem ser turco nem
+    /// portugues inconfundivel. Usado na entrada bidirecional EN&lt;-&gt;TR:
+    /// ingles de entrada vira turco, turco de entrada vira ingles.
+    /// </summary>
+    public static bool LooksEnglish(string plain)
+    {
+        if (string.IsNullOrWhiteSpace(plain)) return false;
+        if (LooksTurkish(plain)) return false;
+        var hits = 0;
+        foreach (Match m in ReWord.Matches(plain.ToLowerInvariant()))
+        {
+            var w = m.Value.Trim('\'');
+            if (EnglishWords.Contains(w) && ++hits >= 2) return true;
+        }
+        return false;
+    }
+
     public static bool LooksPortuguese(string plain, int minWords, out string detail)
     {
         var words = new HashSet<string>(StringComparer.Ordinal);

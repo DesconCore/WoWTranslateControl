@@ -349,19 +349,59 @@ public sealed class ProxyServer : IDisposable
             ctx.TargetLang = LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Code;
         }
 
-        // Entrada em turco: gente falando turco num servidor de outro
-        // idioma entrava com a origem forcada do seletor (ex. EN) e o
-        // servico devolvia o texto igual, sem traduzir para o meu idioma
-        // (ingles/portugues). Detectou turco e o destino nao e turco:
-        // origem vira tr-TR, destino continua o meu idioma.
-        if (!ctx.Outgoing && ctx.SourceLang != "tr-TR" &&
-            ctx.TargetLang != "tr-TR" &&
-            MessageFilter.LooksTurkish(MessageFilter.StripWoWMarkup(cleanText)))
+        // Entrada bidirecional EN<->TR: com "meu idioma" em turco, gente
+        // falando turco entrava tr-TR -> tr-TR (destino = meu idioma) e
+        // nao traduzia para ingles; com "meu idioma" em ingles, ingles
+        // de entrada entrava en -> en e nao virava turco. Agora, com meu
+        // idioma em turco OU ingles (qualquer um dos dois), a entrada e
+        // detectada: turco -> ingles, ingles -> turco. Portugues de
+        // entrada continua indo para o meu idioma. Com outro meu idioma
+        // (ex. pt-BR) nada muda: turco -> meu idioma, servidor -> meu.
+        if (!ctx.Outgoing)
         {
-            OnLog?.Invoke(
-                $"Mensagem de entrada em turco; traduzindo tr-TR -> {ctx.TargetLang} " +
-                $"(servidor configurado={_cfg.ServerLanguage})");
-            ctx.SourceLang = "tr-TR";
+            var plainIn = MessageFilter.StripWoWMarkup(cleanText);
+            var mineCode = LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Code;
+            var enTrMode = mineCode == "tr-TR" ||
+                           mineCode.StartsWith("en-", StringComparison.Ordinal);
+            if (enTrMode && MessageFilter.LooksTurkish(plainIn))
+            {
+                OnLog?.Invoke(
+                    $"Mensagem de entrada em turco; traduzindo tr-TR -> en-US " +
+                    $"(meu idioma={_cfg.MyLanguage})");
+                ctx.SourceLang = "tr-TR";
+                ctx.TargetLang = "en-US";
+            }
+            else if (enTrMode &&
+                     MessageFilter.LooksPortuguese(plainIn, 2, out _))
+            {
+                // Brasileiro falando no meio: vai para o meu idioma
+                // (turco ou ingles), nao forca EN->TR com origem errada.
+                ctx.SourceLang = "pt-BR";
+                ctx.TargetLang = mineCode;
+            }
+            else if (enTrMode)
+            {
+                // Servidor e ingles: o que nao e turco nem portugues e
+                // tratado como ingles de entrada -> turco (inclusive
+                // frase curta/abreviacao que o LooksEnglish nao confirma;
+                // trivial continua barrado no filtro R9).
+                if (mineCode.StartsWith("en-", StringComparison.Ordinal) &&
+                    MessageFilter.LooksEnglish(plainIn))
+                    OnLog?.Invoke(
+                        $"Mensagem de entrada em ingles; traduzindo en-US -> tr-TR " +
+                        $"(meu idioma={_cfg.MyLanguage})");
+                ctx.SourceLang = "en-US";
+                ctx.TargetLang = "tr-TR";
+            }
+            else if (ctx.SourceLang != "tr-TR" &&
+                     ctx.TargetLang != "tr-TR" &&
+                     MessageFilter.LooksTurkish(plainIn))
+            {
+                OnLog?.Invoke(
+                    $"Mensagem de entrada em turco; traduzindo tr-TR -> {ctx.TargetLang} " +
+                    $"(servidor configurado={_cfg.ServerLanguage})");
+                ctx.SourceLang = "tr-TR";
+            }
         }
 
         // Saída em português nunca pode sair em português: se o par do

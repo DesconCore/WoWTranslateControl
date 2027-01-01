@@ -444,6 +444,55 @@ local function LooksPortuguese(t, minWords)
   return false
 end
 
+
+-- Turco de entrada (espelha MessageFilter.LooksTurkish do console):
+-- caracteres exclusivos (UTF-8 C4/C5) ou 2+ palavras turcas comuns.
+local TR_WORDS = { ["bir"]=true, ["çok"]=true, ["cok"]=true, ["için"]=true,
+  ["icin"]=true, ["merhaba"]=true, ["selam"]=true, ["teşekkür"]=true,
+  ["tesekkur"]=true, ["ederim"]=true, ["evet"]=true, ["hayır"]=true,
+  ["hayir"]=true, ["tamam"]=true, ["lütfen"]=true, ["lutfen"]=true,
+  ["arkadaşlar"]=true, ["arkadaslar"]=true, ["gelin"]=true, ["bekleyin"]=true,
+  ["yardım"]=true, ["yardim"]=true, ["istiyorum"]=true, ["lazım"]=true,
+  ["lazim"]=true, ["şimdi"]=true, ["simdi"]=true, ["sonra"]=true,
+  ["bugün"]=true, ["bugun"]=true, ["yarın"]=true, ["yarin"]=true,
+  ["nerede"]=true, ["neden"]=true, ["nasıl"]=true, ["nasil"]=true,
+  ["çünkü"]=true, ["cunku"]=true, ["güzel"]=true, ["guzel"]=true,
+  ["hazırız"]=true, ["haziriz"]=true, ["katıl"]=true, ["katil"]=true,
+  ["davet"]=true, ["zindan"]=true, ["görev"]=true, ["gorev"]=true,
+  ["altın"]=true, ["altin"]=true, ["satıyorum"]=true, ["satiyorum"]=true,
+  ["görüşürüz"]=true, ["gorusuruz"]=true, ["günaydın"]=true,
+  ["gunaydin"]=true, ["kolay"]=true, ["gelsin"]=true }
+local function LooksTurkish(t)
+  if not t or t == "" then return false end
+  local lower = string.lower(t)
+  if string.find(lower, "\196\159", 1, true) or string.find(lower, "\196\158", 1, true)
+      or string.find(lower, "\197\159", 1, true) or string.find(lower, "\197\158", 1, true)
+      or string.find(lower, "\196\177", 1, true) or string.find(lower, "\196\176", 1, true) then
+    return true
+  end
+  local hits = 0
+  for w in string.gmatch(lower, "[%a\128-\255']+") do
+    w = string.gsub(w, "^'+", ""); w = string.gsub(w, "'+$", "")
+    if TR_WORDS[w] then
+      hits = hits + 1
+      if hits >= 2 then return true end
+    end
+  end
+  return false
+end
+-- Prefixo da traducao de entrada: no modo EN<->TR (meu idioma turco ou
+-- ingles) o destino depende da origem detectada: turco vira ingles
+-- [EN], ingles vira turco [TR]. Fora desse modo, prefixo do meu idioma.
+local function IncomingPrefix(orig)
+  if myLanguage == "tr-TR" or myLanguage == "tr"
+      or string.sub(myLanguage, 1, 3) == "en-" then
+    if LooksTurkish(orig) then return "[EN]" end
+    if LooksPortuguese(orig, 2) then return dispPrefix end
+    return "[TR]"
+  end
+  return dispPrefix
+end
+
 -- ---- 消息事件 → 频道标签 ----
 local EVENTS = {
   CHAT_MSG_SAY = "SAY", CHAT_MSG_YELL = "YELL", CHAT_MSG_WHISPER = "WHISPER",
@@ -861,9 +910,10 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
             line = line .. "|Hplayer:" .. p.sender .. "|h[" .. p.sender .. "]|h： "
           end
           if p.rw then tr = EnsureLinks(p.text, tr) end  -- espelho no chat da raide: link clicavel
-          line = line .. dispPrefix .. " " .. tr
+          local inPrefix = IncomingPrefix(p.text)
+          line = line .. inPrefix .. " " .. tr
           if displayMode == "both" then
-            DisplayLine(dispPrefix .. line, lr, lg, lb)
+            DisplayLine(inPrefix .. line, lr, lg, lb)
           else
             DisplayLine(line, lr, lg, lb)
           end
