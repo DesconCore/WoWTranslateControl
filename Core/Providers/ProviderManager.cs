@@ -43,16 +43,40 @@ public sealed class ProviderManager
         return () => m.TranslateAsync(ctx, ct);
     }
 
-    public async Task<ProviderReply> TranslateAsync(TranslationContext ctx, CancellationToken ct)
+    public Task<ProviderReply> TranslateAsync(TranslationContext ctx, CancellationToken ct)
+        => TranslateCoreAsync(ctx, ct, alternateFirst: false);
+
+    /// <summary>Reserva primeiro (outro tipo de serviço): usado quando o
+    /// serviço ativo respondeu, mas a qualidade reprovou o texto (ex.:
+    /// devolveu português numa saída pt→en). Repetir no mesmo serviço
+    /// devolve o mesmo texto reprovado; o outro (DeepL↔MyMemory) costuma
+    /// traduzir. Sem reserva, cai no ativo de novo.</summary>
+    public Task<ProviderReply> TranslateAlternateAsync(TranslationContext ctx, CancellationToken ct)
+        => TranslateCoreAsync(ctx, ct, alternateFirst: true);
+
+    private async Task<ProviderReply> TranslateCoreAsync(
+        TranslationContext ctx, CancellationToken ct, bool alternateFirst)
     {
         var active = ActiveEntry;
         if (active == null)
             return new ProviderReply(false, "", ctx.OriginalText,
                 "nenhum serviço de tradução configurado: abra Gerenciar serviços e adicione MyMemory (gratuito) ou DeepL");
         // Ativo primeiro; reserva = outro tipo primeiro, depois os demais.
-        var candidates = new List<ProviderEntry> { active };
-        candidates.AddRange(_cfg.Providers.Where(p => p.Id != active.Id && p.Type != active.Type));
-        candidates.AddRange(_cfg.Providers.Where(p => p.Id != active.Id && p.Type == active.Type));
+        // alternateFirst (qualidade reprovou): outro tipo primeiro e o
+        // ativo por último, pra não repetir a mesma resposta reprovada.
+        var candidates = new List<ProviderEntry>();
+        if (alternateFirst)
+        {
+            candidates.AddRange(_cfg.Providers.Where(p => p.Id != active.Id && p.Type != active.Type));
+            candidates.AddRange(_cfg.Providers.Where(p => p.Id != active.Id && p.Type == active.Type));
+            candidates.Add(active);
+        }
+        else
+        {
+            candidates.Add(active);
+            candidates.AddRange(_cfg.Providers.Where(p => p.Id != active.Id && p.Type != active.Type));
+            candidates.AddRange(_cfg.Providers.Where(p => p.Id != active.Id && p.Type == active.Type));
+        }
 
         ProviderReply? last = null;
         var errors = new List<string>();

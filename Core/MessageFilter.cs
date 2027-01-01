@@ -144,12 +144,56 @@ public static class MessageFilter
         "want","go","going","come","here","there","now","just","like","know",
         "merry","christmas","happy","new","year","too","birthday","holidays",
         "good","morning","night","luck","congrats","everyone","guys","all",
+        // Verbos/substantivos comuns da saída ("vou testar aqui pra ver se
+        // deu certo o seu idioma" -> "I'll test here to see if your
+        // language worked"): sem eles o inglês dominante não era contado
+        // e a qualidade reprovava tradução boa (Q1, saía o original).
+        "test","testing","try","trying","see","if","language","worked",
+        "working","works","right","correct","let","will","going","check",
+        "whether","out","fine","ok","okay","well","really","very","much",
+        "also","then","than","because","but","about","into","over","after",
+        "before","again","still","already","yet","even","only","own",
+        "same","other","another","thing","things","way","time","day",
+        "people","man","woman","friend","friends","help","wait","look",
+        "looking","come","coming","get","got","make","made","take","give",
+        "find","tell","work","call","feel","become","leave","put","mean",
+        "keep","begin","seem","talk","turn","start","show","hear","play",
+        "run","move","live","bring","happen","write","sit","stand","lose",
+        "pay","meet","continue","learn","change","lead","understand",
+        "watch","follow","stop","create","speak","read","allow","add",
+        "spend","grow","open","walk","win","teach","offer","remember",
+        "consider","appear","buy","serve","die","send","build","stay",
+        "fall","cut","reach","kill","remain","suggest","raise","pass",
+        "sell","require","report","decide","pull","return","explain",
+        "hope","develop","carry","break","receive","agree","support",
+        "hit","produce","eat","cover","catch","draw","choose","cause",
+        "point","listen","realize","place","close","involve","seek",
+        "throw","experience","identify","prepare","succeed","suffer",
+        "join","finish","throw","answer","question","problem","idea",
+        "word","words","name","part","place","case","week","company",
+        "system","program","group","number","night","point","home",
+        "water","room","mother","area","money","story","fact","month",
+        "lot","right","study","book","eye","job","business","issue",
+        "side","kind","head","house","service","friend","father","power",
+        "hour","game","line","end","member","law","car","city",
+        "community","name","team","minute","kid","body","information",
+        "back","parent","face","others","level","office","door","health",
+        "person","art","war","history","party","result","change",
+        "morning","reason","research","girl","boy","moment","air",
+        "teacher","force","education","love","human","nature","music",
     };
     // Existem em inglês E português: sozinhas não denunciam português.
     private static readonly HashSet<string> AmbiguousEnPt = new(StringComparer.Ordinal)
     {
         "via","show","top","legal","sim","para","dano","cura","normal","morte",
         "casa","come","luta","fala","data","base","area","solo","total","final",
+        // "to"/"time" são inglês comum (e "tô"/"time" em pt): contar como
+        // português barrava "I'll test here to see..." no Q1.
+        "to","time","logo","ai","um","da","na","de","por","que","como",
+        "dps","favor","pronto","feliz","vida","calma","gente","grupo",
+        "ajuda","vamos","hora","semana","todo","todos","cada","sobre",
+        "entre","dia","tarde","grande","triste","bravo","falso","espera",
+        "preciso","funciona","lugar","falta","mundo","vivo","morto","tu",
     };
 
     public static bool IsAcceptableOutgoingEnglish(string? translated, out string reason)
@@ -178,7 +222,12 @@ public static class MessageFilter
                 if (EnglishWords.Contains(w)) enHits++;
                 if (PtWords.Contains(w) && !AmbiguousEnPt.Contains(w)) ptHits++;
             }
-            if (enHits >= 3 && ptHits <= 1)
+            // Inglês dominante basta: 2+ palavras inglesas e mais inglês
+            // que português inconfundível. O limiar antigo (>=3 e pt<=1,
+            // com lista EN curta) reprovava tradução boa e o personagem
+            // falava o original em português (caso Q1 "vou testar aqui
+            // pra ver se deu certo o seu idioma").
+            if (enHits >= 2 && enHits > ptHits)
             {
                 reason = "";
                 return true;

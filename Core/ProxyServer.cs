@@ -469,8 +469,14 @@ public sealed class ProxyServer : IDisposable
                 // Antes o motivo (qReason) e o texto reprovado não iam pro
                 // log: a linha Q1 não dizia POR QUE reprovou. Agora diz, e
                 // tenta traduzir mais uma vez antes de enviar o original.
-                OnLog?.Invoke($"Tradução reprovada na qualidade ({(finalText.Length == 0 ? "vazia/só prefixo" : qReason)}): '{finalText}' de '{ctx.OriginalText}'; tentando de novo");
-                var (retry, retryShed) = await TranslateQueuedAsync(ctx, ct).ConfigureAwait(false);
+                var firstRejected = finalText;
+                var firstReason = qReason;
+                OnLog?.Invoke($"Tradução reprovada na qualidade ({(finalText.Length == 0 ? "vazia/só prefixo" : qReason)}): '{finalText}' de '{ctx.OriginalText}'; tentando no serviço reserva");
+                // Reserva (DeepL↔MyMemory), não o mesmo serviço: repetir
+                // nele devolve o mesmo texto reprovado e saía o original
+                // em português (Q1 "vou testar aqui pra ver se deu certo
+                // o seu idioma", 1586ms).
+                var (retry, retryShed) = await TranslateQueuedAsync(ctx, ct, alternate: true).ConfigureAwait(false);
                 if (!retryShed && retry.Ok)
                 {
                     var (restored2, _) = GlossaryApplier.Restore(retry.Translated, ctx.GlossaryMap);
@@ -488,6 +494,45 @@ public sealed class ProxyServer : IDisposable
                         goto QualityDone;
                     }
                     OnLog?.Invoke($"2ª tentativa também reprovada ({qReason}): '{retryText}'");
+                    // Melhor esforço: tradução reprovada mas diferente do
+                    // original (e sem CJK) é melhor que falar português
+                    // no servidor inglês. Envia sem gravar no cache.
+                    var best = retryText.Length > 0 &&
+                               !qReason.Contains("CJK") &&
+                               !string.Equals(retryText.Trim(), ctx.OriginalText.Trim(),
+                                   StringComparison.OrdinalIgnoreCase)
+                        ? retryText
+                        : firstRejected.Length > 0 &&
+                          !firstReason.Contains("CJK") &&
+                          !string.Equals(firstRejected.Trim(), ctx.OriginalText.Trim(),
+                              StringComparison.OrdinalIgnoreCase)
+                            ? firstRejected
+                            : "";
+                    if (checkEnglish && best.Length > 0)
+                    {
+                        OnLog?.Invoke($"Enviando a melhor tradução mesmo reprovada na qualidade: '{best}'");
+                        finalText = best;
+                        kind = TrafficKind.Service;
+                        ruleId = "M1";
+                        ruleName = "tradução aceita (qualidade reprovou, melhor que o original)";
+                        Interlocked.Increment(ref ServiceCount);
+                        goto QualityDone;
+                    }
+                }
+                // Reserva falhou/foi descartada: mesmo melhor esforço com
+                // a primeira tradução, se ela já difere do original.
+                if (checkEnglish && firstRejected.Length > 0 &&
+                    !firstReason.Contains("CJK") &&
+                    !string.Equals(firstRejected.Trim(), ctx.OriginalText.Trim(),
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    OnLog?.Invoke($"Enviando a melhor tradução mesmo reprovada na qualidade: '{firstRejected}'");
+                    finalText = firstRejected;
+                    kind = TrafficKind.Service;
+                    ruleId = "M1";
+                    ruleName = "tradução aceita (qualidade reprovou, melhor que o original)";
+                    Interlocked.Increment(ref ServiceCount);
+                    goto QualityDone;
                 }
                 OnLog?.Invoke($"Enviando o original sem traduzir: {ctx.OriginalText}");
                 finalText = ctx.OriginalText;
@@ -634,21 +679,22 @@ public sealed class ProxyServer : IDisposable
     /// Shed=true quando a fila de baixa prioridade estava cheia.
     /// </summary>
     private Task<(ProviderReply Reply, bool Shed)> TranslateQueuedAsync(
-        TranslationContext ctx, CancellationToken ct)
+        TranslationContext ctx, CancellationToken ct, bool alternate = false)
     {
-        var key = (ctx.Outgoing ? "pt>en|" : "in>pt|") + ctx.Text.Trim();
+        var key = (ctx.Outgoing ? "pt>en|" : "in>pt|") +
+                  (alternate ? "alt|" : "") + ctx.Text.Trim();
         lock (_gateLock)
         {
             if (_inflight.TryGetValue(key, out var existing))
                 return existing;
-            var task = TranslateQueuedCoreAsync(key, ctx, ct);
+            var task = TranslateQueuedCoreAsync(key, ctx, ct, alternate);
             _inflight[key] = task;
             return task;
         }
     }
 
     private async Task<(ProviderReply Reply, bool Shed)> TranslateQueuedCoreAsync(
-        string key, TranslationContext ctx, CancellationToken ct)
+        string key, TranslationContext ctx, CancellationToken ct, bool alternate = false)
     {
         try
         {
@@ -662,8 +708,11 @@ public sealed class ProxyServer : IDisposable
                     "fila de tradução cheia"), true);
             try
             {
-                var reply = await _providers.TranslateAsync(ctx, ct)
-                    .ConfigureAwait(false);
+                var reply = alternate
+                    ? await _providers.TranslateAlternateAsync(ctx, ct)
+                        .ConfigureAwait(false)
+                    : await _providers.TranslateAsync(ctx, ct)
+                        .ConfigureAwait(false);
                 if (!reply.Ok && !ctx.Outgoing)
                 {
                     OnLog?.Invoke($"Falha do serviço, tentando de novo: {ctx.OriginalText} ({reply.Error})");
