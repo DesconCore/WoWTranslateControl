@@ -1,11 +1,11 @@
 # WoWTranslateControl
 
-[🇺🇸 English (US)](#en-us) · [🇬🇧 English (UK)](#en-gb) · [🇩🇪 Deutsch](#de-de) · [🇪🇸 Español (España)](#es-es) · [🇲🇽 Español (México)](#es-mx) · [🇫🇷 Français](#fr-fr) · [🇮🇹 Italiano](#it-it) · [🇰🇷 한국어](#ko-kr) · [🇧🇷 Português (Brasil)](#pt-br) · [🇷🇺 Русский](#ru-ru) · [🇨🇳 简体中文](#zh-cn) · [🇹🇼 繁體中文](#zh-tw) · [🇹🇷 Türkçe](#tr-tr)
+[![US flag](https://flagcdn.com/20x15/us.png) English (US)](#en-us) · [![GB flag](https://flagcdn.com/20x15/gb.png) English (UK)](#en-gb) · [![DE flag](https://flagcdn.com/20x15/de.png) Deutsch](#de-de) · [![ES flag](https://flagcdn.com/20x15/es.png) Español (España)](#es-es) · [![MX flag](https://flagcdn.com/20x15/mx.png) Español (México)](#es-mx) · [![FR flag](https://flagcdn.com/20x15/fr.png) Français](#fr-fr) · [![IT flag](https://flagcdn.com/20x15/it.png) Italiano](#it-it) · [![KR flag](https://flagcdn.com/20x15/kr.png) 한국어](#ko-kr) · [![BR flag](https://flagcdn.com/20x15/br.png) Português (Brasil)](#pt-br) · [![RU flag](https://flagcdn.com/20x15/ru.png) Русский](#ru-ru) · [![CN flag](https://flagcdn.com/20x15/cn.png) 简体中文](#zh-cn) · [![TW flag](https://flagcdn.com/20x15/tw.png) 繁體中文](#zh-tw) · [![TR flag](https://flagcdn.com/20x15/tr.png) Türkçe](#tr-tr)
 
 <a id="en-us"></a>
 
 <details open>
-<summary><h2>🇺🇸 English (US)</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/us.png" alt="US flag" width="24" height="18"> English (US)</h2></summary>
 
 Real-time chat translator for WoW 3.3.5: the server language is
 English (US) only; server chat appears in your language and what
@@ -28,19 +28,19 @@ accepts, plus Turkish:
 
 | Language | Game locale |
 | --- | --- |
-| 🇺🇸 English (US) | enUS |
-| 🇬🇧 English (United Kingdom) | enGB |
-| 🇩🇪 German | deDE |
-| 🇪🇸 Spanish (Spain) | esES |
-| 🇲🇽 Spanish (Mexico) | esMX |
-| 🇫🇷 French | frFR |
-| 🇮🇹 Italian | itIT |
-| 🇰🇷 Korean | koKR |
-| 🇧🇷 Portuguese (Brazil) | ptBR |
-| 🇷🇺 Russian | ruRU |
-| 🇨🇳 Chinese Simplified | zhCN |
-| 🇹🇼 Chinese Traditional | zhTW |
-| 🇹🇷 Turkish | — (extra) |
+| ![US flag](https://flagcdn.com/20x15/us.png) English (US) | enUS |
+| ![GB flag](https://flagcdn.com/20x15/gb.png) English (United Kingdom) | enGB |
+| ![DE flag](https://flagcdn.com/20x15/de.png) German | deDE |
+| ![ES flag](https://flagcdn.com/20x15/es.png) Spanish (Spain) | esES |
+| ![MX flag](https://flagcdn.com/20x15/mx.png) Spanish (Mexico) | esMX |
+| ![FR flag](https://flagcdn.com/20x15/fr.png) French | frFR |
+| ![IT flag](https://flagcdn.com/20x15/it.png) Italian | itIT |
+| ![KR flag](https://flagcdn.com/20x15/kr.png) Korean | koKR |
+| ![BR flag](https://flagcdn.com/20x15/br.png) Portuguese (Brazil) | ptBR |
+| ![RU flag](https://flagcdn.com/20x15/ru.png) Russian | ruRU |
+| ![CN flag](https://flagcdn.com/20x15/cn.png) Chinese Simplified | zhCN |
+| ![TW flag](https://flagcdn.com/20x15/tw.png) Chinese Traditional | zhTW |
+| ![TR flag](https://flagcdn.com/20x15/tr.png) Turkish | — (extra) |
 
 ### How to change the language
 
@@ -76,7 +76,7 @@ Step by step in [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 <a id="en-gb"></a>
 
 <details>
-<summary><h2>🇬🇧 English (UK)</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/gb.png" alt="GB flag" width="24" height="18"> English (UK)</h2></summary>
 
 Real-time chat translator for WoW 3.3.5: the server language is
 English (US) only; server chat appears in your language and what
@@ -95,12 +95,12 @@ each one a fallback for the other:
 **Server language:** English (US) only.
 
 **My language:** the 12 languages (locales) the WoW 3.3.5 client
-accepts, plus Turkish: 🇺🇸 English (US) `enUS`, 🇬🇧 English (UK)
-`enGB`, 🇩🇪 German `deDE`, 🇪🇸 Spanish (Spain) `esES`,
-🇲🇽 Spanish (Mexico) `esMX`, 🇫🇷 French `frFR`, 🇮🇹 Italian `itIT`,
-🇰🇷 Korean `koKR`, 🇧🇷 Portuguese (Brazil) `ptBR`, 🇷🇺 Russian
-`ruRU`, 🇨🇳 Chinese Simplified `zhCN`, 🇹🇼 Chinese Traditional
-`zhTW` and 🇹🇷 Turkish (extra).
+accepts, plus Turkish: ![US flag](https://flagcdn.com/20x15/us.png) English (US) `enUS`, ![GB flag](https://flagcdn.com/20x15/gb.png) English (UK)
+`enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) German `deDE`, ![ES flag](https://flagcdn.com/20x15/es.png) Spanish (Spain) `esES`,
+![MX flag](https://flagcdn.com/20x15/mx.png) Spanish (Mexico) `esMX`, ![FR flag](https://flagcdn.com/20x15/fr.png) French `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) Italian `itIT`,
+![KR flag](https://flagcdn.com/20x15/kr.png) Korean `koKR`, ![BR flag](https://flagcdn.com/20x15/br.png) Portuguese (Brazil) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) Russian
+`ruRU`, ![CN flag](https://flagcdn.com/20x15/cn.png) Chinese Simplified `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) Chinese Traditional
+`zhTW` and ![TR flag](https://flagcdn.com/20x15/tr.png) Turkish (extra).
 
 ### How to change the language
 
@@ -136,7 +136,7 @@ Step by step in [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 <a id="de-de"></a>
 
 <details>
-<summary><h2>🇩🇪 Deutsch</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/de.png" alt="DE flag" width="24" height="18"> Deutsch</h2></summary>
 
 Echtzeit-Chat-Übersetzer für WoW 3.3.5: Die Serversprache ist nur
 Englisch (US); der Serverchat erscheint in deiner Sprache und was
@@ -155,13 +155,13 @@ Keine KI: kein lokales Modell und kein OpenAI. Nur zwei
 **Serversprache:** nur Englisch (US).
 
 **Meine Sprache:** die 12 Sprachen (Locales), die der WoW-3.3.5-Client
-akzeptiert, plus Türkisch: 🇺🇸 Englisch (US) `enUS`,
-🇬🇧 Englisch (Großbritannien) `enGB`, 🇩🇪 Deutsch `deDE`,
-🇪🇸 Spanisch (Spanien) `esES`, 🇲🇽 Spanisch (Mexiko) `esMX`,
-🇫🇷 Französisch `frFR`, 🇮🇹 Italienisch `itIT`, 🇰🇷 Koreanisch
-`koKR`, 🇧🇷 Portugiesisch (Brasilien) `ptBR`, 🇷🇺 Russisch `ruRU`,
-🇨🇳 Chinesisch vereinfacht `zhCN`, 🇹🇼 Chinesisch traditionell
-`zhTW` und 🇹🇷 Türkisch (extra).
+akzeptiert, plus Türkisch: ![US flag](https://flagcdn.com/20x15/us.png) Englisch (US) `enUS`,
+![GB flag](https://flagcdn.com/20x15/gb.png) Englisch (Großbritannien) `enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) Deutsch `deDE`,
+![ES flag](https://flagcdn.com/20x15/es.png) Spanisch (Spanien) `esES`, ![MX flag](https://flagcdn.com/20x15/mx.png) Spanisch (Mexiko) `esMX`,
+![FR flag](https://flagcdn.com/20x15/fr.png) Französisch `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) Italienisch `itIT`, ![KR flag](https://flagcdn.com/20x15/kr.png) Koreanisch
+`koKR`, ![BR flag](https://flagcdn.com/20x15/br.png) Portugiesisch (Brasilien) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) Russisch `ruRU`,
+![CN flag](https://flagcdn.com/20x15/cn.png) Chinesisch vereinfacht `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) Chinesisch traditionell
+`zhTW` und ![TR flag](https://flagcdn.com/20x15/tr.png) Türkisch (extra).
 
 ### Sprache ändern
 
@@ -196,7 +196,7 @@ Schritt für Schritt in [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 <a id="es-es"></a>
 
 <details>
-<summary><h2>🇪🇸 Español (España)</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/es.png" alt="ES flag" width="24" height="18"> Español (España)</h2></summary>
 
 Traductor de chat en tiempo real para WoW 3.3.5: el idioma del
 servidor es solo inglés (EE. UU.); el chat del servidor aparece en
@@ -215,13 +215,13 @@ traducción, cada uno como reserva del otro:
 **Idioma del servidor:** solo inglés (EE. UU.).
 
 **Mi idioma:** los 12 idiomas (locales) que acepta el cliente de
-WoW 3.3.5, más turco: 🇺🇸 inglés (EE. UU.) `enUS`,
-🇬🇧 inglés (Reino Unido) `enGB`, 🇩🇪 alemán `deDE`,
-🇪🇸 español (España) `esES`, 🇲🇽 español (México) `esMX`,
-🇫🇷 francés `frFR`, 🇮🇹 italiano `itIT`, 🇰🇷 coreano `koKR`,
-🇧🇷 portugués (Brasil) `ptBR`, 🇷🇺 ruso `ruRU`,
-🇨🇳 chino simplificado `zhCN`, 🇹🇼 chino tradicional `zhTW` y
-🇹🇷 turco (extra).
+WoW 3.3.5, más turco: ![US flag](https://flagcdn.com/20x15/us.png) inglés (EE. UU.) `enUS`,
+![GB flag](https://flagcdn.com/20x15/gb.png) inglés (Reino Unido) `enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) alemán `deDE`,
+![ES flag](https://flagcdn.com/20x15/es.png) español (España) `esES`, ![MX flag](https://flagcdn.com/20x15/mx.png) español (México) `esMX`,
+![FR flag](https://flagcdn.com/20x15/fr.png) francés `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) italiano `itIT`, ![KR flag](https://flagcdn.com/20x15/kr.png) coreano `koKR`,
+![BR flag](https://flagcdn.com/20x15/br.png) portugués (Brasil) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) ruso `ruRU`,
+![CN flag](https://flagcdn.com/20x15/cn.png) chino simplificado `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) chino tradicional `zhTW` y
+![TR flag](https://flagcdn.com/20x15/tr.png) turco (extra).
 
 ### Cómo cambiar el idioma
 
@@ -257,7 +257,7 @@ Paso a paso en [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 <a id="es-mx"></a>
 
 <details>
-<summary><h2>🇲🇽 Español (México)</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/mx.png" alt="MX flag" width="24" height="18"> Español (México)</h2></summary>
 
 Traductor de chat en tiempo real para WoW 3.3.5: el idioma del
 servidor es solo inglés (EE. UU.); el chat del servidor aparece en
@@ -276,13 +276,13 @@ traducción, cada uno como respaldo del otro:
 **Idioma del servidor:** solo inglés (EE. UU.).
 
 **Mi idioma:** los 12 idiomas (locales) que acepta el cliente de
-WoW 3.3.5, más turco: 🇺🇸 inglés (EE. UU.) `enUS`,
-🇬🇧 inglés (Reino Unido) `enGB`, 🇩🇪 alemán `deDE`,
-🇪🇸 español (España) `esES`, 🇲🇽 español (México) `esMX`,
-🇫🇷 francés `frFR`, 🇮🇹 italiano `itIT`, 🇰🇷 coreano `koKR`,
-🇧🇷 portugués (Brasil) `ptBR`, 🇷🇺 ruso `ruRU`,
-🇨🇳 chino simplificado `zhCN`, 🇹🇼 chino tradicional `zhTW` y
-🇹🇷 turco (extra).
+WoW 3.3.5, más turco: ![US flag](https://flagcdn.com/20x15/us.png) inglés (EE. UU.) `enUS`,
+![GB flag](https://flagcdn.com/20x15/gb.png) inglés (Reino Unido) `enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) alemán `deDE`,
+![ES flag](https://flagcdn.com/20x15/es.png) español (España) `esES`, ![MX flag](https://flagcdn.com/20x15/mx.png) español (México) `esMX`,
+![FR flag](https://flagcdn.com/20x15/fr.png) francés `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) italiano `itIT`, ![KR flag](https://flagcdn.com/20x15/kr.png) coreano `koKR`,
+![BR flag](https://flagcdn.com/20x15/br.png) portugués (Brasil) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) ruso `ruRU`,
+![CN flag](https://flagcdn.com/20x15/cn.png) chino simplificado `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) chino tradicional `zhTW` y
+![TR flag](https://flagcdn.com/20x15/tr.png) turco (extra).
 
 ### Cómo cambiar el idioma
 
@@ -318,7 +318,7 @@ Paso a paso en [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 <a id="fr-fr"></a>
 
 <details>
-<summary><h2>🇫🇷 Français</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/fr.png" alt="FR flag" width="24" height="18"> Français</h2></summary>
 
 Traducteur de chat en temps réel pour WoW 3.3.5 : la langue du
 serveur est uniquement l'anglais (États-Unis) ; le chat du serveur
@@ -337,13 +337,13 @@ services de traduction, chacun servant de secours à l'autre :
 **Langue du serveur :** anglais (États-Unis) uniquement.
 
 **Ma langue :** les 12 langues (locales) acceptées par le client
-WoW 3.3.5, plus le turc : 🇺🇸 anglais (États-Unis) `enUS`,
-🇬🇧 anglais (Royaume-Uni) `enGB`, 🇩🇪 allemand `deDE`,
-🇪🇸 espagnol (Espagne) `esES`, 🇲🇽 espagnol (Mexique) `esMX`,
-🇫🇷 français `frFR`, 🇮🇹 italien `itIT`, 🇰🇷 coréen `koKR`,
-🇧🇷 portugais (Brésil) `ptBR`, 🇷🇺 russe `ruRU`,
-🇨🇳 chinois simplifié `zhCN`, 🇹🇼 chinois traditionnel `zhTW` et
-🇹🇷 turc (supplémentaire).
+WoW 3.3.5, plus le turc : ![US flag](https://flagcdn.com/20x15/us.png) anglais (États-Unis) `enUS`,
+![GB flag](https://flagcdn.com/20x15/gb.png) anglais (Royaume-Uni) `enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) allemand `deDE`,
+![ES flag](https://flagcdn.com/20x15/es.png) espagnol (Espagne) `esES`, ![MX flag](https://flagcdn.com/20x15/mx.png) espagnol (Mexique) `esMX`,
+![FR flag](https://flagcdn.com/20x15/fr.png) français `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) italien `itIT`, ![KR flag](https://flagcdn.com/20x15/kr.png) coréen `koKR`,
+![BR flag](https://flagcdn.com/20x15/br.png) portugais (Brésil) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) russe `ruRU`,
+![CN flag](https://flagcdn.com/20x15/cn.png) chinois simplifié `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) chinois traditionnel `zhTW` et
+![TR flag](https://flagcdn.com/20x15/tr.png) turc (supplémentaire).
 
 ### Changer de langue
 
@@ -379,7 +379,7 @@ WoW 3.3.5, plus le turc : 🇺🇸 anglais (États-Unis) `enUS`,
 <a id="it-it"></a>
 
 <details>
-<summary><h2>🇮🇹 Italiano</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/it.png" alt="IT flag" width="24" height="18"> Italiano</h2></summary>
 
 Traduttore di chat in tempo reale per WoW 3.3.5: la lingua del
 server è solo inglese (USA); la chat del server appare nella tua
@@ -398,13 +398,13 @@ di traduzione, ciascuno come riserva dell'altro:
 **Lingua del server:** solo inglese (USA).
 
 **La mia lingua:** le 12 lingue (locale) accettate dal client
-WoW 3.3.5, più il turco: 🇺🇸 inglese (USA) `enUS`,
-🇬🇧 inglese (Regno Unito) `enGB`, 🇩🇪 tedesco `deDE`,
-🇪🇸 spagnolo (Spagna) `esES`, 🇲🇽 spagnolo (Messico) `esMX`,
-🇫🇷 francese `frFR`, 🇮🇹 italiano `itIT`, 🇰🇷 coreano `koKR`,
-🇧🇷 portoghese (Brasile) `ptBR`, 🇷🇺 russo `ruRU`,
-🇨🇳 cinese semplificato `zhCN`, 🇹🇼 cinese tradizionale `zhTW` e
-🇹🇷 turco (extra).
+WoW 3.3.5, più il turco: ![US flag](https://flagcdn.com/20x15/us.png) inglese (USA) `enUS`,
+![GB flag](https://flagcdn.com/20x15/gb.png) inglese (Regno Unito) `enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) tedesco `deDE`,
+![ES flag](https://flagcdn.com/20x15/es.png) spagnolo (Spagna) `esES`, ![MX flag](https://flagcdn.com/20x15/mx.png) spagnolo (Messico) `esMX`,
+![FR flag](https://flagcdn.com/20x15/fr.png) francese `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) italiano `itIT`, ![KR flag](https://flagcdn.com/20x15/kr.png) coreano `koKR`,
+![BR flag](https://flagcdn.com/20x15/br.png) portoghese (Brasile) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) russo `ruRU`,
+![CN flag](https://flagcdn.com/20x15/cn.png) cinese semplificato `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) cinese tradizionale `zhTW` e
+![TR flag](https://flagcdn.com/20x15/tr.png) turco (extra).
 
 ### Come cambiare lingua
 
@@ -439,7 +439,7 @@ Passo dopo passo in [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 <a id="ko-kr"></a>
 
 <details>
-<summary><h2>🇰🇷 한국어</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/kr.png" alt="KR flag" width="24" height="18"> 한국어</h2></summary>
 
 WoW 3.3.5용 실시간 채팅 번역기입니다. 서버 언어는 영어(미국)만
 지원하며, 서버 채팅은 내 언어로 표시되고 내가 입력한 내용은
@@ -457,13 +457,13 @@ AI 없음: 로컬 모델도 OpenAI도 없습니다. 서로의 대체 수단이 �
 **서버 언어:** 영어(미국)만.
 
 **내 언어:** WoW 3.3.5 클라이언트가 지원하는 12개 언어(로캘)에
-터키어를 더한 것입니다: 🇺🇸 영어(미국) `enUS`,
-🇬🇧 영어(영국) `enGB`, 🇩🇪 독일어 `deDE`,
-🇪🇸 스페인어(스페인) `esES`, 🇲🇽 스페인어(멕시코) `esMX`,
-🇫🇷 프랑스어 `frFR`, 🇮🇹 이탈리아어 `itIT`, 🇰🇷 한국어 `koKR`,
-🇧🇷 포르투갈어(브라질) `ptBR`, 🇷🇺 러시아어 `ruRU`,
-🇨🇳 중국어 간체 `zhCN`, 🇹🇼 중국어 번체 `zhTW`,
-🇹🇷 터키어(추가).
+터키어를 더한 것입니다: ![US flag](https://flagcdn.com/20x15/us.png) 영어(미국) `enUS`,
+![GB flag](https://flagcdn.com/20x15/gb.png) 영어(영국) `enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) 독일어 `deDE`,
+![ES flag](https://flagcdn.com/20x15/es.png) 스페인어(스페인) `esES`, ![MX flag](https://flagcdn.com/20x15/mx.png) 스페인어(멕시코) `esMX`,
+![FR flag](https://flagcdn.com/20x15/fr.png) 프랑스어 `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) 이탈리아어 `itIT`, ![KR flag](https://flagcdn.com/20x15/kr.png) 한국어 `koKR`,
+![BR flag](https://flagcdn.com/20x15/br.png) 포르투갈어(브라질) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) 러시아어 `ruRU`,
+![CN flag](https://flagcdn.com/20x15/cn.png) 중국어 간체 `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) 중국어 번체 `zhTW`,
+![TR flag](https://flagcdn.com/20x15/tr.png) 터키어(추가).
 
 ### 언어 변경 방법
 
@@ -498,7 +498,7 @@ AI 없음: 로컬 모델도 OpenAI도 없습니다. 서로의 대체 수단이 �
 <a id="pt-br"></a>
 
 <details>
-<summary><h2>🇧🇷 Português (Brasil)</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/br.png" alt="BR flag" width="24" height="18"> Português (Brasil)</h2></summary>
 
 Tradutor de chat em tempo real para WoW 3.3.5: o idioma do servidor
 é somente inglês (EUA); o chat do servidor aparece no seu idioma e
@@ -517,13 +517,13 @@ tradução, um como reserva do outro:
 **Idioma do servidor:** somente inglês (EUA).
 
 **Meu idioma:** os 12 idiomas (locales) que o cliente WoW 3.3.5
-aceita, mais turco: 🇺🇸 inglês (EUA) `enUS`,
-🇬🇧 inglês (Reino Unido) `enGB`, 🇩🇪 alemão `deDE`,
-🇪🇸 espanhol (Espanha) `esES`, 🇲🇽 espanhol (México) `esMX`,
-🇫🇷 francês `frFR`, 🇮🇹 italiano `itIT`, 🇰🇷 coreano `koKR`,
-🇧🇷 português (Brasil) `ptBR`, 🇷🇺 russo `ruRU`,
-🇨🇳 chinês simplificado `zhCN`, 🇹🇼 chinês tradicional `zhTW` e
-🇹🇷 turco (extra).
+aceita, mais turco: ![US flag](https://flagcdn.com/20x15/us.png) inglês (EUA) `enUS`,
+![GB flag](https://flagcdn.com/20x15/gb.png) inglês (Reino Unido) `enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) alemão `deDE`,
+![ES flag](https://flagcdn.com/20x15/es.png) espanhol (Espanha) `esES`, ![MX flag](https://flagcdn.com/20x15/mx.png) espanhol (México) `esMX`,
+![FR flag](https://flagcdn.com/20x15/fr.png) francês `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) italiano `itIT`, ![KR flag](https://flagcdn.com/20x15/kr.png) coreano `koKR`,
+![BR flag](https://flagcdn.com/20x15/br.png) português (Brasil) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) russo `ruRU`,
+![CN flag](https://flagcdn.com/20x15/cn.png) chinês simplificado `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) chinês tradicional `zhTW` e
+![TR flag](https://flagcdn.com/20x15/tr.png) turco (extra).
 
 ### Como trocar o idioma
 
@@ -556,7 +556,7 @@ Passo a passo em [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 <a id="ru-ru"></a>
 
 <details>
-<summary><h2>🇷🇺 Русский</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/ru.png" alt="RU flag" width="24" height="18"> Русский</h2></summary>
 
 Переводчик чата в реальном времени для WoW 3.3.5: язык сервера —
 только английский (США); чат сервера показывается на вашем языке,
@@ -575,13 +575,13 @@ Passo a passo em [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 **Язык сервера:** только английский (США).
 
 **Мой язык:** 12 языков (локалей), которые принимает клиент
-WoW 3.3.5, плюс турецкий: 🇺🇸 английский (США) `enUS`,
-🇬🇧 английский (Великобритания) `enGB`, 🇩🇪 немецкий `deDE`,
-🇪🇸 испанский (Испания) `esES`, 🇲🇽 испанский (Мексика) `esMX`,
-🇫🇷 французский `frFR`, 🇮🇹 итальянский `itIT`, 🇰🇷 корейский
-`koKR`, 🇧🇷 португальский (Бразилия) `ptBR`, 🇷🇺 русский `ruRU`,
-🇨🇳 китайский упрощённый `zhCN`, 🇹🇼 китайский традиционный
-`zhTW` и 🇹🇷 турецкий (дополнительно).
+WoW 3.3.5, плюс турецкий: ![US flag](https://flagcdn.com/20x15/us.png) английский (США) `enUS`,
+![GB flag](https://flagcdn.com/20x15/gb.png) английский (Великобритания) `enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) немецкий `deDE`,
+![ES flag](https://flagcdn.com/20x15/es.png) испанский (Испания) `esES`, ![MX flag](https://flagcdn.com/20x15/mx.png) испанский (Мексика) `esMX`,
+![FR flag](https://flagcdn.com/20x15/fr.png) французский `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) итальянский `itIT`, ![KR flag](https://flagcdn.com/20x15/kr.png) корейский
+`koKR`, ![BR flag](https://flagcdn.com/20x15/br.png) португальский (Бразилия) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) русский `ruRU`,
+![CN flag](https://flagcdn.com/20x15/cn.png) китайский упрощённый `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) китайский традиционный
+`zhTW` и ![TR flag](https://flagcdn.com/20x15/tr.png) турецкий (дополнительно).
 
 ### Как сменить язык
 
@@ -614,7 +614,7 @@ WoW 3.3.5, плюс турецкий: 🇺🇸 английский (США) `en
 <a id="zh-cn"></a>
 
 <details>
-<summary><h2>🇨🇳 简体中文</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/cn.png" alt="CN flag" width="24" height="18"> 简体中文</h2></summary>
 
 WoW 3.3.5 实时聊天翻译器：服务器语言只有英语（美国）；服务器聊天
 会以你的语言显示，你输入的内容会以英语发出。你的语言默认为
@@ -632,11 +632,11 @@ WoW 3.3.5 实时聊天翻译器：服务器语言只有英语（美国）；服�
 **服务器语言：** 只有英语（美国）。
 
 **我的语言：** WoW 3.3.5 客户端接受的 12 种语言（区域），
-外加土耳其语：🇺🇸 英语（美国）`enUS`、🇬🇧 英语（英国）`enGB`、
-🇩🇪 德语 `deDE`、🇪🇸 西班牙语（西班牙）`esES`、
-🇲🇽 西班牙语（墨西哥）`esMX`、🇫🇷 法语 `frFR`、🇮🇹 意大利语 `itIT`、
-🇰🇷 韩语 `koKR`、🇧🇷 葡萄牙语（巴西）`ptBR`、🇷🇺 俄语 `ruRU`、
-🇨🇳 简体中文 `zhCN`、🇹🇼 繁体中文 `zhTW` 和 🇹🇷 土耳其语（额外）。
+外加土耳其语：![US flag](https://flagcdn.com/20x15/us.png) 英语（美国）`enUS`、![GB flag](https://flagcdn.com/20x15/gb.png) 英语（英国）`enGB`、
+![DE flag](https://flagcdn.com/20x15/de.png) 德语 `deDE`、![ES flag](https://flagcdn.com/20x15/es.png) 西班牙语（西班牙）`esES`、
+![MX flag](https://flagcdn.com/20x15/mx.png) 西班牙语（墨西哥）`esMX`、![FR flag](https://flagcdn.com/20x15/fr.png) 法语 `frFR`、![IT flag](https://flagcdn.com/20x15/it.png) 意大利语 `itIT`、
+![KR flag](https://flagcdn.com/20x15/kr.png) 韩语 `koKR`、![BR flag](https://flagcdn.com/20x15/br.png) 葡萄牙语（巴西）`ptBR`、![RU flag](https://flagcdn.com/20x15/ru.png) 俄语 `ruRU`、
+![CN flag](https://flagcdn.com/20x15/cn.png) 简体中文 `zhCN`、![TW flag](https://flagcdn.com/20x15/tw.png) 繁体中文 `zhTW` 和 ![TR flag](https://flagcdn.com/20x15/tr.png) 土耳其语（额外）。
 
 ### 如何更改语言
 
@@ -668,7 +668,7 @@ WoW 3.3.5 实时聊天翻译器：服务器语言只有英语（美国）；服�
 <a id="zh-tw"></a>
 
 <details>
-<summary><h2>🇹🇼 繁體中文</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/tw.png" alt="TW flag" width="24" height="18"> 繁體中文</h2></summary>
 
 WoW 3.3.5 即時聊天翻譯器：伺服器語言只有英語（美國）；伺服器聊天
 會以你的語言顯示，你輸入的內容會以英語送出。你的語言預設為
@@ -686,11 +686,11 @@ WoW 3.3.5 即時聊天翻譯器：伺服器語言只有英語（美國）；伺�
 **伺服器語言：** 只有英語（美國）。
 
 **我的語言：** WoW 3.3.5 用戶端接受的 12 種語言（地區），
-外加土耳其語：🇺🇸 英語（美國）`enUS`、🇬🇧 英語（英國）`enGB`、
-🇩🇪 德語 `deDE`、🇪🇸 西班牙語（西班牙）`esES`、
-🇲🇽 西班牙語（墨西哥）`esMX`、🇫🇷 法語 `frFR`、🇮🇹 義大利語 `itIT`、
-🇰🇷 韓語 `koKR`、🇧🇷 葡萄牙語（巴西）`ptBR`、🇷🇺 俄語 `ruRU`、
-🇨🇳 簡體中文 `zhCN`、🇹🇼 繁體中文 `zhTW` 和 🇹🇷 土耳其語（額外）。
+外加土耳其語：![US flag](https://flagcdn.com/20x15/us.png) 英語（美國）`enUS`、![GB flag](https://flagcdn.com/20x15/gb.png) 英語（英國）`enGB`、
+![DE flag](https://flagcdn.com/20x15/de.png) 德語 `deDE`、![ES flag](https://flagcdn.com/20x15/es.png) 西班牙語（西班牙）`esES`、
+![MX flag](https://flagcdn.com/20x15/mx.png) 西班牙語（墨西哥）`esMX`、![FR flag](https://flagcdn.com/20x15/fr.png) 法語 `frFR`、![IT flag](https://flagcdn.com/20x15/it.png) 義大利語 `itIT`、
+![KR flag](https://flagcdn.com/20x15/kr.png) 韓語 `koKR`、![BR flag](https://flagcdn.com/20x15/br.png) 葡萄牙語（巴西）`ptBR`、![RU flag](https://flagcdn.com/20x15/ru.png) 俄語 `ruRU`、
+![CN flag](https://flagcdn.com/20x15/cn.png) 簡體中文 `zhCN`、![TW flag](https://flagcdn.com/20x15/tw.png) 繁體中文 `zhTW` 和 ![TR flag](https://flagcdn.com/20x15/tr.png) 土耳其語（額外）。
 
 ### 如何變更語言
 
@@ -722,7 +722,7 @@ WoW 3.3.5 即時聊天翻譯器：伺服器語言只有英語（美國）；伺�
 <a id="tr-tr"></a>
 
 <details>
-<summary><h2>🇹🇷 Türkçe</h2></summary>
+<summary><h2><img src="https://flagcdn.com/24x18/tr.png" alt="TR flag" width="24" height="18"> Türkçe</h2></summary>
 
 WoW 3.3.5 için gerçek zamanlı sohbet çevirmeni: sunucu dili
 yalnızca İngilizce (ABD); sunucu sohbeti senin dilinde görünür ve
@@ -741,13 +741,13 @@ olan yalnızca iki çeviri servisi:
 **Sunucu dili:** yalnızca İngilizce (ABD).
 
 **Benim dilim:** WoW 3.3.5 istemcisinin kabul ettiği 12 dil
-(yerel ayar) artı Türkçe: 🇺🇸 İngilizce (ABD) `enUS`,
-🇬🇧 İngilizce (Birleşik Krallık) `enGB`, 🇩🇪 Almanca `deDE`,
-🇪🇸 İspanyolca (İspanya) `esES`, 🇲🇽 İspanyolca (Meksika) `esMX`,
-🇫🇷 Fransızca `frFR`, 🇮🇹 İtalyanca `itIT`, 🇰🇷 Korece `koKR`,
-🇧🇷 Portekizce (Brezilya) `ptBR`, 🇷🇺 Rusça `ruRU`,
-🇨🇳 Basitleştirilmiş Çince `zhCN`, 🇹🇼 Geleneksel Çince `zhTW` ve
-🇹🇷 Türkçe (ekstra).
+(yerel ayar) artı Türkçe: ![US flag](https://flagcdn.com/20x15/us.png) İngilizce (ABD) `enUS`,
+![GB flag](https://flagcdn.com/20x15/gb.png) İngilizce (Birleşik Krallık) `enGB`, ![DE flag](https://flagcdn.com/20x15/de.png) Almanca `deDE`,
+![ES flag](https://flagcdn.com/20x15/es.png) İspanyolca (İspanya) `esES`, ![MX flag](https://flagcdn.com/20x15/mx.png) İspanyolca (Meksika) `esMX`,
+![FR flag](https://flagcdn.com/20x15/fr.png) Fransızca `frFR`, ![IT flag](https://flagcdn.com/20x15/it.png) İtalyanca `itIT`, ![KR flag](https://flagcdn.com/20x15/kr.png) Korece `koKR`,
+![BR flag](https://flagcdn.com/20x15/br.png) Portekizce (Brezilya) `ptBR`, ![RU flag](https://flagcdn.com/20x15/ru.png) Rusça `ruRU`,
+![CN flag](https://flagcdn.com/20x15/cn.png) Basitleştirilmiş Çince `zhCN`, ![TW flag](https://flagcdn.com/20x15/tw.png) Geleneksel Çince `zhTW` ve
+![TR flag](https://flagcdn.com/20x15/tr.png) Türkçe (ekstra).
 
 ### Dil nasıl değiştirilir
 
