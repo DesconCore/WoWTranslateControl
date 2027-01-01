@@ -21,6 +21,11 @@ public partial class ProviderWindow : Window
     public ProviderWindow(AppConfig cfg)
     {
         InitializeComponent();
+        // Nunca abrir maior que a área útil da tela (escala alta/tela baixa
+        // escondia os botões de baixo): o conteúdo rola, o rodapé fica fixo.
+        var work = SystemParameters.WorkArea;
+        if (Width > work.Width) Width = Math.Max(MinWidth, work.Width);
+        if (Height > work.Height) Height = Math.Max(MinHeight, work.Height);
         _cfg = cfg;
         ReloadList();
         if (LstProviders.Items.Count > 0)

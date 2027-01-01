@@ -2,15 +2,14 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Gerenciar serviços de tradução"
-        Width="680" Height="640" MinWidth="560" MinHeight="560"
+        Width="680" Height="640" MinWidth="520" MinHeight="440"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource BgBrush}"
         FontFamily="Segoe UI, Segoe UI" FontSize="12.5">
     <Grid Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" MinHeight="120" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="0" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
@@ -41,8 +40,14 @@
             </UniformGrid>
         </StackPanel>
 
-        <!-- 服务列表 -->
-        <ListBox Grid.Row="1" x:Name="LstProviders" MinHeight="120"
+        <!-- Conteúdo rolável: lista + formulário rolam juntos; o rodapé
+             (linha 2) fica fixo e sempre visível, mesmo em tela baixa
+             ou com escala do Windows maior. -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      CanContentScroll="False">
+        <StackPanel>
+        <ListBox x:Name="LstProviders" Height="132" MinHeight="96"
                  Background="#FF101016" Foreground="#FFEEEEEE"
                  BorderBrush="{StaticResource BorderBrush}" Padding="4"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -78,8 +83,7 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <!-- 编辑表单 -->
-        <Border Grid.Row="2" Background="{StaticResource PanelBrush}" CornerRadius="6"
+        <Border Background="{StaticResource PanelBrush}" CornerRadius="6"
                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                 Padding="12" Margin="0,10,0,0">
             <StackPanel>
@@ -150,24 +154,27 @@
                     <TextBlock x:Name="TxtMyMemoryTest" Style="{StaticResource Dim}"
                                TextWrapping="Wrap" Margin="0,6,0,0" Text="" />
                 </StackPanel>
-                <Button x:Name="BtnSaveEntry" Style="{StaticResource PrimaryBtn}"
-                        Margin="0,10,0,0" Padding="14,5" MinHeight="34"
-                        HorizontalAlignment="Left" Click="BtnSaveEntry_Click">
-                    <TextBlock Text="Salvar alterações" TextWrapping="Wrap"
-                               TextAlignment="Center" />
-                </Button>
             </StackPanel>
         </Border>
+        </StackPanel>
+        </ScrollViewer>
 
-        <Grid Grid.Row="3" Margin="0,10,0,0">
+        <Grid Grid.Row="2" Margin="0,10,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" x:Name="TxtHint" VerticalAlignment="Center"
                        Style="{StaticResource Dim}" Text="" TextWrapping="Wrap"
                        Margin="0,0,10,0" />
-            <Button Grid.Column="1" x:Name="BtnOk" Style="{StaticResource PrimaryBtn}"
+            <Button Grid.Column="1" x:Name="BtnSaveEntry"
+                    Margin="0,0,8,0" Padding="14,5" MinHeight="34"
+                    Click="BtnSaveEntry_Click">
+                <TextBlock Text="Salvar alterações" TextWrapping="Wrap"
+                           TextAlignment="Center" />
+            </Button>
+            <Button Grid.Column="2" x:Name="BtnOk" Style="{StaticResource PrimaryBtn}"
                     Padding="14,5" MinHeight="34" Click="BtnOk_Click">
                 <TextBlock Text="Salvar e fechar" TextWrapping="Wrap"
                            TextAlignment="Center" />
