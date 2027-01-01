@@ -45,6 +45,52 @@ accepts, plus Turkish:
 | ![TW flag](https://flagcdn.com/20x15/tw.png) Chinese Traditional | zhTW |
 | ![TR flag](https://flagcdn.com/20x15/tr.png) Turkish | — (extra) |
 
+### Installation tutorial (step by step)
+
+1. **Download:** open the [latest Release](https://github.com/DesconCore/WoWTranslateControl/releases/latest)
+   and download `WoWTranslateControl-vX.Y.Z.zip` (public download, no
+   GitHub login needed).
+2. **Extract** the ZIP into its own folder (for example
+   `C:\WoWTranslateControl`), **not** inside the game folder. When
+   updating later, extract the new ZIP over the same folder and keep
+   your `settings.json` — your settings, DeepL key and MyMemory email
+   live in it.
+3. **Close WoW completely**, then open `WoWTranslateControl.exe`. If
+   Windows SmartScreen asks, choose **More info → Run anyway** only
+   when the ZIP came from the Release page above.
+4. **Pick your language:** on the main screen choose **My language**
+   (default Portuguese (Brazil)). **Server language** is English (US)
+   only. The program interface itself can be Portuguese or English.
+5. **Pick a translation service:** **MyMemory** is already active and
+   free, with no key and no card (5,000 characters/day; 50,000/day
+   after adding a contact email in **Manage services**). Optional:
+   **DeepL** with your own API key, or **LibreTranslate** running on
+   your PC (step 8). The others act as fallback if one fails.
+6. **Point it at the game:** in **Game folder and deployment**, select
+   your WoW 3.3.5 folder (the one containing `Wow.exe`). The
+   translation DLL is deployed automatically, with a backup in
+   `wtc_backup`.
+7. **Play:** open WoW and log in. Incoming English chat appears in
+   your language (prefix such as `[PT]`); what you type in your
+   language goes out in English (prefix `[EN]`). If the game was
+   already open, close and reopen it so the new DLL loads, and use
+   `/reload` after changing language or channel settings. Check the
+   **Is it working?** panel and **Test translation now** if anything
+   looks wrong.
+8. **Optional — LibreTranslate (free, no limit, on your PC):**
+   double-click `install-libretranslate.bat`, next to the `.exe`. The
+   first time it installs Python 3.12 and LibreTranslate by itself
+   and can take a few minutes; after that it just opens the server.
+   **Leave the black window open while you play** — closing it turns
+   LibreTranslate off. Then, in **Manage services**, add/test
+   LibreTranslate (`http://localhost:5000`) and select it.
+9. **Update / remove:** to update, close WoW and the program, extract
+   the new Release over the folder keeping `settings.json`, reopen.
+   To remove, use **Uninstall Direct DLL** in the console (restores
+   the original game files), then delete the program folder.
+
+Full tutorial in Portuguese: [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
 ### How to change the language
 
 1. Open the program and, on the main screen, choose **My language**
@@ -562,9 +608,31 @@ aceita, mais turco: ![US flag](https://flagcdn.com/20x15/us.png) inglês (EUA) `
 3. Pronto: o chat que chega é traduzido para o seu idioma (com o
    prefixo do idioma, como `[PT]`) e o que você digita sai em inglês.
 
-### Tutorial
+### Tutorial de instalação (passo a passo)
 
-Passo a passo em [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+1. **Baixe** o ZIP na [Release mais recente](https://github.com/DesconCore/WoWTranslateControl/releases/latest)
+   (download público, sem precisar logar no GitHub).
+2. **Extraia** numa pasta própria (ex.: `C:\WoWTranslateControl`),
+   **não** dentro da pasta do jogo. Ao atualizar, extraia por cima
+   mantendo o `settings.json`.
+3. **Feche o WoW** e abra o `WoWTranslateControl.exe`.
+4. **Escolha Meu idioma** (padrão português (Brasil)); o idioma do
+   servidor é somente inglês (EUA).
+5. **Serviço:** o **MyMemory** já vem ativo e gratuito, sem chave
+   (50.000 caracteres/dia com um e-mail de contato em **Gerenciar
+   serviços**). DeepL (sua chave) e LibreTranslate (no seu PC) são
+   opcionais e servem de reserva um do outro.
+6. **Pasta do jogo:** selecione a pasta do WoW 3.3.5 (a que tem o
+   `Wow.exe`); a DLL de tradução é implantada sozinha, com backup.
+7. **Jogue:** abra o WoW; o chat em inglês aparece em português
+   (`[PT]`) e o que você digita sai em inglês (`[EN]`). Se o jogo já
+   estava aberto, feche e abra de novo pra DLL nova carregar.
+8. **Opcional — LibreTranslate grátis e sem limite:** dê dois cliques
+   no `install-libretranslate.bat`, ao lado do `.exe`, e **deixe a
+   janela preta aberta enquanto joga** (fechar desliga). Depois
+   teste/selecione o LibreTranslate em **Gerenciar serviços**.
+
+Tutorial completo: [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 
 ### Como funciona
 
