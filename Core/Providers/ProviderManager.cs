@@ -11,7 +11,7 @@ namespace WoWTranslateControl.Core.Providers;
 /// <summary>
 /// Provider 管理器（v50 添加模式）：ActiveProviderId 指向唯一生效服务。
 ///   "local" → 本地 llama；其余 → Providers 列表对应条目
-///   （openai 兼容 / DeepL API oficial）。
+///   （openai 兼容 / DeepL / MyMemory gratuito）。
 /// 服务不存在（如条目被删）时回落本地 llama 并记日志。
 /// DeepL 失败（sem chave, cota, rede）时 tenta o llama local como
 /// fallback; se ele também falhar, Ok=false e o代理回显原文。
@@ -25,6 +25,7 @@ public sealed class ProviderManager
     private readonly LlamaCppUpstreamProvider _llama;
     private readonly Dictionary<string, OpenAiCompatProvider> _openai = new();
     private readonly Dictionary<string, DeepLProvider> _deepl = new();
+    private readonly Dictionary<string, MyMemoryProvider> _mymemory = new();
 
     public event Action<string>? OnLog;
 
@@ -55,6 +56,7 @@ public sealed class ProviderManager
     public string PrimaryId =>
         NeedsLlama ? LlamaCppUpstreamProvider.ProviderId
         : ActiveEntry!.Type == "deepl" ? DeepLProvider.ProviderId
+        : ActiveEntry!.Type == "mymemory" ? MyMemoryProvider.ProviderId
         : OpenAiCompatProvider.ProviderId;
 
     public async Task<ProviderReply> TranslateAsync(TranslationContext ctx, CancellationToken ct)
@@ -80,6 +82,13 @@ public sealed class ProviderManager
                 _deepl[entry.Id] = deepl = new DeepLProvider(_cfg, entry);
             externalName = "DeepL";
             callExternal = () => deepl.TranslateAsync(ctx, ct);
+        }
+        else if (entry.Type == "mymemory")
+        {
+            if (!_mymemory.TryGetValue(entry.Id, out var mm))
+                _mymemory[entry.Id] = mm = new MyMemoryProvider(_cfg, entry);
+            externalName = "MyMemory";
+            callExternal = () => mm.TranslateAsync(ctx, ct);
         }
         else
         {
@@ -123,7 +132,7 @@ public sealed class ProviderManager
         foreach (var marker in new[]
         {
             "400", "401", "403", "456", "sem chave", "sem endereço", "sem nome do modelo",
-            "chave inválida", "cota",
+            "chave inválida", "cota", "limite diário", "e-mail de contato inválido",
         })
             if (error.Contains(marker, StringComparison.OrdinalIgnoreCase))
                 return false;

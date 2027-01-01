@@ -15,24 +15,30 @@
         </Grid.RowDefinitions>
 
         <!-- Cabeçalho + botões de adicionar: rótulo em linha própria e
-             botões em grade de 3 colunas iguais, para nada sair da janela.
-             DeepL primeiro e em destaque (PrimaryBtn). -->
+             botões em grade 2x2, para nada sair da janela.
+             MyMemory primeiro e em destaque (PrimaryBtn). -->
         <StackPanel Grid.Row="0" Margin="0,0,0,8">
             <TextBlock Text="Adicione aqui seu serviço de tradução (o llama local já vem incluso):"
                        TextWrapping="Wrap" Margin="0,0,0,8" />
-            <UniformGrid Columns="3">
-                <Button x:Name="BtnAddDeepL" Style="{StaticResource PrimaryBtn}"
-                        Margin="0,0,4,0" Padding="8,6" MinHeight="38"
+            <UniformGrid Columns="2" Rows="2">
+                <Button x:Name="BtnAddMyMemory" Style="{StaticResource PrimaryBtn}"
+                        Margin="0,0,4,4" Padding="8,6" MinHeight="38"
+                        Click="BtnAddMyMemory_Click">
+                    <TextBlock Text="Adicionar MyMemory gratuito…" TextWrapping="Wrap"
+                               TextAlignment="Center" />
+                </Button>
+                <Button x:Name="BtnAddDeepL"
+                        Margin="4,0,0,4" Padding="8,6" MinHeight="38"
                         Click="BtnAddDeepL_Click">
                     <TextBlock Text="Adicionar DeepL…" TextWrapping="Wrap"
                                TextAlignment="Center" />
                 </Button>
-                <Button x:Name="BtnAdd" Margin="4,0,4,0" Padding="8,6" MinHeight="38"
+                <Button x:Name="BtnAdd" Margin="0,4,4,0" Padding="8,6" MinHeight="38"
                         Click="BtnAdd_Click">
                     <TextBlock Text="Adicionar compatível com OpenAI…" TextWrapping="Wrap"
                                TextAlignment="Center" />
                 </Button>
-                <Button x:Name="BtnDelete" Margin="4,0,0,0" Padding="8,6" MinHeight="38"
+                <Button x:Name="BtnDelete" Margin="4,4,0,0" Padding="8,6" MinHeight="38"
                         Click="BtnDelete_Click">
                     <TextBlock Text="Excluir selecionado" TextWrapping="Wrap"
                                TextAlignment="Center" />
@@ -148,6 +154,26 @@
                                    TextWrapping="Wrap" />
                     </WrapPanel>
                     <TextBlock x:Name="TxtDeepLTest" Style="{StaticResource Dim}"
+                               TextWrapping="Wrap" Margin="0,6,0,0" Text="" />
+                </StackPanel>
+                <StackPanel x:Name="PnlMyMemory" Margin="0,8,0,0" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap"
+                               Text="MyMemory é gratuito e não precisa de chave nem cartão. Sem e-mail: 5.000 caracteres por dia. Com um e-mail de contato válido: 50.000 caracteres por dia. Se a cota acabar, o llama local assume como reserva." />
+                    <TextBlock Text="E-mail de contato (opcional, para a cota maior):"
+                               Style="{StaticResource Dim}" Margin="0,6,0,0"
+                               TextWrapping="Wrap" />
+                    <TextBox x:Name="TxtContactEmail" Margin="0,2" />
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button x:Name="BtnTestMyMemory" Padding="10,4" MinHeight="32"
+                                Click="BtnTestMyMemory_Click">
+                            <TextBlock Text="Testar MyMemory" TextWrapping="Wrap"
+                                       TextAlignment="Center" />
+                        </Button>
+                        <TextBlock x:Name="TxtMyMemoryQuota" VerticalAlignment="Center"
+                                   Margin="10,4,0,0" Foreground="#FF7FB2E5" Text=""
+                                   TextWrapping="Wrap" />
+                    </WrapPanel>
+                    <TextBlock x:Name="TxtMyMemoryTest" Style="{StaticResource Dim}"
                                TextWrapping="Wrap" Margin="0,6,0,0" Text="" />
                 </StackPanel>
                 <Button x:Name="BtnSaveEntry" Style="{StaticResource PrimaryBtn}"

@@ -45,7 +45,7 @@ public partial class ProviderWindow : Window
         TxtEditingName.Text = p?.Name ?? "(nenhum selecionado)";
         if (p == null)
         {
-            TxtName.Text = TxtEndpoint.Text = TxtApiKey.Text = TxtModel.Text = TxtDeepLKey.Text = "";
+            TxtName.Text = TxtEndpoint.Text = TxtApiKey.Text = TxtModel.Text = TxtDeepLKey.Text = TxtContactEmail.Text = "";
             UpdateFormVisibility();
             return;
         }
@@ -54,17 +54,23 @@ public partial class ProviderWindow : Window
         TxtApiKey.Text = p.ApiKey;
         TxtModel.Text = p.Model;
         TxtDeepLKey.Text = p.Type == "deepl" ? p.ApiKey : "";
+        TxtContactEmail.Text = p.Type == "mymemory" ? p.ContactEmail : "";
         TxtDeepLTest.Text = "";
+        TxtMyMemoryTest.Text = "";
         UpdateFormVisibility();
     }
 
     private void UpdateFormVisibility()
     {
         var isDeepL = Selected?.Type == "deepl";
-        TxtType.Text = isDeepL ? "DeepL (API oficial)" : "Compatível com OpenAI";
-        PnlOpenAi.Visibility = isDeepL ? Visibility.Collapsed : Visibility.Visible;
+        var isMyMemory = Selected?.Type == "mymemory";
+        TxtType.Text = isDeepL ? "DeepL (API oficial)"
+            : isMyMemory ? "MyMemory (gratuito, sem chave)" : "Compatível com OpenAI";
+        PnlOpenAi.Visibility = (isDeepL || isMyMemory) ? Visibility.Collapsed : Visibility.Visible;
         PnlDeepL.Visibility = isDeepL ? Visibility.Visible : Visibility.Collapsed;
+        PnlMyMemory.Visibility = isMyMemory ? Visibility.Visible : Visibility.Collapsed;
         TxtDeepLPlan.Text = isDeepL ? DeepLProvider.PlanLabel(TxtDeepLKey.Text) : "";
+        TxtMyMemoryQuota.Text = isMyMemory ? MyMemoryProvider.QuotaLabel(TxtContactEmail.Text) : "";
     }
 
     private void BtnAddDeepL_Click(object sender, RoutedEventArgs e)
@@ -76,6 +82,30 @@ public partial class ProviderWindow : Window
         LstProviders.SelectedItem = entry;
         TxtDeepLKey.Focus();
         TxtHint.Text = "DeepL adicionado; cole sua chave de API e clique em \u201cSalvar alterações\u201d";
+    }
+
+    private void BtnAddMyMemory_Click(object sender, RoutedEventArgs e)
+    {
+        var entry = new ProviderEntry { Name = "MyMemory", Type = "mymemory" };
+        _cfg.Providers.Add(entry);
+        Saved = true;
+        ReloadList();
+        LstProviders.SelectedItem = entry;
+        TxtContactEmail.Focus();
+        TxtHint.Text = "MyMemory adicionado; e-mail é opcional (cota maior), clique em \u201cSalvar alterações\u201d";
+    }
+
+    private async void BtnTestMyMemory_Click(object sender, RoutedEventArgs e)
+    {
+        BtnTestMyMemory.IsEnabled = false;
+        TxtMyMemoryTest.Text = "Testando o MyMemory…";
+        try
+        {
+            TxtMyMemoryTest.Text = await MyMemoryProvider.TestAsync(
+                TxtContactEmail.Text, _cfg.UpstreamTimeoutSec);
+            TxtMyMemoryQuota.Text = MyMemoryProvider.QuotaLabel(TxtContactEmail.Text);
+        }
+        finally { BtnTestMyMemory.IsEnabled = true; }
     }
 
     private async void BtnTestDeepL_Click(object sender, RoutedEventArgs e)
@@ -139,7 +169,22 @@ public partial class ProviderWindow : Window
             return;
         }
         p.Name = name;
-        if (p.Type == "deepl")
+        if (p.Type == "mymemory")
+        {
+            var email = TxtContactEmail.Text.Trim();
+            if (email.Length > 0 && !MyMemoryProvider.IsValidEmail(email))
+            {
+                MessageBox.Show(this, "E-mail de contato inválido. Corrija ou deixe vazio (cota de 5.000 caracteres/dia).",
+                    "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            p.ContactEmail = email;
+            p.ApiKey = ""; p.Endpoint = ""; p.Model = "";
+            TxtHint.Text = email.Length == 0
+                ? "Salvo sem e-mail: cota de 5.000 caracteres/dia"
+                : "Salvo com e-mail: cota de 50.000 caracteres/dia";
+        }
+        else if (p.Type == "deepl")
         {
             p.ApiKey = TxtDeepLKey.Text.Trim();
             p.Endpoint = ""; // endpoint automático pela chave (:fx = Free)
