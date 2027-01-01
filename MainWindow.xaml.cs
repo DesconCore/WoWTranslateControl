@@ -123,9 +123,28 @@ public partial class MainWindow : Window
         StateChanged += MainWindow_StateChanged;
         IsVisibleChanged += (_, _) =>
         {
-            if (IsVisible) ForceRepaintAfterRestore();
+            if (IsVisible) { _wasHiddenOrMinimized = true; ForceRepaintAfterRestore(); }
+            else _wasHiddenOrMinimized = true;
         };
-        Activated += (_, _) => ForceRepaintAfterRestore();
+        // Activated dispara em todo Alt-Tab: so redesenhar se a janela
+        // realmente esteve escondida/minimizada, nao a cada foco.
+        Activated += (_, _) =>
+        {
+            if (_wasHiddenOrMinimized) ForceRepaintAfterRestore();
+        };
+        SourceInitialized += (_, _) =>
+        {
+            // Garante software rendering nesta janela mesmo se algo criou
+            // superficie HW antes do App ctor valer.
+            var src = System.Windows.Interop.HwndSource.FromHwnd(
+                new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            if (src?.CompositionTarget != null)
+                src.CompositionTarget.RenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+            // Fundo solido garantido: nunca depender so do recurso do tema.
+            if (Background == null)
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(0x1E, 0x1E, 0x2E));
+        };
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -189,74 +208,55 @@ public partial class MainWindow : Window
     private void MainWindow_StateChanged(object? sender, EventArgs e)
     {
         // 最小化 → 缩托盘
-        if (WindowState == WindowState.Minimized && _cfg.MinimizeToTray)
-            HideToTray();
-        else if (WindowState != WindowState.Minimized)
+        if (WindowState == WindowState.Minimized)
+        {
+            _wasHiddenOrMinimized = true;
+            if (_cfg.MinimizeToTray) HideToTray();
+        }
+        else if (_wasHiddenOrMinimized)
             ForceRepaintAfterRestore();
     }
 
-    // Ao voltar de minimizado/bandeja/maximizado (segundo plano), alguns
-    // drivers deixam a janela preta: a superficie nao redesenha sozinha e
-    // InvalidateVisual sozinho nao bastou. Forca redesenho completo:
-    // ciclo de visibilidade do conteudo, nudge de tamanho, RedrawWindow
-    // Win32 com erase+filhos e DwmFlush, em passadas imediatas e atrasadas.
+    // Ao voltar de minimizado/bandeja (segundo plano), redesenha uma vez.
+    // Ver docs/PT_BR_TELA_PRETA_3.md: o redesenho forcado anterior podia
+    // ser a causa da tela preta.
     private bool _repainting;
+    private bool _wasHiddenOrMinimized;
     private void ForceRepaintAfterRestore()
     {
         if (_repainting || !IsVisible || WindowState == WindowState.Minimized) return;
         _repainting = true;
-        try
+        _wasHiddenOrMinimized = false;
+        // Sem ciclo Hidden->Visible e sem RedrawWindow com ERASE: apagar a
+        // janela via Win32 pinta de preto (brush da classe) e o WPF pode
+        // nao repintar por achar a arvore inalterada -- o proprio "conserto"
+        // anterior podia deixar a tela preta. Aqui so invalida o visual e
+        // deixa o WPF repintar no proximo frame de composicao.
+        foreach (var delayMs in new[] { 0, 150 })
         {
-            foreach (var delayMs in new[] { 0, 120, 350 })
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delayMs) };
+            timer.Tick += (_, _) =>
             {
-                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delayMs) };
-                timer.Tick += (_, _) =>
+                timer.Stop();
+                if (!IsVisible || WindowState == WindowState.Minimized) return;
+                try
                 {
-                    timer.Stop();
-                    if (!IsVisible || WindowState == WindowState.Minimized) return;
-                    try
+                    if (Content is UIElement root) root.InvalidateVisual();
+                    InvalidateVisual();
+                    Dispatcher.BeginInvoke(new Action(() =>
                     {
-                        if (Content is UIElement root)
-                        {
-                            root.Visibility = Visibility.Hidden;
-                            root.Visibility = Visibility.Visible;
-                            root.InvalidateMeasure();
-                            root.InvalidateArrange();
-                            root.InvalidateVisual();
-                        }
-                        InvalidateVisual();
-                        UpdateLayout();
-
-                        var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-                        if (hwnd != IntPtr.Zero)
-                        {
-                            // SWP_FRAMECHANGED forca o DWM a recompor a janela
-                            SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0,
-                                0x0001 | 0x0002 | 0x0004 | 0x0020); // NOSIZE|NOMOVE|NOZORDER|FRAMECHANGED
-                            RedrawWindow(hwnd, IntPtr.Zero, IntPtr.Zero,
-                                0x0001 | 0x0004 | 0x0080 | 0x0100); // INVALIDATE|ERASE|ALLCHILDREN|UPDATENOW
-                            DwmFlush();
-                        }
-                    }
-                    catch { /* redesenho e melhor esforco */ }
-                };
-                timer.Start();
-            }
+                        FlushPending();
+                        UpdateClock();
+                    }), DispatcherPriority.Background);
+                }
+                catch { /* redesenho e melhor esforco */ }
+            };
+            timer.Start();
         }
-        finally
-        {
-            var release = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-            release.Tick += (_, _) => { release.Stop(); _repainting = false; };
-            release.Start();
-        }
+        var release = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        release.Tick += (_, _) => { release.Stop(); _repainting = false; };
+        release.Start();
     }
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
-    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
-    private static extern int DwmFlush();
 
     // ==================== 配置读写 ====================
 
@@ -728,6 +728,9 @@ public partial class MainWindow : Window
 
     private void FlushPending()
     {
+        // Janela escondida na bandeja/minimizada: nao mexer na UI sem
+        // superficie (linhas/log/scroll). A fila acumula e descarrega ao voltar.
+        if (!IsVisible || WindowState == WindowState.Minimized) return;
         // ---- 流量 ----
         List<TrafficEntry> batch;
         lock (_pendingSync)
@@ -847,6 +850,7 @@ public partial class MainWindow : Window
 
     private void UpdateClock()
     {
+        if (!IsVisible || WindowState == WindowState.Minimized) return;
         if (_lastTranslationAt != null) UpdateHealthPanel();
         UptimeText.Text = (DateTime.Now - _startedAt).ToString(@"hh\:mm\:ss");
     }
@@ -1017,8 +1021,12 @@ public partial class MainWindow : Window
 
     private void RestoreFromTray()
     {
+        _wasHiddenOrMinimized = true;
+        // Ordem certa: sair de Minimized antes de mostrar, senao Show()
+        // reexibe janela minimizada e os eventos disparam em cascata.
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
         Show();
-        WindowState = WindowState.Normal;
         Activate();
         ForceRepaintAfterRestore();
     }
