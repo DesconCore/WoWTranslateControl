@@ -349,6 +349,34 @@ public sealed class ProxyServer : IDisposable
             ctx.TargetLang = LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Code;
         }
 
+        // Saída em português nunca pode sair em português: se o par do
+        // seletor estiver invertido (servidor=pt-BR, meu=en) ou trocado,
+        // a direção configurada vira pt→pt/en→pt e o personagem fala
+        // português no servidor inglês. Texto de saída que parece pt-BR,
+        // com inglês em qualquer lado do par, traduz pt-BR → inglês.
+        var pairHasEnglish =
+            LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage).Code.StartsWith("en-") ||
+            LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Code.StartsWith("en-");
+        var pairHasPortuguese =
+            LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage).Code == "pt-BR" ||
+            LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Code == "pt-BR";
+        if (ctx.Outgoing && pairHasEnglish && pairHasPortuguese &&
+            MessageFilter.LooksPortuguese(
+                MessageFilter.StripWoWMarkup(cleanText), 1, out _) &&
+            !(ctx.SourceLang == "pt-BR" &&
+              (ctx.TargetLang ?? "").StartsWith("en-")))
+        {
+            var english = LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage).Code.StartsWith("en-")
+                ? LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage).Code
+                : LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Code;
+            OnLog?.Invoke(
+                $"Saída em português com par invertido no seletor " +
+                $"(servidor={_cfg.ServerLanguage}, meu={_cfg.MyLanguage}); " +
+                $"traduzindo pt-BR → {english} mesmo assim");
+            ctx.SourceLang = "pt-BR";
+            ctx.TargetLang = english;
+        }
+
         // 落盘留证：DLL 实际发来的请求文本 + 原始报文前 120 字节 hex（诊断编码损坏用）
         if (App.DebugMode) WriteTrafficLog(channel, cleanText, body);
 
@@ -356,7 +384,7 @@ public sealed class ProxyServer : IDisposable
         // direta, sem modelo/cache/qualidade. O modelo devolve a palavra
         // igual e a qualidade rejeita, saindo o original sem traduzir.
         if (ctx.Outgoing &&
-            LanguageCatalog.IsPtEnPair(_cfg.ServerLanguage, _cfg.MyLanguage) &&
+            (ctx.SourceLang == "pt-BR" && (ctx.TargetLang ?? "").StartsWith("en-")) &&
             ShortPhraseTranslator.TryTranslate(cleanText, out var direct))
         {
             Emit(TrafficKind.CacheHit, "D1", "palavra curta (direto)",
@@ -433,7 +461,7 @@ public sealed class ProxyServer : IDisposable
             // Qualidade pt→en só no par padrão; outro par aceita a
             // tradução do serviço (só vazio reprova).
             var checkEnglish = ctx.Outgoing &&
-                LanguageCatalog.IsPtEnPair(_cfg.ServerLanguage, _cfg.MyLanguage);
+                (ctx.SourceLang == "pt-BR" && (ctx.TargetLang ?? "").StartsWith("en-"));
             if (finalText.Length == 0 ||
                 (checkEnglish &&
                 !MessageFilter.IsAcceptableOutgoingEnglish(finalText, out qReason)))
