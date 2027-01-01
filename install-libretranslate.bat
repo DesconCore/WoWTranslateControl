@@ -60,42 +60,66 @@ echo.
 rem ---------- Find a compatible Python: 3.12 first, then <=3.13 ----------
 set "TRIED_PYINSTALL="
 set "TRIED_PYMSI="
+set "PY_ATTEMPT=0"
+set "PF86=%ProgramFiles(x86)%"
 :find_python
+set /a PY_ATTEMPT+=1
+call :refresh_path
 set "PYEXE="
+rem Direct runtimes first: no PATH needed at all.
+for %%P in ("%LocalAppData%\Python\pythoncore-3.12-64\python.exe" "%LocalAppData%\Python\pythoncore-3.13-64\python.exe" "%LocalAppData%\Programs\Python\Python312\python.exe" "%LocalAppData%\Programs\Python\Python313\python.exe" "%ProgramFiles%\Python312\python.exe" "%ProgramFiles%\Python313\python.exe" "%PF86%\Python312\python.exe") do if not defined PYEXE if exist %%P set "PYEXE=%%~P"
+if not defined PYEXE for /d %%D in ("%LocalAppData%\Python\pythoncore-3.12*" "%LocalAppData%\Python\pythoncore-3.13*") do if not defined PYEXE if exist "%%~D\python.exe" set "PYEXE=%%~D\python.exe"
+if defined PYEXE goto :have_python
+rem Manager / launcher, by full path wherever it lives.
+call :find_manager
+if defined PYMANAGER (
+    for %%V in (3.12 3.13 3.11 3.10 3.9 3.8) do (
+        if not defined PYEXE (
+            for /f "usebackq delims=" %%I in (`"%PYMANAGER%" -%%V -c "import sys;print(sys.executable)" 2^>nul`) do set "PYEXE=%%I"
+        )
+    )
+)
+if defined PYEXE goto :have_python
 for %%V in (3.12 3.13 3.11 3.10 3.9 3.8) do (
     if not defined PYEXE (
         for /f "usebackq delims=" %%I in (`py -%%V -c "import sys;print(sys.executable)" 2^>nul`) do set "PYEXE=%%I"
     )
 )
-if not defined PYEXE for %%P in ("%LocalAppData%\Python\pythoncore-3.12-64\python.exe" "%LocalAppData%\Python\pythoncore-3.13-64\python.exe") do if not defined PYEXE if exist %%P set "PYEXE=%%~P"
 if defined PYEXE goto :have_python
+rem No compatible Python yet: ask the Manager for 3.12 specifically,
+rem before plain "python" (which fetches newest, 3.15, breaks numpy).
+if defined PYMANAGER if not defined TRIED_PYINSTALL goto :py_install_312
+if not defined TRIED_PYMSI goto :plain_python
+if %PY_ATTEMPT% LSS 6 (
+    timeout /t 3 /nobreak >nul
+    goto :find_python
+)
+goto :python_still_missing
 
-rem No compatible Python yet: ask the Python Manager for 3.12
-rem specifically, before touching plain "python" (which would
-rem fetch the newest runtime, 3.15, and break numpy).
-if defined TRIED_PYINSTALL goto :plain_python
-call :find_manager
-if defined PYMANAGER goto :py_install_312
-goto :plain_python
+:refresh_path
+rem Re-read PATH from registry: MSI updated it, this window did not.
+for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')" 2^>nul`) do set "PATH=%%I;%ProgramFiles%\PyManager;%ProgramFiles%\Python;%LocalAppData%\Microsoft\WindowsApps;%LocalAppData%\Python\bin;%PATH%"
+goto :eof
 
 :find_manager
 set "PYMANAGER="
-for %%P in ("%LocalAppData%\Python\bin\py.exe" "%ProgramFiles%\Python\py.exe" "%ProgramFiles%\Python\bin\py.exe" "%LocalAppData%\Python\bin\pymanager.exe" "%ProgramFiles%\Python\pymanager.exe" "%SystemRoot%\py.exe") do if not defined PYMANAGER if exist %%P set "PYMANAGER=%%~P"
-if not defined PYMANAGER for /f "delims=" %%I in ('where py 2^>nul') do if not defined PYMANAGER set "PYMANAGER=%%I"
+for %%P in ("%ProgramFiles%\PyManager\pymanager.exe" "%ProgramFiles%\PyManager\py.exe" "%PF86%\PyManager\pymanager.exe" "%PF86%\PyManager\py.exe" "%LocalAppData%\Microsoft\WindowsApps\pymanager.exe" "%LocalAppData%\Microsoft\WindowsApps\py.exe" "%LocalAppData%\Python\bin\pymanager.exe" "%LocalAppData%\Python\bin\py.exe" "%ProgramFiles%\Python\pymanager.exe" "%ProgramFiles%\Python\py.exe" "%ProgramFiles%\Python\bin\py.exe" "%LocalAppData%\Programs\Python\Launcher\py.exe" "%SystemRoot%\py.exe") do if not defined PYMANAGER if exist %%P set "PYMANAGER=%%~P"
+if not defined PYMANAGER for /d %%D in ("%LocalAppData%\Microsoft\WindowsApps\PythonSoftwareFoundation.PythonManager_*") do if not defined PYMANAGER if exist "%%~D\pymanager.exe" set "PYMANAGER=%%~D\pymanager.exe"
+if not defined PYMANAGER for /f "tokens=2,*" %%A in ('reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\pymanager.exe" /ve 2^>nul ^| findstr /i "REG_"') do if not defined PYMANAGER if exist "%%B" set "PYMANAGER=%%B"
+if not defined PYMANAGER for /f "tokens=2,*" %%A in ('reg query "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\pymanager.exe" /ve 2^>nul ^| findstr /i "REG_"') do if not defined PYMANAGER if exist "%%B" set "PYMANAGER=%%B"
 if not defined PYMANAGER for /f "delims=" %%I in ('where pymanager 2^>nul') do if not defined PYMANAGER set "PYMANAGER=%%I"
+if not defined PYMANAGER for /f "delims=" %%I in ('where py 2^>nul') do if not defined PYMANAGER set "PYMANAGER=%%I"
 goto :eof
 
 :py_install_312
 set "TRIED_PYINSTALL=1"
 echo !MSG_ASK312!
 echo "%PYMANAGER%" install 3.12
-"%PYMANAGER%" install 3.12
+"%PYMANAGER%" install --yes 3.12
+if errorlevel 1 "%PYMANAGER%" install 3.12
 goto :find_python
 
 :plain_python
-rem Plain python/python3 only if its version is compatible (3.8-3.13).
-rem Skipped after installing the Manager, so its "python" alias
-rem never downloads the newest runtime by accident.
 if defined TRIED_PYMSI goto :try_pymsi
 for /f "usebackq delims=" %%I in (`python -c "import sys; print(sys.executable) if (3,8) ^<= sys.version_info[:2] ^<= (3,13) else sys.exit(1)" 2^>nul`) do set "PYEXE=%%I"
 if defined PYEXE goto :have_python
@@ -104,7 +128,7 @@ if defined PYEXE goto :have_python
 goto :try_pymsi
 
 :try_pymsi
-if defined TRIED_PYMSI goto :python_still_missing
+if defined TRIED_PYMSI goto :find_python
 set "TRIED_PYMSI=1"
 echo !MSG_DLMANAGER!
 echo https://www.python.org/ftp/python/pymanager/python-manager-26.5.msi
@@ -114,12 +138,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-WebRequest -Uri '
 if errorlevel 1 goto :python_download_failed
 if not exist "%PYMSI%" goto :python_download_failed
 echo !MSG_INSTALLMANAGER!
-start /wait msiexec /i "%PYMSI%"
-rem PATH of this window is stale after install: add known locations.
-rem Do NOT run plain "python" here: that would fetch the newest
-rem runtime (3.15), which breaks numpy. Ask for 3.12 instead.
-set "PATH=%ProgramFiles%\Python;%ProgramFiles%\Python\bin;%LocalAppData%\Python\bin;%PATH%"
+start /wait msiexec /i "%PYMSI%" /passive /norestart
+if errorlevel 1 powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process msiexec -ArgumentList '/i','%PYMSI%','/passive','/norestart' -Verb RunAs -Wait"
 set "TRIED_PYINSTALL="
+set "PY_ATTEMPT=0"
+set "PF86=%ProgramFiles(x86)%"
 goto :find_python
 
 :python_download_failed
