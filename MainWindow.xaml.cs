@@ -75,7 +75,6 @@ public partial class MainWindow : Window
     private bool _proxyOn;
     private readonly DateTime _startedAt = DateTime.Now;
     private DateTime? _lastTranslationAt;
-    private string _lastTranslationInfo = "";
 
     public MainWindow()
     {
@@ -889,16 +888,7 @@ public partial class MainWindow : Window
                 }
 
                 if (en.Kind is TrafficKind.Service or TrafficKind.CacheHit)
-                {
                     _lastTranslationAt = en.Time;
-                    var snippet = en.Content.Replace("\n", " ").Trim();
-                    if (snippet.Length > 60) snippet = snippet[..60] + "…";
-                    _lastTranslationInfo =
-                        $"{en.Time:HH:mm:ss} · {kind}" +
-                        (string.IsNullOrEmpty(en.Channel) ? "" : $" · {row.ChannelText}") +
-                        (en.ElapsedMs > 0 ? $" · {en.ElapsedMs}ms" : "") +
-                        (snippet.Length > 0 ? $" — {snippet}" : "");
-                }
             }
 
             if (autoScroll && _view.Count > 0)
@@ -1029,15 +1019,6 @@ public partial class MainWindow : Window
                 ? UiLocalizer.IsEnglish ? "🟢 Everything on — say something in game to confirm" : "🟢 Tudo ligado — fale algo no jogo para confirmar"
                 : UiLocalizer.IsEnglish ? "🟢 Everything working" : "🟢 Tudo funcionando")
             : (UiLocalizer.IsEnglish ? "🟠 Missing: " : "🟠 Falta: ") + string.Join(", ", missing);
-    }
-
-    private static string AgoText(DateTime t)
-    {
-        var s = (int)(DateTime.Now - t).TotalSeconds;
-        if (s < 5) return "agora mesmo";
-        if (s < 60) return $"há {s}s";
-        if (s < 3600) return $"há {s / 60}min";
-        return $"há {s / 3600}h";
     }
 
     private async void BtnHealthTest_Click(object sender, RoutedEventArgs e)
@@ -1336,7 +1317,6 @@ public partial class MainWindow : Window
         TxtOutgoingLabel.Text = UiLocalizer.IsEnglish
             ? $"Outgoing translation ({mine} → {server}):"
             : $"Tradução de envio ({mine} → {server}):";
-        TxtLanguagePair.Text = $"{server} → {mine}";
         TxtLanguagePairDetail.Text = UiLocalizer.IsEnglish
             ? $"Other players' chat arrives in {mine}; what you say in {mine} goes out in {server}."
             : $"O chat dos outros chega em {mine}; o que você fala em {mine} sai em {server}.";

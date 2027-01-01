@@ -150,14 +150,10 @@
             <ScrollViewer Grid.Column="0" x:Name="LeftScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,10,0">
                 <StackPanel>
 
-                    <!-- Idiomas: par atual em destaque (padrão Inglês → Português) -->
+                    <!-- Idiomas -->
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Idiomas" Style="{StaticResource CardTitle}" />
-                            <TextBlock x:Name="TxtLanguagePair" FontSize="17" FontWeight="Bold"
-                                       TextWrapping="Wrap" Margin="0,2,0,2"
-                                       Foreground="{StaticResource AccentBrush}"
-                                       Text="Inglês (EUA) → Português (Brasil)" />
                             <TextBlock x:Name="TxtLanguagePairDetail" TextWrapping="Wrap" Margin="0,0,0,8"
                                        Style="{StaticResource Dim}"
                                        Text="O chat dos outros chega em Português (Brasil); o que você fala em Português (Brasil) sai em Inglês (EUA)." />
@@ -213,7 +209,6 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Ellipse Grid.Row="0" Grid.Column="0" x:Name="HealthDllDot" Width="10" Height="10"
                                          Fill="{StaticResource ErrBrush}" VerticalAlignment="Center" />
@@ -230,11 +225,8 @@
                                 <TextBlock Grid.Row="2" Grid.Column="1" Text="Serviço" Style="{StaticResource HealthLabel}" />
                                 <TextBlock Grid.Row="2" Grid.Column="2" x:Name="TxtHealthService" TextWrapping="Wrap"
                                            Text="parado" Margin="0,2" />
-                                <TextBlock Grid.Row="3" Grid.Column="1" Text="Última tradução" Style="{StaticResource HealthLabel}" />
-                                <TextBlock Grid.Row="3" Grid.Column="2" x:Name="TxtHealthLast" TextWrapping="Wrap"
-                                           Margin="0,2" Text="nenhuma ainda nesta sessão — fale algo no jogo" />
-                                <TextBlock Grid.Row="4" Grid.Column="1" Text="Versão" Style="{StaticResource HealthLabel}" />
-                                <TextBlock Grid.Row="4" Grid.Column="2" x:Name="TxtHealthVersion" TextWrapping="Wrap"
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="Versão" Style="{StaticResource HealthLabel}" />
+                                <TextBlock Grid.Row="3" Grid.Column="2" x:Name="TxtHealthVersion" TextWrapping="Wrap"
                                            Margin="0,2" Text="—" />
                             </Grid>
                             <Button x:Name="BtnHealthTest" Content="Testar tradução agora"
@@ -243,7 +235,7 @@
                                     ToolTip="Manda uma frase de teste pro serviço de tradução e mostra a resposta aqui" />
                             <TextBlock x:Name="TxtHealthTestResult" TextWrapping="Wrap" Margin="0,6,0,0"
                                        Style="{StaticResource Dim}"
-                                       Text="O teste confirma o serviço; DLL + proxy verdes e “última tradução” recente confirmam o jogo." />
+                                       Text="O teste confirma o serviço; DLL + proxy verdes confirmam o jogo." />
                         </StackPanel>
                     </Border>
 

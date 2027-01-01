@@ -31,9 +31,9 @@ public static class UiLocalizer
     private static readonly ConditionalWeakTable<object, Dictionary<string, string>> Originals = new();
     private static readonly HashSet<string> DynamicNames = new()
     {
-        "TxtLanguagePair", "TxtLanguagePairDetail", "TxtOutgoingLabel",
+        "TxtLanguagePairDetail", "TxtOutgoingLabel",
         "TxtHealthVerdict", "TxtHealthDll", "TxtHealthProxy", "TxtHealthService",
-        "TxtHealthLast", "TxtHealthVersion", "TxtHealthTestResult",
+        "TxtHealthVersion", "TxtHealthTestResult",
         "ProxyStateText", "ProxyPortText", "UptimeText", "RunLocalVersion",
         "TxtDirectDisplayHint", "TxtDllStatus", "TxtUpdateStatus", "TxtCacheState",
         "TxtEditingName", "TxtType", "TxtDeepLPlan", "TxtMyMemoryQuota",
@@ -128,13 +128,11 @@ public static class UiLocalizer
         ["Está funcionando?"] = "Is it working?", ["Verificando…"] = "Checking…",
         ["verificando…"] = "checking…", ["DLL no jogo"] = "DLL in game",
         ["Proxy (console)"] = "Proxy (console)", ["Serviço"] = "Service",
-        ["Última tradução"] = "Last translation",
-        ["nenhuma ainda nesta sessão — fale algo no jogo"] = "none yet this session — say something in game",
         ["Versão"] = "Version", ["Testar tradução agora"] = "Test translation now",
         ["Manda uma frase de teste pro serviço de tradução e mostra a resposta aqui"] =
             "Sends a test sentence to the translation service and shows the reply here",
-        ["O teste confirma o serviço; DLL + proxy verdes e “última tradução” recente confirmam o jogo."] =
-            "The test confirms the service; green DLL + proxy and a recent “last translation” confirm the game.",
+        ["O teste confirma o serviço; DLL + proxy verdes confirmam o jogo."] =
+            "The test confirms the service; green DLL + proxy confirm the game.",
         ["Controle de serviços"] = "Service control",
         ["Serviço de tradução:"] = "Translation service:",
         ["Gerenciar…"] = "Manage…", ["Adicionar/editar/excluir DeepL ou MyMemory"] = "Add/edit/delete DeepL or MyMemory",
@@ -237,7 +235,7 @@ public static class UiLocalizer
         ["DeepL pela API oficial, com a sua chave (crie em deepl.com/pro-api). Chave terminando em :fx é do plano Free e usa api-free.deepl.com; as outras usam api.deepl.com (Pro). Sem chave, o DeepL não traduz e o MyMemory assume como reserva."] =
             "DeepL via the official API, with your key (create one at deepl.com/pro-api). A key ending in :fx is the Free plan and uses api-free.deepl.com; others use api.deepl.com (Pro). Without a key, DeepL does not translate and MyMemory takes over as fallback.",
         ["Testar chave DeepL"] = "Test DeepL key",
-        ["Salvar alterações"] = "Save changes", ["Salvar e fechar"] = "Save and close",
+        ["Salvar alterações"] = "Save changes", ["Fechar"] = "Close",
         // GlossaryWindow
         ["Original (EN)"] = "Original (EN)", ["Tradução (pt-BR)"] = "Translation (pt-BR)",
         ["Categoria"] = "Category", ["Regra"] = "Rule",

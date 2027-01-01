@@ -176,7 +176,7 @@
             </Button>
             <Button Grid.Column="2" x:Name="BtnOk" Style="{StaticResource PrimaryBtn}"
                     Padding="14,5" MinHeight="34" Click="BtnOk_Click">
-                <TextBlock Text="Salvar e fechar" TextWrapping="Wrap"
+                <TextBlock Text="Fechar" TextWrapping="Wrap"
                            TextAlignment="Center" />
             </Button>
         </Grid>
