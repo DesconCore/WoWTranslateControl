@@ -1,6 +1,8 @@
 using System.IO;
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace WoWTranslateControl;
@@ -17,6 +19,12 @@ public partial class App : System.Windows.Application
 
     public App()
     {
+        // Console pequeno: renderizacao por software evita a tela preta ao
+        // minimizar/restaurar em alguns drivers de video (superficie HW nao
+        // redesenha). Sem impacto pratico numa janela deste tamanho.
+        // Precisa ser antes de qualquer janela ser criada.
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+
         // 全局异常兜底：写 crash.log 后再弹窗，杜绝"运行无反应"式静默崩溃
         DispatcherUnhandledException += OnDispatcherUnhandledException;
     }

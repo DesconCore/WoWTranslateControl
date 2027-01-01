@@ -121,6 +121,10 @@ public partial class MainWindow : Window
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
         StateChanged += MainWindow_StateChanged;
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) ForceRepaintAfterRestore();
+        };
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -186,6 +190,30 @@ public partial class MainWindow : Window
         // 最小化 → 缩托盘
         if (WindowState == WindowState.Minimized && _cfg.MinimizeToTray)
             HideToTray();
+        else if (WindowState != WindowState.Minimized)
+            ForceRepaintAfterRestore();
+    }
+
+    // Ao voltar de minimizado/bandeja/maximizado, alguns drivers deixam a
+    // janela preta: a superficie nao redesenha sozinha. Invalida a arvore
+    // inteira em duas passadas (Render + ContextIdle) apos a restauracao.
+    private void ForceRepaintAfterRestore()
+    {
+        foreach (var priority in new[] { DispatcherPriority.Render, DispatcherPriority.ContextIdle })
+        {
+            Dispatcher.BeginInvoke(priority, new Action(() =>
+            {
+                if (!IsVisible || WindowState == WindowState.Minimized) return;
+                InvalidateVisual();
+                if (Content is UIElement root)
+                {
+                    root.InvalidateMeasure();
+                    root.InvalidateArrange();
+                    root.InvalidateVisual();
+                }
+                UpdateLayout();
+            }));
+        }
     }
 
     // ==================== 配置读写 ====================
@@ -950,6 +978,7 @@ public partial class MainWindow : Window
         Show();
         WindowState = WindowState.Normal;
         Activate();
+        ForceRepaintAfterRestore();
     }
 
     private void ExitFromTray()
