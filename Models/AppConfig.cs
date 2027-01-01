@@ -47,9 +47,17 @@ public sealed class AppConfig
     /// <summary>是否启用本地术语表（⟦Gn⟧ 占位符保护替换）。</summary>
     public bool GlossaryEnabled { get; set; } = true;
 
-    /// <summary>Código do idioma de destino da entrada (entra na chave de cache;
-    /// o lado do plugin/DLL usa incomingToLang = "pt").</summary>
-    public string InTargetLang { get; set; } = "pt";
+    /// <summary>Idioma do servidor (chat dos outros). Padrão: inglês.
+    /// Ver LanguageCatalog; código inválido/ausente volta ao padrão.</summary>
+    public string ServerLanguage { get; set; } = LanguageCatalog.DefaultServer;
+
+    /// <summary>Meu idioma (tradução que eu leio e língua em que eu falo).
+    /// Padrão: português (Brasil).</summary>
+    public string MyLanguage { get; set; } = LanguageCatalog.DefaultMine;
+
+    /// <summary>Legado: espelho de MyLanguage (chave de cache antiga).
+    /// Mantido sincronizado em NormalizeLanguages.</summary>
+    public string InTargetLang { get; set; } = "pt-BR";
 
     // ---------- 过滤规则开关 ----------
 
@@ -183,8 +191,8 @@ public sealed class AppConfig
          "Sequência de 4+ '?' indica texto corrompido pela codificação da DLL; traduzir não faz sentido, então é bloqueado. '???' espalhado em chat de verdade não é barrado."),
         ("SkipTrivialMessages", "R9 mensagens triviais",
          "gg, lol, ty, só abreviações (LFM ICC 25), só link de item ou só números aparecem no original sem gastar cota do serviço."),
-        ("RulePortuguesePresent", "R8 já em português",
-         "Mensagem de entrada já em pt-BR (acentos + palavras comuns do português) não é traduzida, evitando pt→pt à toa."),
+        ("RulePortuguesePresent", "R8 já no meu idioma (pt-BR)",
+         "Com meu idioma em pt-BR, mensagem de entrada já em português não é traduzida, evitando pt→pt à toa. Com outro idioma, esta detecção fica desligada."),
     };
 
     private static string ConfigPath =>
@@ -207,8 +215,7 @@ public sealed class AppConfig
                 if (cfg != null)
                 {
                     cfg.NormalizeProviders(json);
-                    if ((cfg.InTargetLang ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase))
-                        cfg.InTargetLang = "pt";
+                    cfg.NormalizeLanguages();
                     return cfg;
                 }
             }
@@ -219,6 +226,7 @@ public sealed class AppConfig
         }
         var fresh = new AppConfig();
         fresh.NormalizeProviders(null);
+        fresh.NormalizeLanguages();
         return fresh;
     }
 
@@ -247,6 +255,23 @@ public sealed class AppConfig
             }
             catch { }
         }
+    }
+
+    /// <summary>
+    /// Migração do seletor de idiomas: settings antigo (sem os campos)
+    /// nasce inglês → pt-BR; código desconhecido volta ao padrão; os dois
+    /// iguais são desempatados; prefixo automático [PT] acompanha meu
+    /// idioma (prefixo personalizado fica como está).
+    /// </summary>
+    public void NormalizeLanguages()
+    {
+        ServerLanguage = LanguageCatalog.ServerOrDefault(ServerLanguage).Code;
+        MyLanguage = LanguageCatalog.MineOrDefault(MyLanguage).Code;
+        if (ServerLanguage == MyLanguage)
+            ServerLanguage = MyLanguage == "en" ? "pt-BR" : "en";
+        InTargetLang = MyLanguage;
+        if (LanguageCatalog.IsAutoPrefix(DirectDisplayPrefix))
+            DirectDisplayPrefix = LanguageCatalog.MineOrDefault(MyLanguage).Prefix;
     }
 
     public void Save()

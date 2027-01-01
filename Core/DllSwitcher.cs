@@ -172,7 +172,8 @@ public sealed class DllSwitcher
     public static string WriteDirectConfig(string gameDir, int listenPort,
         string displayMode, string displayPrefix, string outgoingMode = "off",
         bool dllLog = false, string outFilter = "", string outOff = "",
-        string customColor = "")
+        string customColor = "", string serverLanguage = "en",
+        string myLanguage = "pt-BR")
     {
         if (displayMode != "replace" && displayMode != "both") displayMode = "replace";
         if (outgoingMode != "off" && outgoingMode != "replace" && outgoingMode != "both")
@@ -192,6 +193,8 @@ public sealed class DllSwitcher
             $"  \"displayMode\": \"{displayMode}\",\n" +
             $"  \"displayPrefix\": \"{EscapeJson(displayPrefix ?? "[译]")}\",\n" +
             $"  \"outgoingMode\": \"{outgoingMode}\",\n" +
+            $"  \"serverLanguage\": \"{EscapeJson(serverLanguage ?? "en")}\",\n" +
+            $"  \"myLanguage\": \"{EscapeJson(myLanguage ?? "pt-BR")}\",\n" +
             $"  \"outFilter\": \"{EscapeJson(outFilter ?? "")}\",\n" +
             $"  \"outOff\": \"{EscapeJson(outOff ?? "")}\",\n" +
             $"  \"log\": {(dllLog ? "true" : "false")},\n" +
@@ -274,7 +277,9 @@ public sealed class DllSwitcher
         bool dllLog = false,
         string outFilter = "",
         string outOff = "",
-        string customColor = "")
+        string customColor = "",
+        string serverLanguage = "en",
+        string myLanguage = "pt-BR")
     {
         var lines = new List<string>();
         try
@@ -326,7 +331,8 @@ public sealed class DllSwitcher
             File.WriteAllText(Path.Combine(gameDir, "dlls.txt"),
                 "WoWTranslateDirect.dll" + Environment.NewLine);
             var cfgPath = WriteDirectConfig(gameDir, listenPort, displayMode, displayPrefix,
-                outgoingMode, dllLog, outFilter, outOff);
+                outgoingMode, dllLog, outFilter, outOff, customColor,
+                serverLanguage, myLanguage);
             lines.Add($"✔ Direct DLL implantada (cliente {arch}, arquivos de {srcDir})");
             lines.Add($"✔ {Path.GetFileName(cfgPath)} gravado (endpoint 127.0.0.1:{listenPort}, displayMode={displayMode}, outgoing={outgoingMode})");
 
@@ -356,7 +362,8 @@ public sealed class DllSwitcher
     public static List<string> EnsureDeployed(string gameDir, string directAssetsDir,
         string displayMode, string displayPrefix, string outgoingMode,
         int listenPort = 8080, bool dllLog = false,
-        string outFilter = "", string outOff = "", string customColor = "")
+        string outFilter = "", string outOff = "", string customColor = "",
+        string serverLanguage = "en", string myLanguage = "pt-BR")
     {
         var status = Probe(gameDir, directAssetsDir);
         if (status.Current == TrackDirect)
@@ -370,7 +377,8 @@ public sealed class DllSwitcher
         }
         lines.Add("ℹ Direct DLL não detectada; implantando automaticamente…");
         lines.AddRange(DeployDirect(gameDir, directAssetsDir,
-            listenPort, displayMode, displayPrefix, outgoingMode, dllLog, outFilter, outOff, customColor));
+            listenPort, displayMode, displayPrefix, outgoingMode, dllLog, outFilter, outOff, customColor,
+            serverLanguage, myLanguage));
         return lines;
     }
 

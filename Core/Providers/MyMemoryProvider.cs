@@ -15,7 +15,8 @@ namespace WoWTranslateControl.Core.Providers;
 /// gratuito e sem chave nem cartão:
 ///   sem e-mail de contato → 5.000 caracteres/dia
 ///   com e-mail válido (parâmetro de=) → 50.000 caracteres/dia
-/// Direções do fork: entrada EN→PT-BR, saída PT→EN.
+/// Direções: entrada servidor→meu idioma, saída meu idioma→servidor
+/// (padrão EN→PT-BR / PT→EN; códigos em LanguageCatalog).
 /// Placeholders ⟦Pn⟧/⟦Gn⟧ viram tokens WTC_Pn_WTC (texto puro, a API não
 /// tem tag_handling) e voltam ao formato original na resposta.
 /// Cota esgotada/erro → Ok=false com motivo em pt-BR e o ProviderManager
@@ -55,8 +56,11 @@ public sealed class MyMemoryProvider : ITranslationProvider
             return new ProviderReply(false, "", ctx.OriginalText,
                 "MyMemory: e-mail de contato inválido em Gerenciar serviços (corrija ou deixe vazio)");
 
-        var outgoing = ctx.TargetLang == "en";
-        var langpair = outgoing ? "pt-BR|en" : "en|pt-BR";
+        var src = LanguageCatalog.Find(ctx.SourceLang) ??
+                  LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage);
+        var dst = LanguageCatalog.Find(ctx.TargetLang) ??
+                  LanguageCatalog.MineOrDefault(_cfg.MyLanguage);
+        var langpair = src.MyMemoryCode + "|" + dst.MyMemoryCode;
         try
         {
             var parts = new List<string>();
@@ -169,14 +173,17 @@ public sealed class MyMemoryProvider : ITranslationProvider
         TokenRx.Replace(text, m => $"⟦{m.Groups[1].Value.ToUpperInvariant()}⟧");
 
     /// <summary>Teste pela janela de serviços: traduz uma frase curta.</summary>
-    public static async Task<string> TestAsync(string email, int timeoutSec)
+    public static async Task<string> TestAsync(string email, int timeoutSec,
+        string? serverLanguage = null, string? myLanguage = null)
     {
         email = (email ?? "").Trim();
         if (email.Length > 0 && !IsValidEmail(email))
             return "E-mail de contato inválido. Corrija ou deixe vazio (5.000 caracteres/dia).";
         try
         {
-            var url = $"{ApiUrl}?q={Uri.EscapeDataString("Hello, how are you?")}&langpair=en%7Cpt-BR";
+            var pair = LanguageCatalog.ServerOrDefault(serverLanguage).MyMemoryCode + "|" +
+                       LanguageCatalog.MineOrDefault(myLanguage).MyMemoryCode;
+            var url = $"{ApiUrl}?q={Uri.EscapeDataString("Hello, how are you?")}&langpair={Uri.EscapeDataString(pair)}";
             if (email.Length > 0) url += $"&de={Uri.EscapeDataString(email)}";
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             using var resp = await ProxyServer.SharedHttp

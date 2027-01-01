@@ -97,7 +97,8 @@ public partial class ProviderWindow : Window
         try
         {
             TxtMyMemoryTest.Text = await MyMemoryProvider.TestAsync(
-                TxtContactEmail.Text, _cfg.ProviderTimeoutSec);
+                TxtContactEmail.Text, _cfg.ProviderTimeoutSec,
+                _cfg.ServerLanguage, _cfg.MyLanguage);
             TxtMyMemoryQuota.Text = MyMemoryProvider.QuotaLabel(TxtContactEmail.Text);
         }
         finally { BtnTestMyMemory.IsEnabled = true; }
@@ -110,7 +111,8 @@ public partial class ProviderWindow : Window
         try
         {
             TxtDeepLTest.Text = await DeepLProvider.TestKeyAsync(
-                TxtDeepLKey.Text, _cfg.ProviderTimeoutSec);
+                TxtDeepLKey.Text, _cfg.ProviderTimeoutSec,
+                _cfg.ServerLanguage, _cfg.MyLanguage);
             TxtDeepLPlan.Text = DeepLProvider.PlanLabel(TxtDeepLKey.Text);
         }
         finally { BtnTestDeepL.IsEnabled = true; }

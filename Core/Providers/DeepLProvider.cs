@@ -21,7 +21,8 @@ namespace WoWTranslateControl.Core.Providers;
 ///   chave terminando em ":fx"  → plano Free  → api-free.deepl.com
 ///   qualquer outra chave       → plano Pro   → api.deepl.com
 ///
-/// Direções do fork: entrada EN→PT-BR, saída PT→EN (EN-US).
+/// Direções: entrada servidor→meu idioma, saída meu idioma→servidor
+/// (padrão EN→PT-BR / PT→EN-US; códigos em LanguageCatalog).
 /// Os placeholders do pipeline (⟦Pn⟧ link protegido, ⟦Gn⟧ termo do
 /// glossário) viram tags XML &lt;wtcN/&gt; com tag_handling=xml, que o
 /// DeepL preserva, e voltam ao formato original na resposta — o Restore
@@ -117,11 +118,14 @@ public sealed class DeepLProvider : ITranslationProvider
 
     internal byte[] BuildRequest(TranslationContext ctx, bool xml = true)
     {
-        // Saída (jogador falando português): PT → EN-US.
-        // Entrada: EN → PT-BR. SourceLang/TargetLang do contexto mandam.
-        var outgoing = ctx.TargetLang == "en";
-        var source = outgoing ? "PT" : "EN";
-        var target = outgoing ? "EN-US" : "PT-BR";
+        // SourceLang/TargetLang do contexto mandam (seletor de idiomas);
+        // sem eles, padrão do fork: entrada EN→PT-BR, saída PT→EN-US.
+        var src = LanguageCatalog.Find(ctx.SourceLang) ??
+                  LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage);
+        var dst = LanguageCatalog.Find(ctx.TargetLang) ??
+                  LanguageCatalog.MineOrDefault(_cfg.MyLanguage);
+        var source = src.DeepLSource;
+        var target = dst.DeepLTarget;
 
         using var ms = new MemoryStream();
         using (var w = new Utf8JsonWriter(ms))
@@ -199,13 +203,17 @@ public sealed class DeepLProvider : ITranslationProvider
     /// Teste da chave pela janela de serviços: traduz uma frase curta e
     /// devolve texto pronto pra mostrar (plano detectado + resultado).
     /// </summary>
-    public static async Task<string> TestKeyAsync(string apiKey, int timeoutSec)
+    public static async Task<string> TestKeyAsync(string apiKey, int timeoutSec,
+        string? serverLanguage = null, string? myLanguage = null)
     {
         var key = CleanKey(apiKey);
         if (key.Length == 0) return "Cole a chave de API do DeepL primeiro.";
         try
         {
-            var json = "{\"text\":[\"Hello, how are you?\"],\"source_lang\":\"EN\",\"target_lang\":\"PT-BR\"}";
+            var src = LanguageCatalog.ServerOrDefault(serverLanguage);
+            var dst = LanguageCatalog.MineOrDefault(myLanguage);
+            var json = "{\"text\":[\"Hello, how are you?\"],\"source_lang\":\"" +
+                       src.DeepLSource + "\",\"target_lang\":\"" + dst.DeepLTarget + "\"}";
             using var content = new StringContent(json, Encoding.UTF8, "application/json");
             using var req = new HttpRequestMessage(HttpMethod.Post, EndpointFor(key))
             {

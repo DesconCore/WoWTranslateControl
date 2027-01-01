@@ -86,6 +86,10 @@ local WTC_CFG = WTC or {}
 local displayMode = tostring(WTC_CFG.displayMode or "replace")
 local dispPrefix = tostring(WTC_CFG.prefix or "[PT]")
 local outgoingMode = tostring(WTC_CFG.outgoing or "off")
+local serverLanguage = tostring(WTC_CFG.serverLanguage or "en")
+local myLanguage = tostring(WTC_CFG.myLanguage or "pt-BR")
+local isPtMine = (myLanguage == "pt-BR" or myLanguage == "pt")
+local isEnServer = (serverLanguage == "en")
 local outTimeout = tonumber(WTC_CFG.outTimeout or 25)
 -- v48：综合(自定义编号)频道译文颜色——控制台可配置（customR/G/B 0-1，
 -- <0 = 未配置，按编号调色板取色）
@@ -599,7 +603,7 @@ end
 -- 消息是否应送翻（频道已知 + 非空 + 非自己发言 + 非中文 + 非已译标识）
 -- 中文判定（编码无关）：任一字节 >= 0x81 即含 CJK（GBK 双字节首位/UTF-8 首字节均为高位）
 -- ——事件参数是纯正文（无头污染），该判定不再误伤"中文 ID 玩家的英文消息"
-local TRANSLATE_MARK = "[PT]"
+local TRANSLATE_MARK = dispPrefix
 -- 外发英文标识：对方软件客户端收到 [TR] 行不应再翻（防双软件二次翻译）
 local OUTGOING_MARK = "[TR]"
 local function ShouldTranslate(event, msg, sender)
@@ -610,7 +614,7 @@ local function ShouldTranslate(event, msg, sender)
   if me and me ~= "" and sender == me then return nil end
   if string.find(msg, TRANSLATE_MARK, 1, true) then return nil end   -- 已译标识防回环
   if string.find(msg, OUTGOING_MARK, 1, true) then return nil end    -- 外发译文标识：已是英文译文
-  if LooksPortuguese(msg, 2) then return nil end   -- já em português: não re-traduzir   -- 中文消息不送翻（双方都装软件时的重复根源）
+  if isPtMine and LooksPortuguese(msg, 2) then return nil end   -- já no meu idioma (pt-BR)   -- 中文消息不送翻（双方都装软件时的重复根源）
   return ch
 end
 
@@ -752,7 +756,9 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
       local o = outPending[id]
       if o then
         outPending[id] = nil
-        local trOk = (er == "" and tr ~= "" and not HasCJKUtf8(tr) and not LooksPortuguese(tr, 2))
+        local trOk = (er == "" and tr ~= "" and
+          not (isEnServer and HasCJKUtf8(tr)) and
+          not (isPtMine and not isEnServer and LooksPortuguese(tr, 2)))
         if trOk then
           local fixedTr, relinked = EnsureOutgoingLinks(o.msg, tr)
           tr = fixedTr
@@ -963,7 +969,7 @@ SendChatMessage = function(msg, chatType, language, channel)
   -- Saida assume portugues: palavra desconhecida ("sobe", "complicado")
   -- vai pro modelo. So passa direto ingles claro (LFM/roll/need tank...,
   -- link de item sozinho) sem nenhuma palavra portuguesa na frase.
-  if not LooksPortuguese(msg, 1) and LooksEnglish(msg) then
+  if isEnServer and not LooksPortuguese(msg, 1) and LooksEnglish(msg) then
     OutSkip("english", chatType, msg)
     return SendPassthrough(msg, chatType, language, channel)
   end

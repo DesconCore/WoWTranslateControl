@@ -246,6 +246,8 @@ static int TryRegister(lua_State* L)
 static std::string g_displayMode   = "replace";
 static std::string g_displayPrefix = "[PT]";
 static std::string g_outgoingMode  = "off";
+static std::string g_serverLanguage = "en";       // seletor de idiomas
+static std::string g_myLanguage     = "pt-BR";
 static int         g_outTimeout    = 25;
 static std::string g_outFilter;
 static std::string g_outOff;
@@ -263,6 +265,10 @@ static void ApplyDisplayKeys(const json& disp)
         g_outgoingMode = disp["outgoingMode"].get<std::string>();
     if (g_outgoingMode != "off" && g_outgoingMode != "replace" && g_outgoingMode != "both")
         g_outgoingMode = "off";
+    if (disp.contains("serverLanguage") && disp["serverLanguage"].is_string())
+        g_serverLanguage = disp["serverLanguage"].get<std::string>();
+    if (disp.contains("myLanguage") && disp["myLanguage"].is_string())
+        g_myLanguage = disp["myLanguage"].get<std::string>();
     if (disp.contains("outTimeout") && disp["outTimeout"].is_number())
         g_outTimeout = (std::max)(5, (std::min)(60, disp["outTimeout"].get<int>()));
     if (disp.contains("outFilter") && disp["outFilter"].is_string())
@@ -289,7 +295,9 @@ static void RebuildDriverChunk()
         "',outoff='" + wt::LuaEscape(g_outOff) +
         "',customR=" + std::to_string(g_customColorR) +
         ",customG=" + std::to_string(g_customColorG) +
-        ",customB=" + std::to_string(g_customColorB) + "}\n" +
+        ",customB=" + std::to_string(g_customColorB) +
+        ",serverLanguage='" + wt::LuaEscape(g_serverLanguage) +
+        "',myLanguage='" + wt::LuaEscape(g_myLanguage) + "'}\n" +
         wt::DriverLuaCode();
 
     // dump 配置行前缀（到第一个 } 为止），便于定位 Lua 语法错误

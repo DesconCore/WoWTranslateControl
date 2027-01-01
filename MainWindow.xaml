@@ -317,7 +317,26 @@
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
                                        Text="Os ajustes abaixo mudam a exibição e o envio; valem após /reload no jogo ou reiniciar o cliente." />
-                            <TextBlock Text="Exibição da tradução (Track B):" Margin="0,8,0,4" />
+                            <TextBlock Text="Idiomas:" Margin="0,8,0,4" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                    <TextBlock Style="{StaticResource Dim}" Text="Idioma do servidor" Margin="0,0,0,2" />
+                                    <ComboBox x:Name="CmbServerLanguage"
+                                              SelectionChanged="CmbLanguage_SelectionChanged" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                    <TextBlock Style="{StaticResource Dim}" Text="Meu idioma" Margin="0,0,0,2" />
+                                    <ComboBox x:Name="CmbMyLanguage"
+                                              SelectionChanged="CmbLanguage_SelectionChanged" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Dim}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="O chat dos outros chega no seu idioma e o que você fala sai no idioma do servidor. Vale com /reload no jogo." />
+                            <TextBlock Text="Exibição da tradução (Track B):" Margin="0,12,0,4" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -334,13 +353,13 @@
                                          VerticalContentAlignment="Center"
                                          LostFocus="TxtDirectPrefix_LostFocus" />
                             </Grid>
-                            <TextBlock Text="Tradução de envio (pt-BR → inglês):" Margin="0,12,0,4" />
+                            <TextBlock x:Name="TxtOutgoingLabel" Text="Tradução de envio (meu idioma → servidor):" Margin="0,12,0,4" TextWrapping="Wrap" />
                             <Grid>
                                 <ComboBox x:Name="CmbDirectOutgoing"
                                           SelectionChanged="CmbDirectOutgoing_SelectionChanged">
                                     <ComboBoxItem Content="Desligado" Tag="off" />
-                                    <ComboBoxItem Content="Enviar só em inglês (se falhar, envia o original)" Tag="replace" />
-                                    <ComboBoxItem Content="Enviar original + inglês" Tag="both" />
+                                    <ComboBoxItem Content="Enviar só traduzido (se falhar, envia o original)" Tag="replace" />
+                                    <ComboBoxItem Content="Enviar original + traduzido" Tag="both" />
                                 </ComboBox>
                             </Grid>
                             <!-- v41 发送消息过滤器：外发频道开关（勾选 = 该频道发言参与翻译） -->

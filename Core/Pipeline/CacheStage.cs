@@ -120,13 +120,15 @@ public sealed class CacheStage : IMessageStage, IDisposable
 
     internal string BuildKey(TranslationContext ctx)
     {
-        // kv6: sem IA — entradas antigas (modelo local/OpenAI) ficam
-        // órfãs e são ignoradas. Chave pelo texto ORIGINAL, não pelo
-        // texto com placeholders (link de item diferente não colide).
+        // kv7: seletor de idiomas — chave leva origem E destino, então
+        // trocar o par não reaproveita tradução de outro idioma.
+        // Chave pelo texto ORIGINAL, não pelo texto com placeholders
+        // (link de item diferente não colide).
         var raw = string.Join('\x1f',
-            "kv6",
+            "kv7",
             ctx.OriginalText,
-            ctx.TargetLang ?? ctx.Config.InTargetLang,
+            ctx.SourceLang ?? ctx.Config.ServerLanguage,
+            ctx.TargetLang ?? ctx.Config.MyLanguage,
             _glossary.Version.ToString());
         return Sha8(raw);
     }

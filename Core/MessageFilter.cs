@@ -307,7 +307,10 @@ public static class MessageFilter
         // brasileiro no canal, aviso de addon em português — traduzir para
         // pt-BR seria só gastar o modelo. Inglês/espanhol não batem nos
         // marcadores (ver LooksPortuguese) e seguem para tradução.
-        if (cfg.RulePortuguesePresent)
+        // Detecção "já em português" só quando meu idioma é pt-BR;
+        // com outro idioma ela barraria a tradução errada.
+        if (cfg.RulePortuguesePresent &&
+            LanguageCatalog.MineOrDefault(cfg.MyLanguage).Code == "pt-BR")
         {
             var plain = StripWoWMarkup(content);
             if (LooksPortuguese(plain, cfg.PortuguesePresentMinWords, out var detail))

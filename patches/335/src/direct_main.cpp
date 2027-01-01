@@ -589,6 +589,8 @@ static volatile LONG g_gettopCalls = 0;            // 钩子活动计数（心�
 static std::string g_displayMode   = "replace";   // "replace" | "both"
 static std::string g_displayPrefix = "[PT]";      // UTF-8（客户端为 UTF-8 通道）
 static std::string g_outgoingMode  = "off";       // "off" | "replace" | "both"
+static std::string g_serverLanguage = "en";       // seletor de idiomas
+static std::string g_myLanguage     = "pt-BR";
 static int         g_outTimeout    = 25;        // 外发译文等待秒数
 static std::string g_outFilter;                   // v41 免翻译前缀规则（多行，每行一条）
 static std::string g_outOff;                      // v41 外发禁用频道（逗号分隔，空=全开）
@@ -619,6 +621,10 @@ static void ApplyDisplayKeys(const json& disp)
         g_outgoingMode = disp["outgoingMode"].get<std::string>();
     if (g_outgoingMode != "off" && g_outgoingMode != "replace" && g_outgoingMode != "both")
         g_outgoingMode = "off";
+    if (disp.contains("serverLanguage") && disp["serverLanguage"].is_string())
+        g_serverLanguage = disp["serverLanguage"].get<std::string>();
+    if (disp.contains("myLanguage") && disp["myLanguage"].is_string())
+        g_myLanguage = disp["myLanguage"].get<std::string>();
     if (disp.contains("outTimeout") && disp["outTimeout"].is_number())
         g_outTimeout = (std::max)(5, (std::min)(60, disp["outTimeout"].get<int>()));
     if (disp.contains("outFilter") && disp["outFilter"].is_string())
@@ -648,7 +654,9 @@ static void RebuildDriverChunk()
                     part7 + std::to_string(g_customColorR) +
                     ",customG=" + std::to_string(g_customColorG) +
                     ",customB=" + std::to_string(g_customColorB) +
-                    "}\n" +
+                    ",serverLanguage='" + wt::LuaEscape(g_serverLanguage) +
+                    "',myLanguage='" + wt::LuaEscape(g_myLanguage) +
+                    "'}\n" +
                     wt::DriverLuaCode();
 }
 

@@ -336,11 +336,17 @@ public sealed class ProxyServer : IDisposable
         // para DLLs não atualizados (o conteúdo já é tratado como pt→en).
         if (channel == "PT2EN" || channel == "PT2EN_RW" || channel == "ZH2EN")
         {
-            // 外发翻译：玩家自己发的葡语 → 英文。跳过 R 规则（葡语会被 R8 误杀）、
-            // 切换翻译方向、缓存 key 按 en 目标语分离。
+            // Saída: eu falo no meu idioma → idioma do servidor.
+            // (tag PT2EN é histórica da DLL; vale para qualquer par)
             ctx.Outgoing = true;
-            ctx.SourceLang = "pt";
-            ctx.TargetLang = "en";
+            ctx.SourceLang = LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Code;
+            ctx.TargetLang = LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage).Code;
+        }
+        else
+        {
+            // Entrada: idioma do servidor → meu idioma.
+            ctx.SourceLang = LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage).Code;
+            ctx.TargetLang = LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Code;
         }
 
         // 落盘留证：DLL 实际发来的请求文本 + 原始报文前 120 字节 hex（诊断编码损坏用）
@@ -350,6 +356,7 @@ public sealed class ProxyServer : IDisposable
         // direta, sem modelo/cache/qualidade. O modelo devolve a palavra
         // igual e a qualidade rejeita, saindo o original sem traduzir.
         if (ctx.Outgoing &&
+            LanguageCatalog.IsPtEnPair(_cfg.ServerLanguage, _cfg.MyLanguage) &&
             ShortPhraseTranslator.TryTranslate(cleanText, out var direct))
         {
             Emit(TrafficKind.CacheHit, "D1", "palavra curta (direto)",
@@ -423,8 +430,12 @@ public sealed class ProxyServer : IDisposable
             // no cache — envia o original, como numa falha do provedor.
             // Inglês normal com apóstrofos (don't/can't) é aceito.
             var qReason = "";
+            // Qualidade pt→en só no par padrão; outro par aceita a
+            // tradução do serviço (só vazio reprova).
+            var checkEnglish = ctx.Outgoing &&
+                LanguageCatalog.IsPtEnPair(_cfg.ServerLanguage, _cfg.MyLanguage);
             if (finalText.Length == 0 ||
-                (ctx.Outgoing &&
+                (checkEnglish &&
                 !MessageFilter.IsAcceptableOutgoingEnglish(finalText, out qReason)))
             {
                 // Antes o motivo (qReason) e o texto reprovado não iam pro
@@ -437,7 +448,7 @@ public sealed class ProxyServer : IDisposable
                     var (restored2, _) = GlossaryApplier.Restore(retry.Translated, ctx.GlossaryMap);
                     var retryText = restored2.Trim();
                     if (retryText.Length > 0 &&
-                        (!ctx.Outgoing ||
+                        (!checkEnglish ||
                          MessageFilter.IsAcceptableOutgoingEnglish(retryText, out qReason)))
                     {
                         finalText = retryText;
