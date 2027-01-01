@@ -1,11 +1,8 @@
 <Project>
-  <!-- Ship the LibreTranslate installer next to the exe: the Actions
-       package zips the publish folder, so the .bat must be copied to
-       publish (and to the normal build output) like the other assets. -->
-  <ItemGroup>
-    <Content Include="$(MSBuildThisFileDirectory)install-libretranslate.bat"
-             Link="install-libretranslate.bat"
-             CopyToOutputDirectory="PreserveNewest"
-             CopyToPublishDirectory="Always" />
-  </ItemGroup>
+  <!-- Intentionally empty. The LibreTranslate installer .bat is packaged by
+       an explicit item in WoWTranslateControl.csproj (None +
+       CopyToPublishDirectory). It used to live here as a Content item, but
+       Directory.Build.props applies to every project under the repo root
+       (including tests/ and tools/), and the main csproj is the one place
+       that decides what ships in the publish zip. -->
 </Project>
