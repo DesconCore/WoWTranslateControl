@@ -34,6 +34,15 @@ public class AppConfigDefaultsTests
     }
 
     [Fact]
+    public void ServidorAntigoVoltaParaInglesEUA()
+    {
+        var cfg = new AppConfig { ServerLanguage = "tr-TR", MyLanguage = "tr-TR" };
+        cfg.NormalizeLanguages();
+        Assert.Equal("en-US", cfg.ServerLanguage);
+        Assert.Equal("tr-TR", cfg.MyLanguage);
+    }
+
+    [Fact]
     public void CodigosDeepLEMyMemory()
     {
         var es = LanguageCatalog.Find("es")!;
@@ -52,5 +61,9 @@ public class AppConfigDefaultsTests
         Assert.Equal("TR", LanguageCatalog.Find("tr")!.DeepLTarget);
         Assert.Equal("tr-TR", LanguageCatalog.Find("tr-TR")!.MyMemoryCode);
         Assert.Equal(13, LanguageCatalog.All.Count);
+        // Servidor: somente inglês (EUA); meu idioma mantém todas.
+        Assert.Single(LanguageCatalog.ServerOptions);
+        Assert.Equal("en-US", LanguageCatalog.ServerOptions[0].Code);
+        Assert.Equal("en-US", LanguageCatalog.ServerOrDefault("tr-TR").Code);
     }
 }

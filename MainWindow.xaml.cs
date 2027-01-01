@@ -1310,14 +1310,15 @@ public partial class MainWindow : Window
 
     private void LoadLanguageCombos()
     {
-        foreach (var (combo, current) in new[]
+        // Servidor: somente English (US). Meu idioma: todas as opções.
+        foreach (var (combo, current, options) in new[]
                  {
-                     (CmbServerLanguage, _cfg.ServerLanguage),
-                     (CmbMyLanguage, _cfg.MyLanguage),
+                     (CmbServerLanguage, _cfg.ServerLanguage, LanguageCatalog.ServerOptions),
+                     (CmbMyLanguage, _cfg.MyLanguage, LanguageCatalog.All),
                  })
         {
             combo.Items.Clear();
-            foreach (var lang in LanguageCatalog.All)
+            foreach (var lang in options)
             {
                 var item = new System.Windows.Controls.ComboBoxItem
                     { Content = lang.DisplayName, Tag = lang.Code };

@@ -270,10 +270,12 @@ public sealed class AppConfig
     public void NormalizeLanguages()
     {
         UiLanguage = Core.UiLocalizer.Normalize(UiLanguage);
-        ServerLanguage = LanguageCatalog.ServerOrDefault(ServerLanguage).Code;
+        // Servidor sempre inglês (EUA); config antiga com outro idioma
+        // do servidor é migrada pra en-US. Meu idioma mantém as opções.
+        ServerLanguage = LanguageCatalog.DefaultServer;
         MyLanguage = LanguageCatalog.MineOrDefault(MyLanguage).Code;
         if (ServerLanguage == MyLanguage)
-            ServerLanguage = MyLanguage.StartsWith("en-") ? "pt-BR" : "en-US";
+            MyLanguage = LanguageCatalog.DefaultMine;
         InTargetLang = MyLanguage;
         if (LanguageCatalog.IsAutoPrefix(DirectDisplayPrefix))
             DirectDisplayPrefix = LanguageCatalog.MineOrDefault(MyLanguage).Prefix;

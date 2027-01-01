@@ -21,6 +21,13 @@ public static class LanguageCatalog
     public const string DefaultServer = "en-US";
     public const string DefaultMine = "pt-BR";
 
+    /// <summary>Idioma do servidor: somente inglês (EUA), pedido do Alan.
+    /// O seletor "Meu idioma" continua com todas as opções de All.</summary>
+    public static readonly IReadOnlyList<LanguageOption> ServerOptions = new[]
+    {
+        new LanguageOption("en-US", "Inglês (EUA)",        "EN", "EN-US",   "en-US", "[EN]"),
+    };
+
     public static readonly IReadOnlyList<LanguageOption> All = new[]
     {
         new LanguageOption("en-US", "Inglês (EUA)",        "EN", "EN-US",   "en-US", "[EN]"),
@@ -64,8 +71,10 @@ public static class LanguageCatalog
         };
     }
 
+    /// <summary>Servidor é sempre inglês (EUA): qualquer código salvo
+    /// de versões anteriores (turco, alemão etc.) volta pra en-US.</summary>
     public static LanguageOption ServerOrDefault(string? code) =>
-        Find(code) ?? Find(DefaultServer)!;
+        Find(DefaultServer)!;
 
     public static LanguageOption MineOrDefault(string? code) =>
         Find(code) ?? Find(DefaultMine)!;
