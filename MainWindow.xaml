@@ -150,6 +150,38 @@
             <ScrollViewer Grid.Column="0" x:Name="LeftScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,10,0">
                 <StackPanel>
 
+                    <!-- Idiomas: par atual em destaque (padrão Inglês → Português) -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Idiomas" Style="{StaticResource CardTitle}" />
+                            <TextBlock x:Name="TxtLanguagePair" FontSize="17" FontWeight="Bold"
+                                       TextWrapping="Wrap" Margin="0,2,0,2"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       Text="Inglês (EUA) → Português (Brasil)" />
+                            <TextBlock x:Name="TxtLanguagePairDetail" TextWrapping="Wrap" Margin="0,0,0,8"
+                                       Style="{StaticResource Dim}"
+                                       Text="O chat dos outros chega em Português (Brasil); o que você fala em Português (Brasil) sai em Inglês (EUA)." />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                    <TextBlock Style="{StaticResource Dim}" Text="Idioma do servidor" Margin="0,0,0,2" />
+                                    <ComboBox x:Name="CmbServerLanguage"
+                                              SelectionChanged="CmbLanguage_SelectionChanged" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                    <TextBlock Style="{StaticResource Dim}" Text="Meu idioma" Margin="0,0,0,2" />
+                                    <ComboBox x:Name="CmbMyLanguage"
+                                              SelectionChanged="CmbLanguage_SelectionChanged" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Dim}" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       Text="Trocar o par vale com /reload no jogo." />
+                        </StackPanel>
+                    </Border>
+
                     <!-- Está funcionando? resumo rápido -->
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
@@ -317,25 +349,8 @@
                             <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,6"
                                        TextWrapping="Wrap"
                                        Text="Os ajustes abaixo mudam a exibição e o envio; valem após /reload no jogo ou reiniciar o cliente." />
-                            <TextBlock Text="Idiomas:" Margin="0,8,0,4" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,4,0">
-                                    <TextBlock Style="{StaticResource Dim}" Text="Idioma do servidor" Margin="0,0,0,2" />
-                                    <ComboBox x:Name="CmbServerLanguage"
-                                              SelectionChanged="CmbLanguage_SelectionChanged" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="4,0,0,0">
-                                    <TextBlock Style="{StaticResource Dim}" Text="Meu idioma" Margin="0,0,0,2" />
-                                    <ComboBox x:Name="CmbMyLanguage"
-                                              SelectionChanged="CmbLanguage_SelectionChanged" />
-                                </StackPanel>
-                            </Grid>
                             <TextBlock Style="{StaticResource Dim}" Margin="0,4,0,0" TextWrapping="Wrap"
-                                       Text="O chat dos outros chega no seu idioma e o que você fala sai no idioma do servidor. Vale com /reload no jogo." />
+                                       Text="O par de idiomas fica no cartão Idiomas, no topo do painel." />
                             <TextBlock Text="Exibição da tradução (Track B):" Margin="0,12,0,4" />
                             <Grid>
                                 <Grid.ColumnDefinitions>

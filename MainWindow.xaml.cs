@@ -1119,6 +1119,9 @@ public partial class MainWindow : Window
         var server = LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage).DisplayName;
         var mine = LanguageCatalog.MineOrDefault(_cfg.MyLanguage).DisplayName;
         TxtOutgoingLabel.Text = $"Tradução de envio ({mine} → {server}):";
+        TxtLanguagePair.Text = $"{server} → {mine}";
+        TxtLanguagePairDetail.Text =
+            $"O chat dos outros chega em {mine}; o que você fala em {mine} sai em {server}.";
     }
 
     private void CmbLanguage_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
