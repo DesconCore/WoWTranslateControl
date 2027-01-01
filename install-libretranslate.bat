@@ -12,21 +12,55 @@ echo Este arquivo instala o LibreTranslate se faltar e abre o
 echo servidor em http://localhost:5000 para o WoWTranslateControl.
 echo Deixe esta janela aberta enquanto joga. Ctrl+C para parar.
 echo.
+echo Usa Python 3.12 (compativel ate 3.13). Python 3.14/3.15
+echo ainda quebra pacotes do LibreTranslate, como o numpy.
+echo.
 
-rem ---------- Find Python: py launcher first, then python ----------
+rem ---------- Find a compatible Python: 3.12 first, then <=3.13 ----------
+set "TRIED_PYINSTALL="
 set "TRIED_PYMSI="
 :find_python
 set "PYEXE="
-for /f "usebackq delims=" %%I in (`py -3 -c "import sys;print(sys.executable)" 2^>nul`) do set "PYEXE=%%I"
-if defined PYEXE goto :have_python
-for /f "usebackq delims=" %%I in (`python -c "import sys;print(sys.executable)" 2^>nul`) do set "PYEXE=%%I"
-if defined PYEXE goto :have_python
-for /f "usebackq delims=" %%I in (`python3 -c "import sys;print(sys.executable)" 2^>nul`) do set "PYEXE=%%I"
+for %%V in (3.12 3.13 3.11 3.10 3.9 3.8) do (
+    if not defined PYEXE (
+        for /f "usebackq delims=" %%I in (`py -%%V -c "import sys;print(sys.executable)" 2^>nul`) do set "PYEXE=%%I"
+    )
+)
 if defined PYEXE goto :have_python
 
+rem No compatible Python yet: ask the Python Manager for 3.12
+rem specifically, before touching plain "python" (which would
+rem fetch the newest runtime, 3.15, and break numpy).
+if defined TRIED_PYINSTALL goto :plain_python
+where py >nul 2>&1
+if not errorlevel 1 goto :py_install_312
+where pymanager >nul 2>&1
+if not errorlevel 1 goto :py_install_312
+goto :plain_python
+
+:py_install_312
+set "TRIED_PYINSTALL=1"
+echo Python 3.12 nao encontrado. Pedindo ao Python Manager...
+echo py install 3.12
+py install 3.12
+if errorlevel 1 pymanager install 3.12
+goto :find_python
+
+:plain_python
+rem Plain python/python3 only if its version is compatible (3.8-3.13).
+rem Skipped after installing the Manager, so its "python" alias
+rem never downloads the newest runtime by accident.
+if defined TRIED_PYMSI goto :try_pymsi
+for /f "usebackq delims=" %%I in (`python -c "import sys; print(sys.executable) if (3,8) ^<= sys.version_info[:2] ^<= (3,13) else sys.exit(1)" 2^>nul`) do set "PYEXE=%%I"
+if defined PYEXE goto :have_python
+for /f "usebackq delims=" %%I in (`python3 -c "import sys; print(sys.executable) if (3,8) ^<= sys.version_info[:2] ^<= (3,13) else sys.exit(1)" 2^>nul`) do set "PYEXE=%%I"
+if defined PYEXE goto :have_python
+goto :try_pymsi
+
+:try_pymsi
 if defined TRIED_PYMSI goto :python_still_missing
 set "TRIED_PYMSI=1"
-echo Python nao encontrado. Baixando o Python Manager oficial...
+echo Python Manager nao respondeu. Baixando o oficial...
 echo https://www.python.org/ftp/python/pymanager/python-manager-26.5.msi
 echo.
 set "PYMSI=%TEMP%\python-manager-26.5.msi"
@@ -35,10 +69,11 @@ if errorlevel 1 goto :python_download_failed
 if not exist "%PYMSI%" goto :python_download_failed
 echo Instalando o Python Manager (pode pedir permissao de administrador)...
 start /wait msiexec /i "%PYMSI%"
-rem PATH of this window is stale after install: add known locations,
-rem then running python makes the manager fetch the latest runtime.
+rem PATH of this window is stale after install: add known locations.
+rem Do NOT run plain "python" here: that would fetch the newest
+rem runtime (3.15), which breaks numpy. Ask for 3.12 instead.
 set "PATH=%ProgramFiles%\Python;%LocalAppData%\Python\bin;%PATH%"
-python -c "import sys" >nul 2>&1
+set "TRIED_PYINSTALL="
 goto :find_python
 
 :python_download_failed
@@ -54,20 +89,20 @@ exit /b 1
 
 :python_still_missing
 echo.
-echo [ERRO] Python ainda nao encontrado depois do Python Manager.
-echo Feche esta janela, abra o arquivo de novo; se continuar,
-echo instale em https://www.python.org/downloads/ marcando
-echo "Add python.exe to PATH".
+echo [ERRO] Nao consegui um Python compativel (3.12, ate 3.13).
+echo Python 3.14/3.15 quebra pacotes do LibreTranslate (numpy).
+echo Instale o Python Manager e rode:  py install 3.12
+echo Depois rode este arquivo de novo.
 echo.
 pause
 exit /b 1
 
 :have_python
 echo Python: %PYEXE%
-"%PYEXE%" -c "import sys; raise SystemExit(0 if sys.version_info >= (3,8) else 1)"
+"%PYEXE%" -c "import sys; raise SystemExit(0 if (3,8) <= sys.version_info[:2] <= (3,13) else 1)"
 if errorlevel 1 (
-    echo [ERRO] O LibreTranslate precisa de Python 3.8 ou mais novo.
-    echo Atualize em https://www.python.org/downloads/ e tente de novo.
+    echo [ERRO] Precisa de Python 3.12 ^(compativel de 3.8 ate 3.13^).
+    echo Rode:  py install 3.12   e tente de novo.
     pause
     exit /b 1
 )
