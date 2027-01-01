@@ -406,6 +406,14 @@ local PT_ULTRA = { ["você"]=true, ["voce"]=true, ["obrigado"]=true, ["obrigada"
 local function LooksPortuguese(t, minWords)
   if not t or t == "" then return false end
   local lower = string.lower(t)
+  -- Veto turco: g/s com breve/cedilha e i sem ponto (UTF-8 C4/C5) nao
+  -- existem em pt-BR; sem veto o "c cedilha" turco caia como acento
+  -- forte portugues e a mensagem sumia sem traduzir.
+  if string.find(lower, "\196\159", 1, true) or string.find(lower, "\196\158", 1, true)
+      or string.find(lower, "\197\159", 1, true) or string.find(lower, "\197\158", 1, true)
+      or string.find(lower, "\196\177", 1, true) or string.find(lower, "\196\176", 1, true) then
+    return false
+  end
   local seen, count, strong = {}, 0, false
   local ambig, ultra = 0, false
   for w in string.gmatch(lower, "[%a\128-\255']+") do

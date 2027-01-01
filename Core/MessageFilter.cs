@@ -93,6 +93,43 @@ public static class MessageFilter
     /// Inglês normal ("LFM ICC 25 need tank, pst", "don't", "can't") não tem
     /// nenhuma dessas palavras/acentos e nunca é barrado aqui.
     /// </summary>
+    // ---- Turco de entrada: caracteres exclusivos (ğ/ş/İ/ı) ou palavras
+    // turcas comuns. Sem isso, turco num servidor ingles entrava com
+    // origem forcada EN (servico devolve igual) e ainda podia cair no
+    // detector de portugues pelo "ç" (acento forte pt, comum em turco).
+    private static readonly HashSet<string> TurkishWords = new(StringComparer.Ordinal)
+    {
+        "bir","çok","cok","için","icin","değil","degil","merhaba","selam",
+        "teşekkür","tesekkur","ederim","nasılsın","nasilsin","iyiyim","evet",
+        "hayır","hayir","tamam","lütfen","lutfen","arkadaş","arkadas",
+        "arkadaşlar","arkadaslar","gel","gelin","gidiyoruz","bekle","bekleyin",
+        "yardım","yardim","istiyorum","istiyor","lazım","lazim","var","yok",
+        "şimdi","simdi","sonra","önce","once","bugün","bugun","yarın","yarin",
+        "nerede","neden","nasıl","nasil","hangi","kaç","kac","kim","sen","ben",
+        "biz","siz","onlar","ama","çünkü","cunku","veya","hem","daha","en",
+        "güzel","guzel","iyi","kötü","kotu","hızlı","hizli","yavaş","yavas",
+        "öldüm","oldum","ölüyorum","canım","canim","başlıyoruz","basliyoruz",
+        "hazır","hazir","hazırız","haziriz","katıl","katil","davet","grup",
+        "zindan","görev","gorev","altın","altin","para","satıyorum","satiyorum",
+        "alıyorum","aliyorum","fiyat","ucuz","pahalı","pahali","görüşürüz",
+        "gorusuruz","günaydın","gunaydin","akşamlar","aksamlar","kolay","gelsin",
+    };
+
+    public static bool LooksTurkish(string plain)
+    {
+        if (string.IsNullOrWhiteSpace(plain)) return false;
+        var lower = plain.ToLowerInvariant();
+        // ğ/ş/İ/ı nao existem em pt/en/es: um basta.
+        if (lower.IndexOfAny(new[] { 'ğ', 'ş', 'ı', 'İ' }) >= 0) return true;
+        var hits = 0;
+        foreach (Match m in ReWord.Matches(lower))
+        {
+            var w = m.Value.Trim('\'');
+            if (TurkishWords.Contains(w) && ++hits >= 2) return true;
+        }
+        return false;
+    }
+
     public static bool LooksPortuguese(string plain, int minWords, out string detail)
     {
         var words = new HashSet<string>(StringComparer.Ordinal);
@@ -115,6 +152,7 @@ public static class MessageFilter
             if (StrongPtAccents.IndexOf(ch) >= 0) strongAccents++;
             else if (CommonAccents.IndexOf(ch) >= 0) commonAccents++;
         }
+        if (LooksTurkish(plain ?? string.Empty)) { detail = "turco (veto)"; return false; }
         detail = $"palavras PT={words.Count}, acentos fortes(ãõç)={strongAccents}, " +
                  $"acentos comuns={commonAccents}, ambiguas EN/ES={ambig}";
         if (ambig > 0 && !ultra && strongAccents == 0) return false;

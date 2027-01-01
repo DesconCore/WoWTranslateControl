@@ -349,6 +349,21 @@ public sealed class ProxyServer : IDisposable
             ctx.TargetLang = LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Code;
         }
 
+        // Entrada em turco: gente falando turco num servidor de outro
+        // idioma entrava com a origem forcada do seletor (ex. EN) e o
+        // servico devolvia o texto igual, sem traduzir para o meu idioma
+        // (ingles/portugues). Detectou turco e o destino nao e turco:
+        // origem vira tr-TR, destino continua o meu idioma.
+        if (!ctx.Outgoing && ctx.SourceLang != "tr-TR" &&
+            ctx.TargetLang != "tr-TR" &&
+            MessageFilter.LooksTurkish(MessageFilter.StripWoWMarkup(cleanText)))
+        {
+            OnLog?.Invoke(
+                $"Mensagem de entrada em turco; traduzindo tr-TR -> {ctx.TargetLang} " +
+                $"(servidor configurado={_cfg.ServerLanguage})");
+            ctx.SourceLang = "tr-TR";
+        }
+
         // Saída em português nunca pode sair em português: se o par do
         // seletor estiver invertido (servidor=pt-BR, meu=en) ou trocado,
         // a direção configurada vira pt→pt/en→pt e o personagem fala
