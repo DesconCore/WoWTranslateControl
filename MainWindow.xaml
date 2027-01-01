@@ -179,6 +179,19 @@
                             </Grid>
                             <TextBlock Style="{StaticResource Dim}" Margin="0,6,0,0" TextWrapping="Wrap"
                                        Text="Trocar o par vale com /reload no jogo." />
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Style="{StaticResource Dim}" Text="Idioma"
+                                           VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox Grid.Column="1" x:Name="CmbUiLanguage"
+                                          SelectionChanged="CmbUiLanguage_SelectionChanged">
+                                    <ComboBoxItem Content="Português" Tag="pt-BR" />
+                                    <ComboBoxItem Content="English" Tag="en-US" />
+                                </ComboBox>
+                            </Grid>
                         </StackPanel>
                     </Border>
 

@@ -19,9 +19,10 @@ public partial class GlossaryWindow : Window
     private readonly GlossaryStore _store;
     private readonly ObservableCollection<GlossaryRow> _rows = new();
 
-    public GlossaryWindow(GlossaryStore store)
+    public GlossaryWindow(GlossaryStore store, string? uiLanguage = null)
     {
         InitializeComponent();
+        Core.UiLocalizer.Apply(this, uiLanguage);
         _store = store;
         Grid.ItemsSource = _rows;
         Reload();

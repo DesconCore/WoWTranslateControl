@@ -55,6 +55,10 @@ public sealed class AppConfig
     /// Padrão: português (Brasil).</summary>
     public string MyLanguage { get; set; } = LanguageCatalog.DefaultMine;
 
+    /// <summary>Idioma do programa (interface): só "pt-BR" ou "en-US".
+    /// Padrão português; troca ao vivo, sem reiniciar.</summary>
+    public string UiLanguage { get; set; } = "pt-BR";
+
     /// <summary>Legado: espelho de MyLanguage (chave de cache antiga).
     /// Mantido sincronizado em NormalizeLanguages.</summary>
     public string InTargetLang { get; set; } = "pt-BR";
@@ -265,6 +269,7 @@ public sealed class AppConfig
     /// </summary>
     public void NormalizeLanguages()
     {
+        UiLanguage = Core.UiLocalizer.Normalize(UiLanguage);
         ServerLanguage = LanguageCatalog.ServerOrDefault(ServerLanguage).Code;
         MyLanguage = LanguageCatalog.MineOrDefault(MyLanguage).Code;
         if (ServerLanguage == MyLanguage)

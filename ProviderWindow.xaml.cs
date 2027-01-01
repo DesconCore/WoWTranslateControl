@@ -34,6 +34,7 @@ public partial class ProviderWindow : Window
         if (Width > work.Width) Width = Math.Max(MinWidth, work.Width);
         if (Height > work.Height) Height = Math.Max(MinHeight, work.Height);
         _cfg = cfg;
+        Core.UiLocalizer.Apply(this, cfg.UiLanguage);
         ReloadList();
         if (LstProviders.Items.Count > 0)
             LstProviders.SelectedIndex = 0;
