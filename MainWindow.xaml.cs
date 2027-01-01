@@ -238,10 +238,9 @@ public partial class MainWindow : Window
 
     private DispatcherTimer CreateSettleTimer()
     {
-        var timer = new DispatcherTimer
+        var timer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
         {
             Interval = TimeSpan.FromMilliseconds(350),
-            Priority = DispatcherPriority.Background,
         };
         timer.Tick += (_, _) =>
         {

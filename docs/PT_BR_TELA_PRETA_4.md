@@ -34,3 +34,6 @@ Baixar o artefato, extrair por cima mantendo `settings.json`, conferir
 `repaint4` no `startup.log` e clicar várias vezes minimizar/restaurar/
 maximizar e pela bandeja, rápido: ao parar de clicar, a janela tem que
 voltar normal (pode levar ~meio segundo após o último clique).
+
+## Correcao CS0117
+DispatcherTimer nao tem propriedade Priority; prioridade vai no construtor: new DispatcherTimer(DispatcherPriority.Background, Dispatcher).
