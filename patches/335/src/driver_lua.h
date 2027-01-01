@@ -90,6 +90,15 @@ local serverLanguage = tostring(WTC_CFG.serverLanguage or "en-US")
 local myLanguage = tostring(WTC_CFG.myLanguage or "pt-BR")
 local isPtMine = (myLanguage == "pt-BR" or myLanguage == "pt")
 local isEnServer = (serverLanguage == "en" or serverLanguage:sub(1, 3) == "en-")
+-- Prefixo/idioma dinamicos: a DLL atualiza a tabela global WTC quando o
+-- WoWTranslateDirect.json muda (troca de idioma no console), sem /reload.
+-- Os locals acima sao so o valor inicial da injecao; ler deles deixava o
+-- prefixo velho ([TR]) depois de trocar turco -> portugues.
+local function DispPrefix() return tostring((WTC and WTC.prefix) or dispPrefix) end
+local function MyLanguage() return tostring((WTC and WTC.myLanguage) or myLanguage) end
+local function IsPtMine() local m = MyLanguage() return m == "pt-BR" or m == "pt" end
+local function DisplayMode() return tostring((WTC and WTC.displayMode) or displayMode) end
+local function OutgoingMode() return tostring((WTC and WTC.outgoing) or outgoingMode) end
 local outTimeout = tonumber(WTC_CFG.outTimeout or 25)
 -- v48：综合(自定义编号)频道译文颜色——控制台可配置（customR/G/B 0-1，
 -- <0 = 未配置，按编号调色板取色）
@@ -483,13 +492,14 @@ end
 -- ingles) o destino depende da origem detectada: turco vira ingles
 -- [EN], ingles vira turco [TR]. Fora desse modo, prefixo do meu idioma.
 local function IncomingPrefix(orig)
-  if myLanguage == "tr-TR" or myLanguage == "tr"
-      or string.sub(myLanguage, 1, 3) == "en-" then
+  local mine = MyLanguage()
+  if mine == "tr-TR" or mine == "tr"
+      or string.sub(mine, 1, 3) == "en-" then
     if LooksTurkish(orig) then return "[EN]" end
-    if LooksPortuguese(orig, 2) then return dispPrefix end
+    if LooksPortuguese(orig, 2) then return DispPrefix() end
     return "[TR]"
   end
-  return dispPrefix
+  return DispPrefix()
 end
 
 -- ---- 消息事件 → 频道标签 ----
@@ -677,7 +687,6 @@ end
 -- 消息是否应送翻（频道已知 + 非空 + 非自己发言 + 非中文 + 非已译标识）
 -- 中文判定（编码无关）：任一字节 >= 0x81 即含 CJK（GBK 双字节首位/UTF-8 首字节均为高位）
 -- ——事件参数是纯正文（无头污染），该判定不再误伤"中文 ID 玩家的英文消息"
-local TRANSLATE_MARK = dispPrefix
 -- Marcador da saida traduzida: o servidor e ingles, entao [EN].
 -- Antes era [TR] (translated), que colidia com o prefixo do turco
 -- [TR] quando "meu idioma" = Turco: a saida em ingles parecia turco.
@@ -693,10 +702,11 @@ local function ShouldTranslate(event, msg, sender)
   if GetTime() < deadUntil then return nil end   -- 熔断冷却：放行原文
   local me = UnitName and UnitName("player")
   if me and me ~= "" and sender == me then return nil end
-  if StartsWithMark(msg, TRANSLATE_MARK) then return nil end   -- ja traduzido (meu idioma)
+  local mark = DispPrefix()
+  if StartsWithMark(msg, mark) then return nil end   -- ja traduzido (meu idioma)
   if StartsWithMark(msg, OUTGOING_MARK) then return nil end    -- saida traduzida [EN]
-  if StartsWithMark(msg, LEGACY_OUTGOING_MARK) and TRANSLATE_MARK ~= LEGACY_OUTGOING_MARK then return nil end -- legado [TR]
-  if isPtMine and LooksPortuguese(msg, 2) then return nil end   -- já no meu idioma (pt-BR)   -- 中文消息不送翻（双方都装软件时的重复根源）
+  if StartsWithMark(msg, LEGACY_OUTGOING_MARK) and mark ~= LEGACY_OUTGOING_MARK then return nil end -- legado [TR]
+  if IsPtMine() and LooksPortuguese(msg, 2) then return nil end   -- já no meu idioma (pt-BR)   -- 中文消息不送翻（双方都装软件时的重复根源）
   return ch
 end
 
@@ -709,7 +719,7 @@ local function WTCSuppressFilter(chatFrame, event, msg, sender, ...)
   if not ch then return false end
   TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, event, ...), event == "CHAT_MSG_RAID_WARNING")
   -- 仅 replace 模式压制原文；both 模式放行（原文照显，译文由轮询追加）
-  if displayMode ~= "replace" then return false end
+  if DisplayMode() ~= "replace" then return false end
   -- queued 与 dup 统一处理：dup = 事件帧先入队（派发顺序竞争），条目已在
   -- pending 里——匹配同发送者最新未完成条目标记压制。只处理 queued 会让
   -- dup 时过滤器放行 → 原文漏网 + 译文追加 = 双行显示（小队/团队漏替根因）。
@@ -725,7 +735,7 @@ local function WTCSuppressFilter(chatFrame, event, msg, sender, ...)
   suppressCount = suppressCount + 1
   if suppressCount <= 3 then
     WoWTranslate_Diag("WTC_FILTERCAP #" .. suppressCount .. " ch=" .. ch ..
-      " sender=" .. tostring(sender) .. " mode=" .. displayMode)
+      " sender=" .. tostring(sender) .. " mode=" .. DisplayMode())
   end
   return true
 end
@@ -840,7 +850,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
         outPending[id] = nil
         local trOk = (er == "" and tr ~= "" and
           not (isEnServer and HasCJKUtf8(tr)) and
-          not (isPtMine and not isEnServer and LooksPortuguese(tr, 2)))
+          not (IsPtMine() and not isEnServer and LooksPortuguese(tr, 2)))
         if trOk then
           local fixedTr, relinked = EnsureOutgoingLinks(o.msg, tr)
           tr = fixedTr
@@ -912,7 +922,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
           if p.rw then tr = EnsureLinks(p.text, tr) end  -- espelho no chat da raide: link clicavel
           local inPrefix = IncomingPrefix(p.text)
           line = line .. inPrefix .. " " .. tr
-          if displayMode == "both" then
+          if DisplayMode() == "both" then
             DisplayLine(inPrefix .. line, lr, lg, lb)
           else
             DisplayLine(line, lr, lg, lb)
@@ -948,7 +958,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
   for oid, o in pairs(outPending) do
     if now - o.t > outTimeout then
       outPending[oid] = nil
-      if outgoingMode == "replace" then
+      if OutgoingMode() == "replace" then
         pcall(function() origSend("[WTC]: translation failed", o.chatType, o.language, o.channel) end)
         if o.chatType == "RAID_WARNING" and not o.mirrored and HasLink(o.msg) then
           pcall(function() origSend(o.msg, "RAID") end)
@@ -997,7 +1007,7 @@ local function OutSkip(why, chatType, msg)
   outSkipDiag = outSkipDiag + 1
   if outSkipDiag <= 50 then
     WoWTranslate_Diag("WTC_OUTSKIP why=" .. why .. " type=" .. tostring(chatType) ..
-      " mode=" .. outgoingMode .. " msg=" .. string.sub(tostring(msg), 1, 50))
+      " mode=" .. OutgoingMode() .. " msg=" .. string.sub(tostring(msg), 1, 50))
   end
 end
 -- /rw com link de item: alem do aviso central, copia identica no /raid
@@ -1033,7 +1043,7 @@ SendChatMessage = function(msg, chatType, language, channel)
   if not msg or msg == "" then
     return SendPassthrough(msg, chatType, language, channel)
   end
-  if outgoingMode == "off" then
+  if OutgoingMode() == "off" then
     OutSkip("mode-off", chatType, msg)
     return SendPassthrough(msg, chatType, language, channel)
   end
@@ -1070,7 +1080,7 @@ SendChatMessage = function(msg, chatType, language, channel)
     outPending[oid] = nil
     return SendPassthrough(msg, chatType, language, channel)
   end
-  if outgoingMode == "both" then
+  if OutgoingMode() == "both" then
     origSend(msg, chatType, language, channel)
     if chatType == "RAID_WARNING" and HasLink(msg) then
       pcall(function() origSend(msg, "RAID") end)
@@ -1089,7 +1099,7 @@ local function BannerPrint()
   bannerPrints = bannerPrints + 1
   if DEFAULT_CHAT_FRAME then
     DEFAULT_CHAT_FRAME:AddMessage("|cFF00CCFF[WTC]|r WoWTranslateDirect 3.2.1 by ijnokmsc (driver v49, mode=" ..
-      displayMode .. ", outgoing=" .. outgoingMode .. ")")
+      DisplayMode() .. ", outgoing=" .. OutgoingMode() .. ")")
   end
 end
 local pewFired = false

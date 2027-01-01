@@ -662,6 +662,26 @@ static void RebuildDriverChunk()
 
 // /reload 时重读 WoWTranslateDirect.json 刷新显示/外发配置并重组驱动块——
 // 用户在控制台改配置后打 /reload 即生效，无需重启客户端（v25）。
+// Carimbo do WoWTranslateDirect.json p/ detectar troca de idioma/prefixo
+// no console sem /reload (MaybeRefreshLiveConfig).
+static FILETIME g_cfgStamp = { 0, 0 };
+static DWORD g_cfgSize = 0;
+static volatile DWORD g_cfgNextCheck = 0;
+
+static bool ReadCfgStamp(FILETIME* ft, DWORD* size)
+{
+    char path[MAX_PATH];
+    if (!g_hSelfModule || !GetModuleFileNameA(g_hSelfModule, path, MAX_PATH)) return false;
+    char* slash = strrchr(path, '\\');
+    if (slash) *slash = 0;
+    std::string cfgPath = std::string(path) + "\\WoWTranslateDirect.json";
+    WIN32_FILE_ATTRIBUTE_DATA fad;
+    if (!GetFileAttributesExA(cfgPath.c_str(), GetFileExInfoStandard, &fad)) return false;
+    *ft = fad.ftLastWriteTime;
+    *size = fad.nFileSizeLow;
+    return true;
+}
+
 static void RefreshDriverConfig()
 {
     char path[MAX_PATH];
@@ -681,7 +701,7 @@ static void RefreshDriverConfig()
     {
         json disp = json::parse(std::string(buf, rd));
         ApplyDisplayKeys(disp);
-        RebuildDriverChunk();
+        RebuildDriverChunk(); ReadCfgStamp(&g_cfgStamp, &g_cfgSize);
         WT_LOG_INFO("config reloaded on /reload: mode=" + g_displayMode +
                     " outgoing=" + g_outgoingMode);
     }
@@ -725,6 +745,35 @@ static int ExecuteDriverChunk()
 // WoWTranslate_Diag("WTC_DRIVER_OK") 才算成功；否则 500ms 后重试直到上限。
 static bool ApiPresentOnState(lua_State* L);
 static void ForceReregister(const char* why);
+
+
+// Troca de idioma no console grava o JSON na hora, mas o driver Lua ja
+// injetado guardava prefixo/idioma da injecao: traduzia pro portugues com
+// prefixo [TR] ate /reload. Aqui, a cada 2s no gettop (thread principal),
+// se o JSON mudou, reler e atualizar a tabela global WTC no Lua vivo; o
+// driver le prefixo/idioma dela a cada mensagem.
+static void MaybeRefreshLiveConfig()
+{
+    if (!g_driverDone || !p_Execute) return;
+    DWORD now = GetTickCount();
+    if ((LONG)(now - g_cfgNextCheck) < 0) return;
+    g_cfgNextCheck = now + 2000;
+    FILETIME ft; DWORD size = 0;
+    if (!ReadCfgStamp(&ft, &size)) return;
+    if (CompareFileTime(&ft, &g_cfgStamp) == 0 && size == g_cfgSize) return;
+    RefreshDriverConfig();
+    std::string upd = std::string("if WTC then WTC.prefix='") + wt::LuaEscape(g_displayPrefix) +
+        "';WTC.myLanguage='" + wt::LuaEscape(g_myLanguage) +
+        "';WTC.serverLanguage='" + wt::LuaEscape(g_serverLanguage) +
+        "';WTC.displayMode='" + wt::LuaEscape(g_displayMode) +
+        "';WTC.outgoing='" + wt::LuaEscape(g_outgoingMode) + "' end";
+    std::string saved = g_driverChunk;
+    g_driverChunk = upd;
+    int rc = ExecuteDriverChunk();
+    g_driverChunk = saved;
+    WT_LOG_INFO(std::string("live config refresh: prefix=") + g_displayPrefix +
+                " myLanguage=" + g_myLanguage + " rc=" + std::to_string(rc));
+}
 
 static void TryInjectDriver(lua_State* L)
 {
@@ -906,6 +955,7 @@ static void OnGetTop(lua_State* L)
                     return;
                 }
             }
+            MaybeRefreshLiveConfig();
             if (!g_driverDone && g_driverChunk.size() > 0 && p_Execute)
                 TryInjectDriver(L);
         }
