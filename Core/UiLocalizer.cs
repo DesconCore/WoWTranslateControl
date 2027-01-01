@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -59,30 +60,50 @@ public static class UiLocalizer
         return orig;
     }
 
-    private static void Walk(DependencyObject node)
+    private static void Walk(DependencyObject root)
     {
-        if (node is FrameworkElement fe && DynamicNames.Contains(fe.Name)) { /* valor dinâmico: não captura */ }
-        else
+        // Snapshot the whole logical tree BEFORE changing any text.
+        // Setting TextBlock.Text replaces its Inlines collection; doing that
+        // while LogicalTreeHelper.GetChildren is enumerating it throws
+        // "collection was modified" (RangeContentEnumerator.MoveNext).
+        var nodes = new List<DependencyObject>();
+        Collect(root, nodes);
+        foreach (var node in nodes)
         {
-            if (node is TextBlock tb && tb.Inlines.Count <= 1)
-                tb.Text = T(Original(tb, "Text", tb.Text));
-            if (node is Run run)
-                run.Text = T(Original(run, "Text", run.Text));
-            if (node is ContentControl cc && cc.Content is string s && cc is not ComboBoxItem)
-                cc.Content = T(Original(cc, "Content", s));
-            if (node is ComboBoxItem item && item.Content is string cs)
-                item.Content = T(Original(item, "Content", cs));
-            if (node is HeaderedContentControl hc && hc.Header is string h)
-                hc.Header = T(Original(hc, "Header", h));
-            if (node is FrameworkElement fe2 && fe2.ToolTip is string tip)
-                fe2.ToolTip = T(Original(fe2, "ToolTip", tip));
-            if (node is DataGrid grid)
-                foreach (var col in grid.Columns)
-                    if (col.Header is string ch)
-                        col.Header = T(Original(col, "Header", ch));
+            try { Localize(node); }
+            catch (InvalidOperationException) { /* detached/changed node: skip it, never crash the UI */ }
         }
-        foreach (var child in LogicalTreeHelper.GetChildren(node))
-            if (child is DependencyObject dep) Walk(dep);
+    }
+
+    private static void Collect(DependencyObject node, List<DependencyObject> nodes)
+    {
+        nodes.Add(node);
+        List<object> children;
+        try { children = LogicalTreeHelper.GetChildren(node).Cast<object>().ToList(); }
+        catch (InvalidOperationException) { return; }
+        foreach (var child in children)
+            if (child is DependencyObject dep) Collect(dep, nodes);
+    }
+
+    private static void Localize(DependencyObject node)
+    {
+        if (node is FrameworkElement fe && DynamicNames.Contains(fe.Name)) return;
+        if (node is TextBlock tb && tb.Inlines.Count <= 1)
+            tb.Text = T(Original(tb, "Text", tb.Text));
+        if (node is Run run)
+            run.Text = T(Original(run, "Text", run.Text));
+        if (node is ContentControl cc && cc.Content is string s && cc is not ComboBoxItem)
+            cc.Content = T(Original(cc, "Content", s));
+        if (node is ComboBoxItem item && item.Content is string cs)
+            item.Content = T(Original(item, "Content", cs));
+        if (node is HeaderedContentControl hc && hc.Header is string h)
+            hc.Header = T(Original(hc, "Header", h));
+        if (node is FrameworkElement fe2 && fe2.ToolTip is string tip)
+            fe2.ToolTip = T(Original(fe2, "ToolTip", tip));
+        if (node is DataGrid grid)
+            foreach (var col in grid.Columns.ToList())
+                if (col.Header is string ch)
+                    col.Header = T(Original(col, "Header", ch));
     }
 
     private static readonly Dictionary<string, string> En = new()
