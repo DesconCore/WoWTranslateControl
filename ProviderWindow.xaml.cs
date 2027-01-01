@@ -21,6 +21,13 @@ public partial class ProviderWindow : Window
     public ProviderWindow(AppConfig cfg)
     {
         InitializeComponent();
+        // Mesmo icone de traducao da janela principal.
+        try
+        {
+            Icon = System.Windows.Media.Imaging.BitmapFrame.Create(
+                new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "assets", "app.ico")));
+        }
+        catch { /* icone ausente nao afeta a janela */ }
         // Nunca abrir maior que a área útil da tela (escala alta/tela baixa
         // escondia os botões de baixo): o conteúdo rola, o rodapé fica fixo.
         var work = SystemParameters.WorkArea;

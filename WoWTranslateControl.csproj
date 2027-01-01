@@ -189,6 +189,11 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>assets\app.ico</Link>
     </None>
+    <!-- PNG do mesmo icone (README/preview), copiado junto -->
+    <None Include="assets\app.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>assets\app.png</Link>
+    </None>
     <!-- pt-BR glossary seed: copied to assets\glossary-ptbr.json;
          GlossaryStore.Load uses it only when glossary.json does not exist yet -->
     <None Include="assets\glossary-ptbr.json">

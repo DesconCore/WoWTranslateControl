@@ -237,7 +237,6 @@ public partial class MainWindow : Window
         foreach (System.Windows.Controls.ComboBoxItem item in CmbDirectDisplay.Items)
             if ((string)item.Tag == _cfg.DirectDisplayMode) { CmbDirectDisplay.SelectedItem = item; break; }
         TxtDirectPrefix.Text = _cfg.DirectDisplayPrefix;
-        LoadLanguageCombos();
         foreach (System.Windows.Controls.ComboBoxItem item in CmbDirectOutgoing.Items)
             if ((string)item.Tag == _cfg.DirectOutgoingMode) { CmbDirectOutgoing.SelectedItem = item; break; }
 
@@ -351,9 +350,7 @@ public partial class MainWindow : Window
                             dllLog: App.DebugMode,
                             outFilter: _cfg.OutgoingFilterRules,
                             outOff: _cfg.DirectOutgoingOffChannels,
-                            customColor: _cfg.CustomChannelColor,
-                            serverLanguage: _cfg.ServerLanguage,
-                            myLanguage: _cfg.MyLanguage);
+                            customColor: _cfg.CustomChannelColor);
                         Log("WoWTranslateDirect.json da pasta do jogo sincronizado — vale com /reload no jogo ou reiniciando o jogo");
                     }
                 }
@@ -955,6 +952,15 @@ public partial class MainWindow : Window
 
     private static System.Drawing.Icon CreateTrayIcon()
     {
+        // Bandeja usa o mesmo icone de traducao do exe/janela (assets\app.ico);
+        // o desenho abaixo e so reserva se o arquivo faltar.
+        try
+        {
+            var icoPath = Path.Combine(AppContext.BaseDirectory, "assets", "app.ico");
+            if (File.Exists(icoPath)) return new System.Drawing.Icon(icoPath, 32, 32);
+        }
+        catch { /* cai no desenho reserva */ }
+
         using var bmp = new System.Drawing.Bitmap(32, 32);
         using (var g = System.Drawing.Graphics.FromImage(bmp))
         {
@@ -969,8 +975,8 @@ public partial class MainWindow : Window
             g.FillPath(bg, path);
             using var font = new System.Drawing.Font("Segoe UI", 15f, System.Drawing.FontStyle.Bold);
             using var fg = System.Drawing.Brushes.White;
-            var sz = g.MeasureString("T", font);
-            g.DrawString("T", font, fg, (32 - sz.Width) / 2f, (32 - sz.Height) / 2f);
+            var sz = g.MeasureString("A", font);
+            g.DrawString("A", font, fg, (32 - sz.Width) / 2f, (32 - sz.Height) / 2f);
         }
         return System.Drawing.Icon.FromHandle(bmp.GetHicon());
     }
@@ -1033,9 +1039,7 @@ public partial class MainWindow : Window
                     dllLog: App.DebugMode,
                     outFilter: _cfg.OutgoingFilterRules,
                     outOff: _cfg.DirectOutgoingOffChannels,
-                    customColor: _cfg.CustomChannelColor,
-                            serverLanguage: _cfg.ServerLanguage,
-                            myLanguage: _cfg.MyLanguage);
+                    customColor: _cfg.CustomChannelColor);
                 Log($"WoWTranslateDirect.json da pasta do jogo atualizado (displayMode={_cfg.DirectDisplayMode}, outgoing={_cfg.DirectOutgoingMode}, log={App.DebugMode}; vale com /reload no jogo)");
             }
         }
@@ -1085,58 +1089,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void LoadLanguageCombos()
-    {
-        foreach (var (combo, current) in new[]
-                 {
-                     (CmbServerLanguage, _cfg.ServerLanguage),
-                     (CmbMyLanguage, _cfg.MyLanguage),
-                 })
-        {
-            combo.Items.Clear();
-            foreach (var lang in LanguageCatalog.All)
-            {
-                var item = new System.Windows.Controls.ComboBoxItem
-                    { Content = lang.DisplayName, Tag = lang.Code };
-                combo.Items.Add(item);
-                if (lang.Code == current) combo.SelectedItem = item;
-            }
-        }
-        UpdateOutgoingLabel();
-    }
-
-    private void UpdateOutgoingLabel()
-    {
-        var server = LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage).DisplayName;
-        var mine = LanguageCatalog.MineOrDefault(_cfg.MyLanguage).DisplayName;
-        TxtOutgoingLabel.Text = $"Tradução de envio ({mine} → {server}):";
-    }
-
-    private void CmbLanguage_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-    {
-        if (!IsLoaded || _loadingUi) return;
-        if (CmbServerLanguage.SelectedItem is not System.Windows.Controls.ComboBoxItem sItem ||
-            CmbMyLanguage.SelectedItem is not System.Windows.Controls.ComboBoxItem mItem) return;
-        var server = (string)sItem.Tag;
-        var mine = (string)mItem.Tag;
-        if (server == mine)
-        {
-            Log("Idioma do servidor e meu idioma não podem ser iguais; escolha outro.");
-            _loadingUi = true;
-            try { LoadLanguageCombos(); } finally { _loadingUi = false; }
-            return;
-        }
-        if (server == _cfg.ServerLanguage && mine == _cfg.MyLanguage) return;
-        _cfg.ServerLanguage = server;
-        _cfg.MyLanguage = mine;
-        _cfg.NormalizeLanguages();
-        TxtDirectPrefix.Text = _cfg.DirectDisplayPrefix;
-        UpdateOutgoingLabel();
-        SyncDirectConfigToGameDir();
-        Log($"Idiomas: servidor={LanguageCatalog.ServerOrDefault(server).DisplayName}, " +
-            $"meu={LanguageCatalog.MineOrDefault(mine).DisplayName} — vale com /reload no jogo");
-    }
-
     private void CmbDirectDisplay_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (!IsLoaded || CmbDirectDisplay.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
@@ -1149,7 +1101,7 @@ public partial class MainWindow : Window
     private void TxtDirectPrefix_LostFocus(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded) return;
-        var prefix = string.IsNullOrWhiteSpace(TxtDirectPrefix.Text) ? LanguageCatalog.MineOrDefault(_cfg.MyLanguage).Prefix : TxtDirectPrefix.Text;
+        var prefix = string.IsNullOrWhiteSpace(TxtDirectPrefix.Text) ? "[PT]" : TxtDirectPrefix.Text;
         TxtDirectPrefix.Text = prefix;
         if (prefix == _cfg.DirectDisplayPrefix) return;
         _cfg.DirectDisplayPrefix = prefix;
@@ -1235,9 +1187,7 @@ public partial class MainWindow : Window
                 _cfg.DirectDisplayMode, _cfg.DirectDisplayPrefix, _cfg.DirectOutgoingMode,
                 listenPort: _cfg.ListenPort, dllLog: App.DebugMode,
                 outFilter: _cfg.OutgoingFilterRules, outOff: _cfg.DirectOutgoingOffChannels,
-                customColor: _cfg.CustomChannelColor,
-                            serverLanguage: _cfg.ServerLanguage,
-                            myLanguage: _cfg.MyLanguage);
+                customColor: _cfg.CustomChannelColor);
             foreach (var l in lines) Log(l);
             RefreshDllStatus();
         }
