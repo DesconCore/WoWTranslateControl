@@ -121,17 +121,14 @@ public partial class MainWindow : Window
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
         StateChanged += MainWindow_StateChanged;
-        IsVisibleChanged += (_, _) =>
-        {
-            if (IsVisible) { _wasHiddenOrMinimized = true; ForceRepaintAfterRestore(); }
-            else _wasHiddenOrMinimized = true;
-        };
-        // Activated dispara em todo Alt-Tab: so redesenhar se a janela
+        IsVisibleChanged += (_, _) => OnWindowStateEvent();
+        // Activated dispara em todo Alt-Tab: so agenda redesenho se a janela
         // realmente esteve escondida/minimizada, nao a cada foco.
         Activated += (_, _) =>
         {
-            if (_wasHiddenOrMinimized) ForceRepaintAfterRestore();
+            if (_wasHiddenOrMinimized) OnWindowStateEvent();
         };
+        Deactivated += (_, _) => OnWindowStateEvent();
         SourceInitialized += (_, _) =>
         {
             // Garante software rendering nesta janela mesmo se algo criou
@@ -191,10 +188,12 @@ public partial class MainWindow : Window
         if (!_forceExit && _cfg.MinimizeToTray)
         {
             e.Cancel = true;
-            HideToTray();
+            _hideToTrayPending = false;
+            HideToTrayNow();
             return;
         }
 
+        _settleTimer?.Stop();
         _tray?.Dispose();
         _tray = null;
         _cfg.Save();
@@ -207,55 +206,123 @@ public partial class MainWindow : Window
 
     private void MainWindow_StateChanged(object? sender, EventArgs e)
     {
-        // 最小化 → 缩托盘
-        if (WindowState == WindowState.Minimized)
-        {
-            _wasHiddenOrMinimized = true;
-            if (_cfg.MinimizeToTray) HideToTray();
-        }
-        else if (_wasHiddenOrMinimized)
-            ForceRepaintAfterRestore();
+        // 最小化 → 缩托盘 (adiado e cancelavel, ver ScheduleHideToTray)
+        if (WindowState == WindowState.Minimized && _cfg.MinimizeToTray)
+            ScheduleHideToTray();
+        OnWindowStateEvent();
     }
 
-    // Ao voltar de minimizado/bandeja (segundo plano), redesenha uma vez.
-    // Ver docs/PT_BR_TELA_PRETA_3.md: o redesenho forcado anterior podia
-    // ser a causa da tela preta.
-    private bool _repainting;
+    // ===== Serializacao do estado da janela (cliques rapidos) =====
+    // Clicar varias vezes minimizar/restaurar disparava Hide() sincrono
+    // dentro do StateChanged + timers de repaint sobrepostos; o ultimo
+    // restore caia na trava "_repainting" e era DESCARTADO, deixando a
+    // janela preta. Agora: todo evento de estado incrementa a geracao e
+    // reinicia UM timer de assentamento. So quando ficar quieto por
+    // 350ms e que decide: visivel e nao minimizada -> redesenha uma vez;
+    // minimizada -> esconde pra bandeja (se configurado). Nenhum pedido
+    // e descartado: o ultimo estado sempre vence.
     private bool _wasHiddenOrMinimized;
-    private void ForceRepaintAfterRestore()
+    private int _stateGeneration;
+    private DispatcherTimer? _settleTimer;
+    private bool _hideToTrayPending;
+
+    private void OnWindowStateEvent()
     {
-        if (_repainting || !IsVisible || WindowState == WindowState.Minimized) return;
-        _repainting = true;
+        if (!IsVisible || WindowState == WindowState.Minimized)
+            _wasHiddenOrMinimized = true;
+        _stateGeneration++;
+        _settleTimer ??= CreateSettleTimer();
+        _settleTimer.Stop();
+        _settleTimer.Start();
+    }
+
+    private DispatcherTimer CreateSettleTimer()
+    {
+        var timer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(350),
+            Priority = DispatcherPriority.Background,
+        };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            OnWindowStateSettled(_stateGeneration);
+        };
+        return timer;
+    }
+
+    private void OnWindowStateSettled(int generation)
+    {
+        // Outro clique chegou enquanto assentava: o timer reiniciado
+        // cuida do estado final; nao agir sobre estado velho.
+        if (generation != _stateGeneration) return;
+
+        if (WindowState == WindowState.Minimized)
+        {
+            // Assentou minimizada: agora sim esconde pra bandeja, fora da
+            // animacao de minimizar e sem corrida com um restore rapido
+            // (restore antes dos 350ms cancela via _hideToTrayPending).
+            if (_hideToTrayPending && _cfg.MinimizeToTray)
+            {
+                _hideToTrayPending = false;
+                HideToTrayNow();
+            }
+            return;
+        }
+        _hideToTrayPending = false;
+
+        if (!IsVisible || !_wasHiddenOrMinimized) return;
         _wasHiddenOrMinimized = false;
+        RepaintAfterSettle(generation);
+    }
+
+    private void RepaintAfterSettle(int generation)
+    {
         // Sem ciclo Hidden->Visible e sem RedrawWindow com ERASE: apagar a
         // janela via Win32 pinta de preto (brush da classe) e o WPF pode
-        // nao repintar por achar a arvore inalterada -- o proprio "conserto"
-        // anterior podia deixar a tela preta. Aqui so invalida o visual e
-        // deixa o WPF repintar no proximo frame de composicao.
-        foreach (var delayMs in new[] { 0, 150 })
+        // nao repintar por achar a arvore inalterada. So invalida o visual
+        // depois que o estado assentou, em duas passadas (agora e +150ms,
+        // esta so se nenhum clique novo chegou).
+        void Pass()
         {
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delayMs) };
-            timer.Tick += (_, _) =>
+            if (!IsVisible || WindowState == WindowState.Minimized) return;
+            try
             {
-                timer.Stop();
-                if (!IsVisible || WindowState == WindowState.Minimized) return;
-                try
+                if (Content is UIElement root)
                 {
-                    if (Content is UIElement root) root.InvalidateVisual();
-                    InvalidateVisual();
-                    Dispatcher.BeginInvoke(new Action(() =>
-                    {
-                        FlushPending();
-                        UpdateClock();
-                    }), DispatcherPriority.Background);
+                    root.InvalidateMeasure();
+                    root.InvalidateVisual();
                 }
-                catch { /* redesenho e melhor esforco */ }
-            };
-            timer.Start();
+                InvalidateVisual();
+                UpdateLayout();
+            }
+            catch { /* redesenho e melhor esforco */ }
         }
-        var release = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-        release.Tick += (_, _) => { release.Stop(); _repainting = false; };
-        release.Start();
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (generation != _stateGeneration) return;
+            Pass();
+            FlushPending();
+            UpdateClock();
+        }), DispatcherPriority.Render);
+        var second = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+        second.Tick += (_, _) =>
+        {
+            second.Stop();
+            if (generation == _stateGeneration) Pass();
+        };
+        second.Start();
+    }
+
+    private void ScheduleHideToTray()
+    {
+        // Nao esconder sincrono no StateChanged: durante a animacao de
+        // minimizar, um clique rapido de restore brigava com o Hide() e
+        // a janela voltava preta. Marca pendente; o assentamento esconde
+        // so se continuar minimizada, e RestoreFromTray cancela.
+        _hideToTrayPending = true;
+        InitTray();
+        if (_tray != null) _tray.Visible = _cfg.MinimizeToTray;
     }
 
     // ==================== 配置读写 ====================
@@ -1012,7 +1079,8 @@ public partial class MainWindow : Window
         _tray.ContextMenuStrip = menu;
     }
 
-    private void HideToTray()
+    // Esconder imediato: so pelo X (Closing) ou pelo assentamento.
+    private void HideToTrayNow()
     {
         InitTray();
         if (_tray != null) _tray.Visible = _cfg.MinimizeToTray;
@@ -1021,6 +1089,9 @@ public partial class MainWindow : Window
 
     private void RestoreFromTray()
     {
+        // Cancela um esconder pendente: clique rapido de restore vence o
+        // minimizar anterior, sem corrida Hide()/Show().
+        _hideToTrayPending = false;
         _wasHiddenOrMinimized = true;
         // Ordem certa: sair de Minimized antes de mostrar, senao Show()
         // reexibe janela minimizada e os eventos disparam em cascata.
@@ -1028,7 +1099,8 @@ public partial class MainWindow : Window
             WindowState = WindowState.Normal;
         Show();
         Activate();
-        ForceRepaintAfterRestore();
+        // Redesenho so apos assentar (350ms sem novo clique).
+        OnWindowStateEvent();
     }
 
     private void ExitFromTray()
