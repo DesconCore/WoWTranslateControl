@@ -826,7 +826,7 @@ public partial class MainWindow : Window
         var serviceOk = manager.ActiveEntry != null;
         HealthServiceDot.Fill = serviceOk ? OkBrush() : ErrBrush();
         TxtHealthService.Text = serviceOk
-            ? manager.ActiveDisplayName + UiLocalizer.IsEnglish ? " ✔ (automatic fallback)" : " ✔ (reserva automática)"
+            ? manager.ActiveDisplayName + (UiLocalizer.IsEnglish ? " ✔ (automatic fallback)" : " ✔ (reserva automática)")
             : UiLocalizer.IsEnglish ? "no service — open Manage…" : "nenhum serviço — abra Gerenciar…";
 
         var missing = new List<string>();
@@ -837,7 +837,7 @@ public partial class MainWindow : Window
             ? (_lastTranslationAt == null
                 ? UiLocalizer.IsEnglish ? "🟢 Everything on — say something in game to confirm" : "🟢 Tudo ligado — fale algo no jogo para confirmar"
                 : UiLocalizer.IsEnglish ? "🟢 Everything working" : "🟢 Tudo funcionando")
-            : UiLocalizer.IsEnglish ? "🟠 Missing: " : "🟠 Falta: " + string.Join(", ", missing);
+            : (UiLocalizer.IsEnglish ? "🟠 Missing: " : "🟠 Falta: ") + string.Join(", ", missing);
     }
 
     private static string AgoText(DateTime t)
