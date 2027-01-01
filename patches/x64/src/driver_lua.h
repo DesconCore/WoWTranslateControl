@@ -109,7 +109,6 @@ local customColorB = tonumber(WTC_CFG.customB or -1)
 
 local pending, counter = {}, 0
 local outPending, outCounter = {}, 0
-local ClearOwnChannelEcho  -- definido abaixo (eco da propria msg no /5)
 local origSend = SendChatMessage
 local dbg = { raw = 0, own = 0, ok = 0, terr = 0, to = 0, oto = 0, chatEvt = 0 }
 
@@ -784,10 +783,6 @@ end
 -- 实测若该客户端过滤器链不回调（v28 疑似），压制退化为追加显示，无损。
 local suppressCount = 0
 local function WTCSuppressFilter(chatFrame, event, msg, sender, ...)
-  if event == "CHAT_MSG_CHANNEL" and ClearOwnChannelEcho then
-    local me0 = UnitName and UnitName("player")
-    if me0 and sender == me0 then ClearOwnChannelEcho(msg) end
-  end
   local ch = ShouldTranslate(event, msg, sender)
   if not ch then return false end
   TryCapture(ChannelTag(ch, ...), msg, sender, ChanLabel(ch, event, ...),
@@ -839,10 +834,6 @@ ef:SetScript("OnEvent", function(self, event, msg, sender, ...)
     WoWTranslate_Diag("WTC_EVT #" .. evCount .. " ev=" .. tostring(event) ..
       " msg=" .. string.sub(tostring(msg), 1, 40) ..
       " sender=" .. tostring(sender))
-  end
-  if event == "CHAT_MSG_CHANNEL" and ClearOwnChannelEcho then
-    local me0 = UnitName and UnitName("player")
-    if me0 and sender == me0 then ClearOwnChannelEcho(msg) end
   end
   local ch = ShouldTranslate(event, msg, sender)
   if not ch then return end
@@ -907,82 +898,6 @@ end
 local EnsureOutgoingLinks = EnsureLinks
 local function HasLink(s) return #ExtractLinks(s) > 0 end
 
--- /5 world (canal customizado): a propria mensagem sumia da tela.
--- Duas causas possiveis tratadas aqui:
--- 1) destino do canal vindo como nome/texto ("world"/"5") de alguma UI:
---    SendChatMessage CHANNEL exige o NUMERO do canal; nome falha em
---    silencio no cliente. Normalizamos para numero (GetChannelName /
---    channelTarget da caixa de chat como reserva).
--- 2) eco do servidor nao chegando/nao exibido na janela onde ele olha:
---    registramos o envio e, se em 2.5s nao voltar CHAT_MSG_CHANNEL do
---    proprio personagem com o mesmo texto, mostramos a linha localmente
---    nas janelas que exibem esse canal (sem duplicar quando o eco vem).
-local ownChannelEchoes = {}
-local function NormalizeChannelTarget(channel)
-  local num = tonumber(channel)
-  if num and num > 0 then return num end
-  if channel and channel ~= "" and GetChannelName then
-    local ok, id = pcall(GetChannelName, tostring(channel))
-    if ok and tonumber(id) and tonumber(id) > 0 then return tonumber(id) end
-  end
-  local eb = _G and _G.ChatFrameEditBox
-  if eb and eb.GetAttribute then
-    local ok, ct = pcall(function() return eb:GetAttribute("channelTarget") end)
-    if ok and tonumber(ct) and tonumber(ct) > 0 then return tonumber(ct) end
-  end
-  return channel
-end
-local function RegisterOwnChannelEcho(text, channel)
-  local num = tonumber(channel)
-  if not num or not text or text == "" then return end
-  table.insert(ownChannelEchoes, { text = text, num = num, t = GetTime() })
-end
-ClearOwnChannelEcho = function(text)
-  for i = #ownChannelEchoes, 1, -1 do
-    if ownChannelEchoes[i].text == text then
-      table.remove(ownChannelEchoes, i)
-      return
-    end
-  end
-end
-local function SendOutgoingNow(text, chatType, language, channel)
-  if chatType == "CHANNEL" then
-    channel = NormalizeChannelTarget(channel)
-    RegisterOwnChannelEcho(text, channel)
-  end
-  return origSend(text, chatType, language, channel)
-end
-local function FlushOwnChannelEchoes(now)
-  for i = #ownChannelEchoes, 1, -1 do
-    local e = ownChannelEchoes[i]
-    if now - e.t > 2.5 then
-      table.remove(ownChannelEchoes, i)
-      local name
-      if GetChannelName then
-        local ok, _, nm = pcall(GetChannelName, e.num)
-        if ok then name = nm end
-      end
-      local me = (UnitName and UnitName("player")) or ""
-      local line = "[" .. e.num .. ". " .. tostring(name or "world") .. "] "
-      if me ~= "" then
-        line = line .. "|Hplayer:" .. me .. "|h[" .. me .. "]|h: "
-      end
-      local ci = ChatTypeInfo and ChatTypeInfo.CHANNEL
-      local frames = FramesForMessage("CHANNEL:" .. e.num, "CHANNEL", name)
-      if frames and #frames > 0 then
-        for _, frame in ipairs(frames) do
-          frame:AddMessage(line .. e.text, ci and ci.r or 1, ci and ci.g or .8, ci and ci.b or .5)
-        end
-      elseif DEFAULT_CHAT_FRAME then
-        DEFAULT_CHAT_FRAME:AddMessage(line .. e.text, ci and ci.r or 1, ci and ci.g or .8, ci and ci.b or .5)
-      end
-      WoWTranslate_Diag("WTC_OWN_ECHO_LOCAL channel=" .. e.num ..
-        " msg=" .. string.sub(e.text, 1, 60))
-    end
-  end
-end
-
-
 -- ---- 轮询帧：Poll 译文 + 显示 + 超时兜底 ----
 -- （MSVC 单个原始字符串字面量上限：此处拆分为两个相邻字面量拼接）
 )WTCDRIVER"
@@ -1015,7 +930,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
           tr = fixedTr
           WoWTranslate_Diag("WTC_OUTLINK id=" .. id .. " relinked=" .. relinked ..
             " final=" .. string.sub(OUTGOING_MARK .. " " .. tr, 1, 200))
-          pcall(function() SendOutgoingNow(OUTGOING_MARK .. " " .. tr, o.chatType, o.language, o.channel) end)
+          pcall(function() origSend(OUTGOING_MARK .. " " .. tr, o.chatType, o.language, o.channel) end)
           if o.chatType == "RAID_WARNING" and not o.mirrored and HasLink(o.msg) then
             -- /rw so aparece no centro (link nao clicavel); copia no /raid
             -- pro pessoal ver o item e dar roll (padrao de loot)
@@ -1023,7 +938,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
             WoWTranslate_Diag("WTC_RW_MIRROR id=" .. id .. " raid copy sent")
           end
         else
-          pcall(function() SendOutgoingNow(o.msg, o.chatType, o.language, o.channel) end)
+          pcall(function() origSend(o.msg, o.chatType, o.language, o.channel) end)
           if o.chatType == "RAID_WARNING" and not o.mirrored and HasLink(o.msg) then
             pcall(function() origSend(o.msg, "RAID") end)
             WoWTranslate_Diag("WTC_RW_MIRROR id=" .. id .. " raid copy sent (fallback)")
@@ -1118,7 +1033,7 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
     if now - o.t > outTimeout then
       outPending[oid] = nil
       if OutgoingMode() == "replace" then
-        pcall(function() SendOutgoingNow("[WTC]: translation failed", o.chatType, o.language, o.channel) end)
+        pcall(function() origSend("[WTC]: translation failed", o.chatType, o.language, o.channel) end)
         if o.chatType == "RAID_WARNING" and not o.mirrored and HasLink(o.msg) then
           pcall(function() origSend(o.msg, "RAID") end)
         end
@@ -1129,7 +1044,6 @@ pollFrame:SetScript("OnUpdate", function(self, elapsed)
       end
     end
   end
-  FlushOwnChannelEchoes(now)
 end)
 
 -- ---- 外发翻译：钩 SendChatMessage，中文 → 英文（\1ZH2EN\1 标签）----
@@ -1174,7 +1088,7 @@ end
 -- (chat da raide) onde o link e clicavel e fica no historico pro roll.
 -- Sem link nao espelha (sem spam duplicado em aviso comum).
 local function SendPassthrough(msg, chatType, language, channel)
-  local r = SendOutgoingNow(msg, chatType, language, channel)
+  local r = origSend(msg, chatType, language, channel)
   if chatType == "RAID_WARNING" and msg and HasLink(msg) then
     pcall(function() origSend(msg, "RAID") end)
     WoWTranslate_Diag("WTC_RW_MIRROR passthrough raid copy sent")
@@ -1190,7 +1104,6 @@ SendChatMessage = function(msg, chatType, language, channel)
   -- (chatType nil/vazio = SAY no WoW). Sem isto, o /s caía no
   -- channel-type e saía em português sem traduzir.
   if not chatType or chatType == "" then chatType = "SAY" end
-  if chatType == "CHANNEL" then channel = NormalizeChannelTarget(channel) end
   if chatType == "WHISPER" and (not channel or channel == "") then
     local eb = _G and _G.ChatFrameEditBox
     if eb and eb.GetAttribute then
@@ -1242,7 +1155,7 @@ SendChatMessage = function(msg, chatType, language, channel)
     return SendPassthrough(msg, chatType, language, channel)
   end
   if OutgoingMode() == "both" then
-    SendOutgoingNow(msg, chatType, language, channel)
+    origSend(msg, chatType, language, channel)
     if chatType == "RAID_WARNING" and HasLink(msg) then
       pcall(function() origSend(msg, "RAID") end)
       outPending[oid].mirrored = true
