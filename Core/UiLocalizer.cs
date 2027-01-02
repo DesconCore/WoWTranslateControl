@@ -239,8 +239,8 @@ public static class UiLocalizer
             "Add your translation service here (DeepL, free MyMemory or local LibreTranslate):",
         ["Adicionar LibreTranslate local…"] = "Add local LibreTranslate…",
         ["LibreTranslate (local, gratuito)"] = "LibreTranslate (local, free)",
-        ["LibreTranslate roda no seu próprio PC: gratuito e sem limite de caracteres. Abra o servidor local antes de jogar (padrão http://localhost:5000). Se ele estiver fechado, o DeepL/MyMemory assume como reserva."] =
-            "LibreTranslate runs on your own PC: free with no character limit. Start the local server before playing (default http://localhost:5000). If it is closed, DeepL/MyMemory takes over as fallback.",
+        ["LibreTranslate roda no seu próprio PC: gratuito e sem limite de caracteres. Para usar, abra o arquivo start-libretranslate.bat (na mesma pasta do programa) com dois cliques e deixe a janela preta aberta enquanto joga (padrão http://localhost:5000). Se ele estiver fechado, o DeepL/MyMemory assume como reserva."] =
+            "LibreTranslate runs on your own PC: free with no character limit. To use it, double-click start-libretranslate.bat (in the same folder as the program) and keep the black window open while playing (default http://localhost:5000). If it is closed, DeepL/MyMemory takes over as fallback.",
         ["URL do servidor local:"] = "Local server URL:",
         ["Chave de API (opcional, só se o seu servidor exigir):"] =
             "API key (optional, only if your server requires one):",
