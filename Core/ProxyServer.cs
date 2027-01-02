@@ -493,6 +493,22 @@ public sealed class ProxyServer : IDisposable
             return;
         }
 
+        // Anuncio de grupo en->pt ("LF1M naxx 10 heal"): direto, sem
+        // servico (abreviacao pura voltava igual) e sem cache. Canal
+        // desligado ja foi barrado no FilterStage acima.
+        if (!ctx.Outgoing &&
+            (ctx.SourceLang ?? "").StartsWith("en-") &&
+            ctx.TargetLang == "pt-BR" &&
+            ShortPhraseTranslator.TryTranslateGroupAnnouncement(
+                ctx.OriginalText, out var announcement))
+        {
+            Emit(TrafficKind.CacheHit, "D2", "anúncio de grupo (direto)",
+                announcement, sw, ctx.Channel);
+            await SendAsync(stream, 200, BuildChatResponse(announcement),
+                keepAlive, ct).ConfigureAwait(false);
+            return;
+        }
+
         // ---- Provider（DeepL/MyMemory，互为 reserva）----
         // Fila prioritária + coalescência: sussurro/grupo/guilda/raide e a
         // saída furam o flood do World; excesso de World mostra o original

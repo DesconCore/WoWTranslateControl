@@ -347,6 +347,7 @@ for _, w in ipairs({
   "staying", "here", "there", "where", "when", "why", "how", "what",
   "who", "which", "can", "could", "should", "would", "please", "thanks",
   "thank", "sorry", "yes", "no", "ok", "okay", "sure", "maybe",
+  "idk", "tho", "talk", "talking", "noise", "have", "has", "if",
   "later", "now", "today", "tomorrow", "yesterday", "good", "great", "nice",
   "awesome", "perfect", "congrats", "grats", "gg", "wp", "gl", "hf",
   "bye", "hello", "hi", "hey", "welcome", "more", "less", "much",

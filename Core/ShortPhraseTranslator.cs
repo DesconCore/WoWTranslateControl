@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -282,6 +283,77 @@ public static class ShortPhraseTranslator
             en = char.ToUpperInvariant(en[0]) + en[1..];
 
         translated = m.Groups["lead"].Value + en + m.Groups["trail"].Value;
+        return true;
+    }
+
+
+    // Anuncio de grupo en -> pt-BR ("LF1M naxx 10 heal"): abreviacao
+    // pura o servico devolve igual e a regra trivial (R9) pulava, entao
+    // saia sem traduzir. Traduz direto, sem servico/cache. So aceita
+    // tokens conhecidos (raid/tamanho/papel); token estranho = servico.
+    private static readonly Dictionary<string, string> RaidNames = new(StringComparer.Ordinal)
+    {
+        ["naxx"] = "Naxx", ["icc"] = "ICC", ["toc"] = "ToC",
+        ["ulduar"] = "Ulduar", ["voa"] = "VoA", ["rs"] = "RS",
+        ["eoe"] = "EoE", ["ony"] = "Onyxia", ["kara"] = "Karazhan",
+        ["os"] = "OS", ["bt"] = "BT", ["swp"] = "SWP",
+        ["daily"] = "diária", ["weekly"] = "semanal",
+        ["heroic"] = "heroico", ["hc"] = "heroico",
+        ["normal"] = "normal", ["nm"] = "normal", ["hm"] = "hardmode",
+        ["raid"] = "raid", ["dungeon"] = "masmorra",
+    };
+    private static readonly Dictionary<string, string> RoleNames = new(StringComparer.Ordinal)
+    {
+        ["heal"] = "curandeiro", ["healer"] = "curandeiro",
+        ["healers"] = "curandeiros", ["tank"] = "tanque",
+        ["tanks"] = "tanques", ["dps"] = "DPS",
+        ["mdps"] = "DPS corpo a corpo", ["rdps"] = "DPS à distância",
+        ["melee"] = "corpo a corpo", ["ranged"] = "à distância",
+        ["caster"] = "conjurador",
+    };
+
+    public static bool TryTranslateGroupAnnouncement(string? text, out string translated)
+    {
+        translated = string.Empty;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        var tokens = Regex.Matches(text.ToLowerInvariant(), @"[\p{L}0-9]+")
+            .Select(m => m.Value).ToList();
+        if (tokens.Count < 2) return false;
+        var head = Regex.Match(tokens[0], @"^lf(g|m|(\d+)m)?$");
+        if (!head.Success) return false;
+
+        var where = new List<string>();
+        var roles = new List<string>();
+        foreach (var w in tokens.Skip(1))
+        {
+            if (w.All(char.IsDigit)) { where.Add(w); continue; }
+            var fused = Regex.Match(w, @"^(naxx|icc|toc|voa|rs|eoe|ony|os)(10|25)$");
+            if (fused.Success)
+            {
+                where.Add(RaidNames[fused.Groups[1].Value]);
+                where.Add(fused.Groups[2].Value);
+                continue;
+            }
+            if (RaidNames.TryGetValue(w, out var raid)) { where.Add(raid); continue; }
+            if (RoleNames.TryGetValue(w, out var role)) { roles.Add(role); continue; }
+            return false;
+        }
+        if (where.Count == 0 && roles.Count == 0) return false;
+
+        string opening;
+        if (head.Groups[2].Success)
+        {
+            var n = head.Groups[2].Value;
+            opening = $"Procurando {n} {(n == "1" ? "jogador" : "jogadores")}";
+        }
+        else if (head.Groups[1].Value == "g") opening = "Procurando grupo";
+        else if (head.Groups[1].Value == "m") opening = "Procurando jogadores";
+        else opening = "Procurando";
+
+        translated = opening;
+        if (where.Count > 0) translated += " para " + string.Join(" ", where);
+        if (roles.Count > 0)
+            translated += " — precisa de " + string.Join(" e ", roles);
         return true;
     }
 

@@ -346,7 +346,7 @@ public static class MessageFilter
         // deu certo o seu idioma" -> "I'll test here to see if your
         // language worked"): sem eles o inglês dominante não era contado
         // e a qualidade reprovava tradução boa (Q1, saía o original).
-        "test","testing","try","trying","see","if","language","worked",
+        "test","testing","try","trying","see","if","language","worked","sure","idk","tho","noise","have","has","talking",
         "working","works","right","correct","let","will","going","check",
         "whether","out","fine","ok","okay","well","really","very","much",
         "also","then","than","because","but","about","into","over","after",
@@ -624,6 +624,14 @@ public static class MessageFilter
         {
             detail = "só números/pontuação/emoticon";
             return true;
+        }
+        // Anuncio de grupo (LF1M/LFM/LFG + raid/papel) NAO e trivial:
+        // "LF1M naxx 10 heal" caia no R9 e saia sem traduzir. Quem
+        // traduz e o caminho direto en->pt do ProxyServer.
+        if (Regex.IsMatch(tokens[0], @"^lf(g|m|\d+m)?$"))
+        {
+            detail = "";
+            return false;
         }
         if (tokens.All(w => w.All(char.IsDigit) || TrivialWords.Contains(w) ||
                             Regex.IsMatch(w, @"^(ha|he|rs)+$")))
