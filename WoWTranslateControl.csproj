@@ -204,10 +204,10 @@
          the exe in the publish folder (the Actions zip is publish\*).
          CopyToPublishDirectory is required: CopyToOutputDirectory alone
          does not carry None items into dotnet publish output. -->
-    <None Include="install-libretranslate.bat">
+    <None Include="start-libretranslate.bat">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>Always</CopyToPublishDirectory>
-      <Link>install-libretranslate.bat</Link>
+      <Link>start-libretranslate.bat</Link>
     </None>
     <!-- Track B Direct DLL 资产随构建/发布自动输出到输出目录 assets\direct-dll（DllSwitcher 按 BaseDirectory 探测）；
          x64 客户端资产输出到 assets\direct-dll-x64（3.3.0 起 DllSwitcher 按客户端架构自动选择） -->

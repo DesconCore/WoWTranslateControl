@@ -28,7 +28,7 @@ MyMemory/DeepL; o LibreTranslate traduz no próprio PC).
    `C:\WoWTranslateControl`.
 2. **Não** extraia dentro da pasta do jogo.
 3. Dentro da pasta ficam o `WoWTranslateControl.exe` e o
-   `install-libretranslate.bat`, lado a lado.
+   `start-libretranslate.bat`, lado a lado.
 
 ## Passo 3 — Abrir o programa
 
@@ -91,7 +91,7 @@ Opcionais (um vira reserva do outro se o principal falhar):
 ## Passo 8 — Opcional: LibreTranslate grátis e sem limite
 
 1. Na pasta do programa, dê dois cliques em
-   `install-libretranslate.bat`.
+   `start-libretranslate.bat`.
 2. Na primeira vez ele instala sozinho o Python 3.12 (pelo Python
    Manager oficial) e o LibreTranslate — pode demorar alguns minutos
    e pedir permissão de administrador. Nas próximas vezes, ele só
@@ -125,7 +125,7 @@ Opcionais (um vira reserva do outro se o principal falhar):
 - **DeepL recusou a chave:** gere outra chave no site do DeepL e cole
   de novo em **Gerenciar serviços**. Não cole a chave em chat.
 - **LibreTranslate não responde:** a janela preta do
-  `install-libretranslate.bat` precisa estar aberta; depois clique em
+  `start-libretranslate.bat` precisa estar aberta; depois clique em
   **Testar LibreTranslate** em **Gerenciar serviços**.
 - **Minha mensagem não aparece numa janela do chat:** isso costuma
   ser a configuração das janelas de chat daquele personagem (botão

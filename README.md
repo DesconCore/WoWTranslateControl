@@ -78,7 +78,7 @@ accepts, plus Turkish:
    **Is it working?** panel and **Test translation now** if anything
    looks wrong.
 8. **Optional — LibreTranslate (free, no limit, on your PC):**
-   double-click `install-libretranslate.bat`, next to the `.exe`. The
+   double-click `start-libretranslate.bat`, next to the `.exe`. The
    first time it installs Python 3.12 and LibreTranslate by itself
    and can take a few minutes; after that it just opens the server.
    **Leave the black window open while you play** — closing it turns
@@ -628,7 +628,7 @@ aceita, mais turco: ![US flag](https://flagcdn.com/20x15/us.png) inglês (EUA) `
    (`[PT]`) e o que você digita sai em inglês (`[EN]`). Se o jogo já
    estava aberto, feche e abra de novo pra DLL nova carregar.
 8. **Opcional — LibreTranslate grátis e sem limite:** dê dois cliques
-   no `install-libretranslate.bat`, ao lado do `.exe`, e **deixe a
+   no `start-libretranslate.bat`, ao lado do `.exe`, e **deixe a
    janela preta aberta enquanto joga** (fechar desliga). Depois
    teste/selecione o LibreTranslate em **Gerenciar serviços**.
 
