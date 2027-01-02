@@ -9,7 +9,7 @@ using System.Windows.Documents;
 namespace WoWTranslateControl.Core;
 
 /// <summary>
-/// Idioma do programa (interface): só Português e English.
+/// Idioma do programa (interface): Português, English e Türkçe.
 /// Os textos originais do XAML estão em pt-BR; em inglês, troca ao vivo
 /// sem reiniciar. Textos dinâmicos usam T() nos pontos principais.
 /// </summary>
@@ -17,16 +17,22 @@ public static class UiLocalizer
 {
     public const string Portuguese = "pt-BR";
     public const string English = "en-US";
+    public const string Turkish = "tr-TR";
     public static string Current { get; private set; } = Portuguese;
     public static bool IsEnglish => Current == English;
+    public static bool IsTurkish => Current == Turkish;
 
     public static string Normalize(string? code) =>
         string.Equals(code?.Trim(), English, StringComparison.OrdinalIgnoreCase) ||
         string.Equals(code?.Trim(), "en", StringComparison.OrdinalIgnoreCase)
-            ? English : Portuguese;
+            ? English
+            : string.Equals(code?.Trim(), Turkish, StringComparison.OrdinalIgnoreCase) ||
+              string.Equals(code?.Trim(), "tr", StringComparison.OrdinalIgnoreCase)
+                ? Turkish : Portuguese;
 
     public static string T(string pt) =>
-        IsEnglish && En.TryGetValue(pt, out var en) ? en : pt;
+        IsEnglish && En.TryGetValue(pt, out var en) ? en
+        : IsTurkish && Tr.TryGetValue(pt, out var tr) ? tr : pt;
 
     private static readonly ConditionalWeakTable<object, Dictionary<string, string>> Originals = new();
     private static readonly HashSet<string> DynamicNames = new()
@@ -43,13 +49,22 @@ public static class UiLocalizer
     public static void Apply(Window window, string? code)
     {
         Current = Normalize(code);
-        window.Title = Current == English
-            ? window.Title.Replace("Tradução Direct DLL", "Direct DLL Translation")
-                          .Replace("Serviço de tradução:", "Translation service:")
-                          .Replace("Gerenciar serviços de tradução", "Manage translation services")
-            : window.Title.Replace("Direct DLL Translation", "Tradução Direct DLL")
-                          .Replace("Translation service:", "Serviço de tradução:")
-                          .Replace("Manage translation services", "Gerenciar serviços de tradução");
+        // Normalize title to pt-BR first, then apply the chosen language.
+        window.Title = window.Title
+            .Replace("Direct DLL Translation", "Tradução Direct DLL")
+            .Replace("Direct DLL Çevirisi", "Tradução Direct DLL")
+            .Replace("Translation service:", "Serviço de tradução:")
+            .Replace("Çeviri hizmeti:", "Serviço de tradução:")
+            .Replace("Manage translation services", "Gerenciar serviços de tradução")
+            .Replace("Çeviri hizmetlerini yönet", "Gerenciar serviços de tradução");
+        if (Current == English)
+            window.Title = window.Title.Replace("Tradução Direct DLL", "Direct DLL Translation")
+                .Replace("Serviço de tradução:", "Translation service:")
+                .Replace("Gerenciar serviços de tradução", "Manage translation services");
+        else if (Current == Turkish)
+            window.Title = window.Title.Replace("Tradução Direct DLL", "Direct DLL Çevirisi")
+                .Replace("Serviço de tradução:", "Çeviri hizmeti:")
+                .Replace("Gerenciar serviços de tradução", "Çeviri hizmetlerini yönet");
         Walk(window);
     }
 
@@ -255,5 +270,207 @@ public static class UiLocalizer
         ["Fala normal (/s)"] = "Normal speech (/s)",
         ["Antes de enviar ao modelo, os termos viram placeholders (⟦Gn⟧); na volta, são restaurados para o termo em pt-BR.&#x0a;Qualquer alteração invalida o cache relacionado automaticamente; o cache do addon no jogo precisa de /wt clearcache manual."] =
             "Before sending to the service, terms become placeholders (⟦Gn⟧); on return they are restored to the pt-BR term. Any change invalidates the related cache automatically; the in-game addon cache needs a manual /wt clearcache.",
+            ["implantada na pasta do jogo ✔"] = "installed in the game folder ✔",
+        ["online na porta "] = "online on port ",
+        ["parado — clique em “Iniciar tudo”"] = "stopped — click “Start everything”",
+        [" ✔ (reserva automática)"] = " ✔ (automatic fallback)",
+        ["nenhum serviço — abra Gerenciar…"] = "no service — open Manage…",
+        ["DLL não implantada"] = "DLL not installed", ["proxy parado"] = "proxy stopped",
+        ["sem serviço de tradução"] = "no translation service",
+        ["🟢 Tudo ligado — fale algo no jogo para confirmar"] = "🟢 Everything on — say something in game to confirm",
+        ["🟢 Tudo funcionando"] = "🟢 Everything working", ["🟠 Falta: "] = "🟠 Missing: ",
+        ["Tradução de envio"] = "Outgoing translation",
+    };
+
+    private static readonly Dictionary<string, string> Tr = new()
+    {
+        ["Idioma"] = "Dil",
+        ["Idioma do programa"] = "Program dili",
+        ["Idiomas"] = "Diller",
+        ["Idioma do servidor"] = "Sunucu dili",
+        ["Meu idioma"] = "Benim dilim",
+        ["Trocar o par vale com /reload no jogo."] = "Çifti değiştirmek oyunda /reload ile geçerli olur.",
+        ["Inglês (EUA)"] = "İngilizce (ABD)",
+        ["Inglês (Reino Unido)"] = "İngilizce (Birleşik Krallık)",
+        ["Alemão"] = "Almanca",
+        ["Espanhol (Espanha)"] = "İspanyolca (İspanya)",
+        ["Espanhol (México)"] = "İspanyolca (Meksika)",
+        ["Francês"] = "Fransızca",
+        ["Italiano"] = "İtalyanca",
+        ["Coreano"] = "Korece",
+        ["Turco"] = "Türkçe",
+        ["Português (Brasil)"] = "Portekizce (Brezilya)",
+        ["Russo"] = "Rusça",
+        ["Chinês simplificado"] = "Çince (Basitleştirilmiş)",
+        ["Chinês tradicional"] = "Çince (Geleneksel)",
+        ["Proxy de filtro"] = "Filtre proxy'si",
+        [" parado"] = " durdu",
+        ["parado"] = "durdu",
+        [" em execução"] = " çalışıyor",
+        ["O endpoint de tradução continua http://127.0.0.1:8080/v1/chat/completions."] = "Çeviri uç noktası http://127.0.0.1:8080/v1/chat/completions olarak kalır.",
+        ["Tempo em execução "] = "Çalışma süresi ",
+        ["Está funcionando?"] = "Çalışıyor mu?",
+        ["Verificando…"] = "Kontrol ediliyor…",
+        ["verificando…"] = "kontrol ediliyor…",
+        ["DLL no jogo"] = "Oyundaki DLL",
+        ["Proxy (console)"] = "Proxy (konsol)",
+        ["Serviço"] = "Hizmet",
+        ["Versão"] = "Sürüm",
+        ["Testar tradução agora"] = "Çeviriyi şimdi test et",
+        ["Manda uma frase de teste pro serviço de tradução e mostra a resposta aqui"] = "Çeviri hizmetine bir test cümlesi gönderir ve yanıtı burada gösterir",
+        ["O teste confirma o serviço; DLL + proxy verdes confirmam o jogo."] = "Test hizmeti doğrular; yeşil DLL + proxy oyunu doğrular.",
+        ["Controle de serviços"] = "Hizmet kontrolü",
+        ["Serviço de tradução:"] = "Çeviri hizmeti:",
+        ["Gerenciar…"] = "Yönet…",
+        ["Adicionar/editar/excluir DeepL ou MyMemory"] = "DeepL veya MyMemory ekle/düzenle/sil",
+        ["Iniciar proxy de filtro"] = "Filtre proxy'sini başlat",
+        ["Parar proxy de filtro"] = "Filtre proxy'sini durdur",
+        ["Iniciar tudo (proxy)"] = "Her şeyi başlat (proxy)",
+        ["Iniciar o proxy ao abrir o programa"] = "Program açıldığında proxy'yi başlat",
+        ["Minimizar/fechar para a bandeja (clique duplo restaura)"] = "Tepsiye küçült/kapat (çift tıklama geri getirir)",
+        ["Log em arquivo proxy_traffic.log (controlado pelo parâmetro -Debug)"] = "Dosya günlüğü proxy_traffic.log (-Debug parametresiyle kontrol edilir)",
+        ["Log da DLL WoWTranslateDirect.log (controlado pelo parâmetro -Debug)"] = "DLL günlüğü WoWTranslateDirect.log (-Debug parametresiyle kontrol edilir)",
+        ["Ativado pelo parâmetro -Debug; não dá para marcar aqui"] = "-Debug parametresiyle etkin; buradan işaretlenemez",
+        ["Filtro por canal (C0-C8)"] = "Kanal filtresi (C0-C8)",
+        ["Canais desmarcados mostram o texto original, sem passar pelo serviço. A tag do canal vem do Lua com o prefixo \\1canal\\1 (confira a origem de cada mensagem na coluna “Canal” do tráfego em tempo real)."] = "İşaretsiz kanallar hizmeti kullanmadan özgün metni gösterir. Kanal etiketi Lua'dan \\\\1kanal\\\\1 önekiyle gelir (her mesajın kaynağını canlı trafikteki “Kanal” sütunundan kontrol edin).",
+        ["Ativar filtro por canal"] = "Kanal filtresini etkinleştir",
+        ["Local"] = "Söyle",
+        ["Gritar"] = "Bağır",
+        ["Sussurro"] = "Fısıltı",
+        ["Grupo"] = "Grup",
+        ["Guilda"] = "Lonca",
+        ["Raide"] = "Baskın",
+        ["Campo de batalha"] = "Savaş alanı",
+        ["Outros personalizados"] = "Diğer özel",
+        ["Sem tag"] = "Etiketsiz",
+        ["Números do canal geral (inclui mundo) — marcado = traduzir esse número:"] = "Genel kanal numaraları (dünya dahil) — işaretli = bu numarayı çevir:",
+        ["Marque os números de canal personalizado que são “geral” no seu servidor; cada servidor define os números de um jeito"] = "Sunucunuzda “genel” olan özel kanal numaralarını işaretleyin; her sunucu numaraları farklı tanımlar",
+        ["Cor da tradução do geral…"] = "Genel çeviri rengi…",
+        ["Cor da tradução dos canais numerados (geral/mundo etc.); sem definir, a cor é automática por número"] = "Numaralı kanalların çeviri rengi (genel/dünya vb.); ayarlanmazsa renk numaraya göre otomatiktir",
+        ["Cor original"] = "Özgün renk",
+        ["Cor por número"] = "Numaraya göre renk",
+        ["Mostrar na cor original do canal (amarelo clássico)"] = "Kanalın özgün renginde göster (klasik sarı)",
+        ["As mudanças valem na hora."] = "Değişiklikler hemen geçerli olur.",
+        ["Ativar cache de respostas (absorve pedidos repetidos)"] = "Yanıt önbelleğini etkinleştir (tekrarlanan istekleri emer)",
+        ["Limpar cache"] = "Önbelleği temizle",
+        ["Gerenciar glossário"] = "Sözlüğü yönet",
+        ["Zerar contadores"] = "Sayaçları sıfırla",
+        ["Opções de tradução Direct DLL (implantação automática)"] = "Direct DLL çeviri seçenekleri (otomatik kurulum)",
+        ["Os ajustes abaixo mudam a exibição e o envio; valem após /reload no jogo ou reiniciar o cliente."] = "Aşağıdaki ayarlar görüntüleme ve göndermeyi değiştirir; oyunda /reload sonrası veya istemci yeniden başlatıldığında geçerli olur.",
+        ["O par de idiomas fica no cartão Idiomas, no topo do painel."] = "Dil çifti panelin üstündeki Diller kartındadır.",
+        ["Exibição da tradução (Track B):"] = "Çeviri görüntüleme (Track B):",
+        ["Tradução substitui o original"] = "Çeviri özgünün yerini alır",
+        ["Original + tradução (com prefixo)"] = "Özgün + çeviri (önekli)",
+        ["Prefixo"] = "Önek",
+        ["Desligado"] = "Kapalı",
+        ["Enviar só traduzido (se falhar, envia o original)"] = "Yalnızca çevrilmiş gönder (başarısız olursa özgünü gönder)",
+        ["Enviar original + traduzido"] = "Özgün + çevrilmiş gönder",
+        ["Canais de envio (marcado = traduzir o que você falar nesse canal):"] = "Gönderme kanalları (işaretli = bu kanalda söylediklerinizi çevir):",
+        ["Dizer"] = "Söyle",
+        ["Oficiais"] = "Subaylar",
+        ["Aviso de raide"] = "Baskın uyarısı",
+        ["Mundo"] = "Dünya",
+        ["Prefixos sem tradução no envio (um por linha; mensagem que começa com ele vai como está; . e 。 já valem sempre):"] = "Göndermede çevrilmeyen önekler (satır başına bir tane; onunla başlayan mesaj olduğu gibi gider; . ve 。 her zaman geçerlidir):",
+        ["O modo de exibição vai no WoWTranslateDirect.json da pasta do jogo, atualiza sozinho ao mudar e vale ao relogar."] = "Görüntüleme modu oyun klasöründeki WoWTranslateDirect.json dosyasına gider, değiştiğinde otomatik güncellenir ve yeniden girişte geçerli olur.",
+        ["Pasta do jogo e implantação"] = "Oyun klasörü ve kurulum",
+        ["Informe a pasta do jogo para implantar a DLL de tradução automaticamente (não confere Wow.exe / Data; funciona com cliente de servidor privado renomeado). Na primeira vez, faz backup das DLLs atuais em wtc_backup; depois sobrescreve."] = "Çeviri DLL'sini otomatik kurmak için oyun klasörünü girin (Wow.exe / Data kontrol etmez; adı değiştirilmiş özel sunucu istemcisiyle çalışır). İlk seferde geçerli DLL'leri wtc_backup içinde yedekler; sonra üzerine yazar.",
+        ["Pasta do jogo"] = "Oyun klasörü",
+        ["Procurar…"] = "Gözat…",
+        ["Aguardando verificação…"] = "Kontrol bekleniyor…",
+        ["Status da Direct DLL"] = "Direct DLL durumu",
+        ["Detectando…"] = "Algılanıyor…",
+        ["Atualizar status"] = "Durumu yenile",
+        ["Reimplantar Direct DLL"] = "Direct DLL'yi yeniden kur",
+        ["Desinstalar Direct DLL"] = "Direct DLL'yi kaldır",
+        ["Configuração"] = "Ayarlar",
+        ["Porta de escuta"] = "Dinleme bağlantı noktası",
+        ["DeepL e MyMemory traduzem; um é reserva do outro. Sem modelo local."] = "DeepL ve MyMemory çevirir; her biri diğerinin yedeğidir. Yerel model yok.",
+        ["Salvar configuração"] = "Ayarları kaydet",
+        ["Testar serviço de tradução atual"] = "Geçerli çeviri hizmetini test et",
+        ["Atualizações e projeto"] = "Güncellemeler ve proje",
+        ["Versão atual "] = "Geçerli sürüm ",
+        ["Ainda não verificou atualizações."] = "Güncellemeler henüz kontrol edilmedi.",
+        ["Verificar atualizações"] = "Güncellemeleri kontrol et",
+        ["⭐ Dar Star no GitHub"] = "⭐ GitHub'da yıldız ver",
+        ["Abrir a página do projeto e dar um Star de apoio"] = "Proje sayfasını aç ve destek yıldızı ver",
+        ["Vale a versão mais recente das Releases do GitHub"] = "GitHub Releases'taki en son sürümü kullanır",
+        ["Tráfego em tempo real"] = "Canlı trafik",
+        ["Filtro:"] = "Filtre:",
+        ["Todos"] = "Tümü",
+        ["Só chat de canal"] = "Yalnızca kanal sohbeti",
+        ["Mostra só mensagens com tag de canal (dizer/guilda/grupo…); esconde log de combate, saque, mortes e outros avisos do sistema"] = "Yalnızca kanal etiketli mesajları gösterir (söyle/lonca/grup…); savaş günlüğünü, ganimeti, ölümleri ve diğer sistem bildirimlerini gizler",
+        ["Rolagem automática"] = "Otomatik kaydırma",
+        ["Limpar lista"] = "Listeyi temizle",
+        ["Hora"] = "Saat",
+        ["Canal"] = "Kanal",
+        ["Tipo"] = "Tür",
+        ["Mensagem"] = "Mesaj",
+        ["Original:"] = "Özgün:",
+        ["Tradução:"] = "Çeviri:",
+        ["Erro"] = "Hata",
+        ["Tempo ms"] = "Süre ms",
+        ["Filtrado"] = "Filtrelendi",
+        ["Estatísticas"] = "İstatistikler",
+        ["Estatísticas de tráfego"] = "Trafik istatistikleri",
+        ["Pedidos"] = "İstekler",
+        ["Total "] = "Toplam ",
+        ["Cache "] = "Önbellek ",
+        ["Serviço "] = "Hizmet ",
+        ["Filtrados "] = "Filtrelenenler ",
+        ["Erros "] = "Hatalar ",
+        ["Redução de carga do serviço"] = "Hizmet yükü azaltma",
+        ["Redução de carga —"] = "Yük azaltma —",
+        ["Parcela dos pedidos que não foram ao serviço. Linha de base do log: 609 de 680 pedidos (88,6%) eram ruído do sistema."] = "Hizmete gitmeyen isteklerin payı. Günlük temeli: 680 isteğin 609'u (%88,6) sistem gürültüsüydü.",
+        ["Estado do cache"] = "Önbellek durumu",
+        ["Itens no cache: 0"] = "Önbellekteki öğeler: 0",
+        ["Log de eventos"] = "Olay günlüğü",
+        ["Limpar"] = "Temizle",
+        ["Gerenciar serviços de tradução"] = "Çeviri hizmetlerini yönet",
+        ["Adicione aqui seu serviço de tradução (DeepL ou MyMemory gratuito):"] = "Çeviri hizmetinizi buraya ekleyin (DeepL veya ücretsiz MyMemory):",
+        ["Adicionar MyMemory gratuito…"] = "Ücretsiz MyMemory ekle…",
+        ["Adicionar DeepL…"] = "DeepL ekle…",
+        ["Excluir selecionado"] = "Seçileni sil",
+        ["Editando:"] = "Düzenleniyor:",
+        ["(nenhum selecionado)"] = "(seçili yok)",
+        ["Selecionar na lista carrega o item; depois de mudar, clique em “Salvar alterações” para gravar. Ao trocar o tipo, confira os campos abaixo antes de salvar."] = "Listeden seçmek öğeyi yükler; değiştirdikten sonra kaydetmek için “Değişiklikleri kaydet”e tıklayın. Türü değiştirirken kaydetmeden önce aşağıdaki alanları kontrol edin.",
+        ["Nome:"] = "Ad:",
+        ["Tipo:"] = "Tür:",
+        ["MyMemory (gratuito, sem chave)"] = "MyMemory (ücretsiz, anahtarsız)",
+        ["MyMemory é gratuito e não precisa de chave nem cartão. Sem e-mail: 5.000 caracteres por dia. Com um e-mail de contato válido: 50.000 caracteres por dia. Se a cota acabar, o DeepL assume como reserva."] = "MyMemory ücretsizdir ve anahtar veya kart gerektirmez. E-postasız: günde 5.000 karakter. Geçerli bir iletişim e-postasıyla: günde 50.000 karakter. Kota biterse DeepL yedek olarak devreye girer.",
+        ["E-mail de contato (opcional, para a cota maior):"] = "İletişim e-postası (isteğe bağlı, daha büyük kota için):",
+        ["Testar MyMemory"] = "MyMemory'yi test et",
+        ["Chave de API do DeepL (salva em texto puro neste PC):"] = "DeepL API anahtarı (bu bilgisayarda düz metin kaydedilir):",
+        ["DeepL pela API oficial, com a sua chave (crie em deepl.com/pro-api). Chave terminando em :fx é do plano Free e usa api-free.deepl.com; as outras usam api.deepl.com (Pro). Sem chave, o DeepL não traduz e o MyMemory assume como reserva."] = "DeepL resmi API üzerinden, anahtarınızla (deepl.com/pro-api adresinde oluşturun). :fx ile biten anahtar Ücretsiz plandır ve api-free.deepl.com kullanır; diğerleri api.deepl.com (Pro) kullanır. Anahtarsız DeepL çevirmez ve MyMemory yedek olarak devreye girer.",
+        ["Testar chave DeepL"] = "DeepL anahtarını test et",
+        ["Adicione aqui seu serviço de tradução (DeepL, MyMemory gratuito ou LibreTranslate local):"] = "Çeviri hizmetinizi buraya ekleyin (DeepL, ücretsiz MyMemory veya yerel LibreTranslate):",
+        ["Adicionar LibreTranslate local…"] = "Yerel LibreTranslate ekle…",
+        ["LibreTranslate (local, gratuito)"] = "LibreTranslate (yerel, ücretsiz)",
+        ["LibreTranslate roda no seu próprio PC: gratuito e sem limite de caracteres. Para usar, abra o arquivo start-libretranslate.bat (na mesma pasta do programa) com dois cliques e deixe a janela preta aberta enquanto joga (padrão http://localhost:5000). Se ele estiver fechado, o DeepL/MyMemory assume como reserva."] = "LibreTranslate kendi bilgisayarınızda çalışır: ücretsiz ve karakter sınırı yok. Kullanmak için start-libretranslate.bat dosyasına (programla aynı klasörde) çift tıklayın ve oynarken siyah pencereyi açık tutun (varsayılan http://localhost:5000). Kapalıysa DeepL/MyMemory yedek olarak devreye girer.",
+        ["URL do servidor local:"] = "Yerel sunucu URL'si:",
+        ["Chave de API (opcional, só se o seu servidor exigir):"] = "API anahtarı (isteğe bağlı, yalnızca sunucunuz isterse):",
+        ["Testar LibreTranslate"] = "LibreTranslate'i test et",
+        ["Baixar / instalar o LibreTranslate…"] = "LibreTranslate'i indir / kur…",
+        ["Salvar alterações"] = "Değişiklikleri kaydet",
+        ["Fechar"] = "Kapat",
+        ["Original (EN)"] = "Özgün (EN)",
+        ["Tradução (pt-BR)"] = "Çeviri (pt-BR)",
+        ["Categoria"] = "Kategori",
+        ["Regra"] = "Kural",
+        ["Adicionar"] = "Ekle",
+        ["Atualizar selecionado"] = "Seçileni güncelle",
+        ["Importar CSV"] = "CSV içe aktar",
+        ["Exportar CSV"] = "CSV dışa aktar",
+        ["Fala normal (/s)"] = "Normal konuşma (/s)",
+        ["Antes de enviar ao modelo, os termos viram placeholders (⟦Gn⟧); na volta, são restaurados para o termo em pt-BR.&#x0a;Qualquer alteração invalida o cache relacionado automaticamente; o cache do addon no jogo precisa de /wt clearcache manual."] = "Hizmete göndermeden önce terimler yer tutucu olur (⟦Gn⟧); dönüşte pt-BR terimine geri yüklenir. Herhangi bir değişiklik ilgili önbelleği otomatik geçersiz kılar; oyun içi eklenti önbelleği elle /wt clearcache gerektirir.",
+        ["implantada na pasta do jogo ✔"] = "oyun klasörüne kuruldu ✔",
+        ["online na porta "] = "bağlantı noktasında çevrimiçi ",
+        ["parado — clique em “Iniciar tudo”"] = "durdu — “Her şeyi başlat”a tıklayın",
+        [" ✔ (reserva automática)"] = " ✔ (otomatik yedek)",
+        ["nenhum serviço — abra Gerenciar…"] = "hizmet yok — Yönet…'i açın",
+        ["DLL não implantada"] = "DLL kurulu değil", ["proxy parado"] = "proxy durdu",
+        ["sem serviço de tradução"] = "çeviri hizmeti yok",
+        ["🟢 Tudo ligado — fale algo no jogo para confirmar"] = "🟢 Her şey açık — doğrulamak için oyunda bir şey söyleyin",
+        ["🟢 Tudo funcionando"] = "🟢 Her şey çalışıyor", ["🟠 Falta: "] = "🟠 Eksik: ",
+        ["Tradução de envio"] = "Giden çeviri",
     };
 }

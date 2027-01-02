@@ -688,7 +688,7 @@ public partial class MainWindow : Window
     private void UpdateTitleWithService()
     {
         var svc = new Core.Providers.ProviderManager(_cfg).ActiveDisplayName;
-        Title = _baseTitle + (UiLocalizer.IsEnglish ? " | Translation service: " : " | Serviço de tradução: ") + svc;
+        Title = _baseTitle + " | " + UiLocalizer.T("Serviço de tradução:") + " " + svc;
     }
 
     private void CmbActiveProvider_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -996,29 +996,29 @@ public partial class MainWindow : Window
         HealthDllDot.Fill = dllOk ? OkBrush() : ErrBrush();
         TxtHealthDll.Text = _lastDllStatus == null
             ? UiLocalizer.T("verificando…")
-            : dllOk ? UiLocalizer.IsEnglish ? "installed in the game folder ✔" : "implantada na pasta do jogo ✔" : _lastDllStatus.CurrentText;
+            : dllOk ? UiLocalizer.T("implantada na pasta do jogo ✔") : _lastDllStatus.CurrentText;
 
         HealthProxyDot.Fill = _proxyOn ? OkBrush() : ErrBrush();
         TxtHealthProxy.Text = _proxyOn
-            ? UiLocalizer.IsEnglish ? $"online on port {_cfg.ListenPort} ✔" : $"online na porta {_cfg.ListenPort} ✔"
-            : UiLocalizer.IsEnglish ? "stopped — click “Start everything”" : "parado — clique em “Iniciar tudo”";
+            ? UiLocalizer.T("online na porta ") + $"{_cfg.ListenPort} ✔"
+            : UiLocalizer.T("parado — clique em “Iniciar tudo”");
 
         var manager = new Core.Providers.ProviderManager(_cfg);
         var serviceOk = manager.ActiveEntry != null;
         HealthServiceDot.Fill = serviceOk ? OkBrush() : ErrBrush();
         TxtHealthService.Text = serviceOk
-            ? manager.ActiveDisplayName + (UiLocalizer.IsEnglish ? " ✔ (automatic fallback)" : " ✔ (reserva automática)")
-            : UiLocalizer.IsEnglish ? "no service — open Manage…" : "nenhum serviço — abra Gerenciar…";
+            ? manager.ActiveDisplayName + UiLocalizer.T(" ✔ (reserva automática)")
+            : UiLocalizer.T("nenhum serviço — abra Gerenciar…");
 
         var missing = new List<string>();
-        if (!dllOk) missing.Add(UiLocalizer.IsEnglish ? "DLL not installed" : "DLL não implantada");
-        if (!_proxyOn) missing.Add(UiLocalizer.IsEnglish ? "proxy stopped" : "proxy parado");
-        if (!serviceOk) missing.Add(UiLocalizer.IsEnglish ? "no translation service" : "sem serviço de tradução");
+        if (!dllOk) missing.Add(UiLocalizer.T("DLL não implantada"));
+        if (!_proxyOn) missing.Add(UiLocalizer.T("proxy parado"));
+        if (!serviceOk) missing.Add(UiLocalizer.T("sem serviço de tradução"));
         TxtHealthVerdict.Text = missing.Count == 0
             ? (_lastTranslationAt == null
-                ? UiLocalizer.IsEnglish ? "🟢 Everything on — say something in game to confirm" : "🟢 Tudo ligado — fale algo no jogo para confirmar"
-                : UiLocalizer.IsEnglish ? "🟢 Everything working" : "🟢 Tudo funcionando")
-            : (UiLocalizer.IsEnglish ? "🟠 Missing: " : "🟠 Falta: ") + string.Join(", ", missing);
+                ? UiLocalizer.T("🟢 Tudo ligado — fale algo no jogo para confirmar")
+                : UiLocalizer.T("🟢 Tudo funcionando"))
+            : UiLocalizer.T("🟠 Falta: ") + string.Join(", ", missing);
     }
 
     private async void BtnHealthTest_Click(object sender, RoutedEventArgs e)
@@ -1314,12 +1314,12 @@ public partial class MainWindow : Window
     {
         var server = UiLocalizer.T(LanguageCatalog.ServerOrDefault(_cfg.ServerLanguage).DisplayName);
         var mine = UiLocalizer.T(LanguageCatalog.MineOrDefault(_cfg.MyLanguage).DisplayName);
-        TxtOutgoingLabel.Text = UiLocalizer.IsEnglish
-            ? $"Outgoing translation ({mine} → {server}):"
-            : $"Tradução de envio ({mine} → {server}):";
+        TxtOutgoingLabel.Text = $"{UiLocalizer.T("Tradução de envio")} ({mine} → {server}):";
         TxtLanguagePairDetail.Text = UiLocalizer.IsEnglish
             ? $"Other players' chat arrives in {mine}; what you say in {mine} goes out in {server}."
-            : $"O chat dos outros chega em {mine}; o que você fala em {mine} sai em {server}.";
+            : UiLocalizer.IsTurkish
+                ? $"Diğer oyuncuların sohbeti {mine} dilinde gelir; {mine} dilinde söyledikleriniz {server} dilinde gider."
+                : $"O chat dos outros chega em {mine}; o que você fala em {mine} sai em {server}.";
     }
 
     private void CmbUiLanguage_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

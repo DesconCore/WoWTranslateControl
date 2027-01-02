@@ -186,6 +186,7 @@
                                           SelectionChanged="CmbUiLanguage_SelectionChanged">
                                     <ComboBoxItem Content="Português" Tag="pt-BR" />
                                     <ComboBoxItem Content="English" Tag="en-US" />
+                                    <ComboBoxItem Content="Türkçe" Tag="tr-TR" />
                                 </ComboBox>
                             </Grid>
                         </StackPanel>

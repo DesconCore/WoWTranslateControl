@@ -55,7 +55,7 @@ public sealed class AppConfig
     /// Padrão: português (Brasil).</summary>
     public string MyLanguage { get; set; } = LanguageCatalog.DefaultMine;
 
-    /// <summary>Idioma do programa (interface): só "pt-BR" ou "en-US".
+    /// <summary>Idioma do programa (interface): "pt-BR", "en-US" ou "tr-TR".
     /// Padrão português; troca ao vivo, sem reiniciar.</summary>
     public string UiLanguage { get; set; } = "pt-BR";
 
