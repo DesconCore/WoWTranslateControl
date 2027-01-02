@@ -188,7 +188,9 @@ std::string Translator::Configure(const std::string& utf8Json)
         m_running = true;
         try
         {
-            m_worker = std::thread(&Translator::WorkerLoop, this);
+            // 3 workers: outgoing never waits behind a World flood
+            for (int i = 0; i < 3; i++)
+                m_workers.emplace_back(&Translator::WorkerLoop, this);
             m_started = true;
         }
         catch (const std::exception& e)
@@ -236,7 +238,14 @@ bool Translator::Queue(const std::string& id, const std::string& textUtf8,
         err = "queue full";
         return false;
     }
-    m_queue.push_back(std::move(job));
+    // Outgoing (PT2EN tag) jumps ahead of incoming flood
+    bool outgoing = job.text.find("PT2EN") != std::string::npos &&
+                    job.text.size() > 1 && job.text[0] == '\x01';
+    if (outgoing) {
+        auto it = m_queue.begin();
+        while (it != m_queue.end() && it->text.find("PT2EN") != std::string::npos) ++it;
+        m_queue.insert(it, std::move(job));
+    } else m_queue.push_back(std::move(job));
     return true;
 }
 
@@ -304,8 +313,8 @@ void Translator::Shutdown()
 {
     if (m_running.exchange(false))
     {
-        if (m_worker.joinable())
-            m_worker.join();
+        for (auto& w : m_workers) if (w.joinable()) w.join();
+        m_workers.clear();
         m_started = false;
     }
     if (m_hSession)
@@ -356,7 +365,7 @@ void Translator::WorkerLoop()
                     if (!error.empty() && error.find("channel-filtered") == std::string::npos)
                     {
                         // 瞬态失败（网络抖动/上游瞬时故障）单次重试，重试仍败才回传错误
-                        Sleep(400);
+                        if (job.text.find("PT2EN") == std::string::npos) Sleep(400);
                         std::string error2;
                         std::string tr2 = TranslateOne(job, error2);
                         WT_LOG_WARN("translate retry: " + (error2.empty() ? "succeeded" : "failed again: " + error2));
@@ -708,8 +717,10 @@ static std::wstring ToWideAscii(const std::string& s)
 std::string Translator::HttpOnce(const ParsedUrl& url, bool isGet,
                                  const std::string& body, const std::string& authHeaderLine)
 {
-    if (!m_hSession)
     {
+        std::lock_guard<std::mutex> lk(m_cfgMx);
+        if (!m_hSession)
+        {
         m_hSession = WinHttpOpen(L"WoWTranslateDirect/1.0",
                                  WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                                  WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
@@ -720,6 +731,7 @@ std::string Translator::HttpOnce(const ParsedUrl& url, bool isGet,
         }
         WinHttpSetTimeouts((HINTERNET)m_hSession,
                            HTTP_TIMEOUTS[0], HTTP_TIMEOUTS[1], HTTP_TIMEOUTS[2], HTTP_TIMEOUTS[3]);
+        }
     }
 
     HINTERNET hConnect = WinHttpConnect((HINTERNET)m_hSession,

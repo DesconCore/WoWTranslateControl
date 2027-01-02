@@ -497,7 +497,20 @@ public sealed class ProxyServer : IDisposable
         // Fila prioritária + coalescência: sussurro/grupo/guilda/raide e a
         // saída furam o flood do World; excesso de World mostra o original
         // (resposta de erro, igual a canal desligado) em vez de atrasar.
-        var (reply, shed) = await TranslateQueuedAsync(ctx, ct).ConfigureAwait(false);
+        // Saída tem orçamento total: não segura a mensagem do jogador
+        // atrás de serviço lento/reserva; estourou, envia o original.
+        using var outBudget = ctx.Outgoing
+            ? CancellationTokenSource.CreateLinkedTokenSource(ct) : null;
+        outBudget?.CancelAfter(TimeSpan.FromSeconds(10));
+        var effCt = outBudget?.Token ?? ct;
+        (ProviderReply reply, bool shed) first;
+        try { first = await TranslateQueuedAsync(ctx, effCt).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (ctx.Outgoing && !ct.IsCancellationRequested)
+        {
+            OnLog?.Invoke($"Saída demorou demais; enviando o original: {ctx.OriginalText}");
+            first = (new ProviderReply(false, "", ctx.OriginalText, "tempo esgotado na saída"), false);
+        }
+        var (reply, shed) = first;
         if (shed)
         {
             Interlocked.Increment(ref FilteredCount);
@@ -545,7 +558,11 @@ public sealed class ProxyServer : IDisposable
                 // nele devolve o mesmo texto reprovado e saía o original
                 // em português (Q1 "vou testar aqui pra ver se deu certo
                 // o seu idioma", 1586ms).
-                var (retry, retryShed) = await TranslateQueuedAsync(ctx, ct, alternate: true).ConfigureAwait(false);
+                (ProviderReply retry, bool retryShed) retryPair;
+                try { retryPair = await TranslateQueuedAsync(ctx, effCt, alternate: true).ConfigureAwait(false); }
+                catch (OperationCanceledException) when (ctx.Outgoing && !ct.IsCancellationRequested)
+                { retryPair = (new ProviderReply(false, "", ctx.OriginalText, "tempo esgotado na saída"), false); }
+                var (retry, retryShed) = retryPair;
                 if (!retryShed && retry.Ok)
                 {
                     var (restored2, _) = GlossaryApplier.Restore(retry.Translated, ctx.GlossaryMap);
@@ -668,7 +685,8 @@ public sealed class ProxyServer : IDisposable
     // (mesma frase repetida no flood) compartilham uma única tradução.
 
     private readonly object _gateLock = new();
-    private bool _gateBusy;
+    private int _gateBusy;
+    private const int GateConcurrency = 4;
     private long _gateSeq;
     private readonly List<(int Priority, long Seq, TaskCompletionSource<bool> Tcs)> _gateQueue = new();
     private readonly Dictionary<string, Task<(ProviderReply Reply, bool Shed)>> _inflight = new();
@@ -698,9 +716,9 @@ public sealed class ProxyServer : IDisposable
         TaskCompletionSource<bool> tcs;
         lock (_gateLock)
         {
-            if (!_gateBusy && _gateQueue.Count == 0)
+            if (_gateBusy < GateConcurrency && _gateQueue.Count == 0)
             {
-                _gateBusy = true;
+                _gateBusy++;
                 return true;
             }
             if (priority >= 2 && _gateQueue.Count >= Math.Max(1, _cfg.MaxQueuedLowPriority))
@@ -725,7 +743,7 @@ public sealed class ProxyServer : IDisposable
         {
             if (_gateQueue.Count == 0)
             {
-                _gateBusy = false;
+                if (_gateBusy > 0) _gateBusy--;
                 return;
             }
             var best = 0;
@@ -736,7 +754,7 @@ public sealed class ProxyServer : IDisposable
                     best = i;
             next = _gateQueue[best].Tcs;
             _gateQueue.RemoveAt(best);
-            // _gateBusy continua true: a vaga passa direto para o próximo.
+            // vaga passa direto para o próximo (contagem igual).
         }
         next.TrySetResult(true);
     }

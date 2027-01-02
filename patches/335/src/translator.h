@@ -8,6 +8,7 @@
 #include <map>
 #include <mutex>
 #include <thread>
+#include <vector>
 #include <atomic>
 
 namespace wt {
@@ -101,7 +102,7 @@ private:
     std::mutex m_cacheMx;
     std::map<std::string, std::pair<std::string, DWORD>> m_cache; // key → {value, tick}
 
-    std::thread m_worker;
+    std::vector<std::thread> m_workers;
     std::atomic<bool> m_running{false};
     bool m_started = false;
 };

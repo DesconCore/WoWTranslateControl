@@ -96,7 +96,7 @@ public sealed class ProviderManager
             var name = e.Type switch { "deepl" => "DeepL", "libretranslate" => "LibreTranslate", _ => "MyMemory" };
             var call = Call(e, ctx, ct);
             var reply = await call().ConfigureAwait(false);
-            if (!reply.Ok && i == 0 && IsTransient(reply.Error))
+            if (!reply.Ok && i == 0 && !ctx.Outgoing && IsTransient(reply.Error))
             {
                 OnLog?.Invoke($"{name} falhou ({reply.Error}); tentando de novo uma vez");
                 try { await Task.Delay(800, ct).ConfigureAwait(false); }
